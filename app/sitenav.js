@@ -2,8 +2,7 @@
    One file: edit LINKS to change the menu everywhere. */
 (function(){
   var LINKS=[
-    {href:'agency.html',label:'מתחילות',match:['agency','']},
-    {href:'new.html',label:'חדש',match:['new']},
+    {href:'new.html',label:'מתחילות',match:['new']},
     {href:'plans.html',label:'חבילות אחסון',short:'חבילות אחסון',match:['plans','terms','domains']},
     {href:'/#/login',label:'כניסה למערכת עריכה',short:'כניסה לעריכה',cls:'fd-login',match:[]}
   ];

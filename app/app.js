@@ -80,7 +80,7 @@ function shell(content, { editor } = {}) {
 }
 function topbar(extra) {
   return h('header', { class: 'top' },
-    h('img', { class: 'brand', src: 'brand/logo.png', alt: 'Femme Digital', onclick: () => { location.hash = '#/'; } }),
+    h('img', { class: 'brand', src: 'brand/logo-new-sm.webp', alt: 'Femme Digital', onclick: () => { location.hash = '#/'; } }),
     extra,
     h('span', { class: 'spacer' }),
     me.user.role === 'owner' && h('nav', { class: 'topnav' },
@@ -124,11 +124,12 @@ function viewLogin() {
   h('button', { class: 'btn primary', type: 'submit' }, 'כניסה'));
 
   root.replaceChildren(h('main', { class: 'login' },
+    h('a', { class: 'back-site', href: 'new.html' }, 'בחזרה לאתר הראשי ←'),
     h('section', { class: 'login-form' }, form),
     h('section', { class: 'login-art' },
       h('div', { class: 'art-card' },
         doodle('butterfly-cream', 'doodle d1'), doodle('sparkles-cream', 'doodle d2'), doodle('flower-cream', 'doodle d3'), doodle('heart-cream', 'doodle d4'),
-        h('img', { class: 'logo', src: 'brand/logo-cream.png', alt: 'Femme Digital' })))));
+        h('img', { class: 'logo', src: 'brand/logo-new.webp', alt: 'Femme Digital – נוכחות דיגיטלית מלאה ברגש וסטייל' })))));
   setTimeout(() => $('#u') && $('#u').focus(), 50);
 }
 
@@ -1560,7 +1561,7 @@ async function viewEditor(siteId) {
 
   shell([
     h('header', { class: 'top' },
-      h('img', { class: 'brand', src: 'brand/logo.png', alt: 'Femme Digital', onclick: () => leave() }),
+      h('img', { class: 'brand', src: 'brand/logo-new-sm.webp', alt: 'Femme Digital', onclick: () => leave() }),
       h('span', { class: 'title' }, site.name),
       h('span', { class: 'chip', id: 'chip', 'data-s': 'clean' }, CHIP.clean),
       h('span', { class: 'spacer' }),
