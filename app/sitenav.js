@@ -4,7 +4,7 @@
   var LINKS=[
     {href:'agency.html',label:'מתחילות',match:['agency','']},
     {href:'new.html',label:'חדש',match:['new']},
-    {href:'plans.html',label:'מחירון וחבילות',short:'מחירון',match:['plans','terms','domains']},
+    {href:'plans.html',label:'חבילות אחסון',short:'חבילות אחסון',match:['plans','terms','domains']},
     {href:'/#/login',label:'כניסה למערכת עריכה',short:'כניסה לעריכה',cls:'fd-login',match:[]}
   ];
   var d=document,R=d.documentElement;

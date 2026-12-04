@@ -983,7 +983,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
 
   <section class="scene center nx" id="n1" data-pc="184,81,80" data-label="בעולם של AI" data-next="More than digital" data-bg="253,226,210|212,242,234">
     <div class="nx-in rv">
-      <h2><span class="thin">בעולם מלא בבינה מלאכותית</span><br><em>תבחרי להיות ייחודית!</em></h2>
+      <div class="hcloud"><svg viewBox="0 0 640 232" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="hcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe7da"/></linearGradient></defs><g transform="translate(0 4) scale(1 1.46)"><path d="M70 150 C14 150 4 100 52 92 C44 44 112 24 146 58 C166 6 252 0 284 48 C316 -6 408 -4 430 46 C460 12 538 20 546 72 C608 64 636 128 584 150 Z" fill="url(#hcg)" stroke="#2a2a3c" stroke-width="3.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M118 62 C132 54 148 56 158 66 M300 38 C318 26 346 28 360 44 M470 58 C486 52 500 56 510 68 M96 128 C150 138 230 140 300 136" fill="none" stroke="#2a2a3c" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg><h2><span class="thin">בעולם מלא בבינה מלאכותית</span><br><em>תבחרי להיות ייחודית!</em></h2></div>
       <p class="nx-p">הטכנולוגיה פותחת אינסוף אפשרויות, <b>אבל כדי ליצור משהו באמת שונה</b>-<br>צריך חשיבה, אסטרטגיה, עין עיצובית והבנה של האנשים שמאחורי המסך.</p>
     </div>
   </section>
@@ -995,19 +995,19 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <p class="nx-p"><b>אנחנו מחברות את כל החלקים ליצירה אחת שלמה.</b></p>
     </div>
     <div class="xcards rv">
-      <article class="xcard x1" tabindex="0">
+      <article class="xcard x1" tabindex="0"><img class="xart" src="brand/dd/crown.png" alt="" aria-hidden="true">
         <span class="xn">01 — מותג וקריאייטיב</span>
         <h3 class="xw">מותג</h3>
         <p class="xt en" lang="en" dir="ltr">Build a brand that stands out.</p>
         <div class="xm"><div class="xmi"><p>מותג חזק מתחיל ברעיון ברור ובזהות שאי אפשר להתבלבל בה. אנחנו בונות שפה שמספרת את הסיפור שלך ומחברת בין אסטרטגיה, אופי ועיצוב.</p><ul><li>פיצוח עסקי ואסטרטגיית מותג</li><li>מיתוג וזהות חזותית</li><li>שפה גרפית, קונספטים וארט דיירקשן</li><li>עיצוב גרפי וחומרי שיווק</li><li>ימי צילום והפקת תוכן למותג</li></ul></div></div>
         <i class="xp" aria-hidden="true">+</i>
-      </article>      <article class="xcard x2" tabindex="0">
+      </article>      <article class="xcard x2" tabindex="0"><img class="xart" src="brand/dd/laptop-doodle.png" alt="" aria-hidden="true">
         <span class="xn">02 — חוויה דיגיטלית</span>
         <h3 class="xw">דיגיטל</h3>
         <p class="xt en" lang="en" dir="ltr">Digital experiences that make an impact.</p>
         <div class="xm"><div class="xmi"><p>אנחנו הופכות רעיונות לחוויות דיגיטליות מרשימות, מדויקות ונוחות לשימוש — כאלה שמחברות בין עיצוב, חוויית משתמש ומטרות עסקיות.</p><ul><li>אסטרטגיה, אפיון UX/UI</li><li>עיצוב ובניית אתרים</li><li>חנויות אונליין ואתרי תדמית</li><li>דפי נחיתה ודפי מכירה</li><li>SEO ותשתית דיגיטלית</li></ul></div></div>
         <i class="xp" aria-hidden="true">+</i>
-      </article>      <article class="xcard x3" tabindex="0">
+      </article>      <article class="xcard x3" tabindex="0"><img class="xart" src="brand/dd/megaphone.png" alt="" aria-hidden="true">
         <span class="xn">03 — צמיחה וטכנולוגיה</span>
         <h3 class="xw">צמיחה</h3>
         <p class="xt en" lang="en" dir="ltr">Smart systems for growing businesses.</p>
@@ -1657,6 +1657,22 @@ button,input,textarea,select,.fd-nav,.fd-nav a{font-family:var(--f-body)}
 #s6 .stack .s6big{font-size:clamp(23px,2.2vw,30px)!important;line-height:1.5;max-width:none!important}
 #s6 .stack .s6big b{font-size:1.08em}
 #s6 .stack .s6big b{font-weight:700}
+/* round 6 */
+.scene.hero{padding-top:20px!important}
+@media(max-width:900px){.scene.hero{padding-top:16px!important}}
+#n1 h2::after{display:none!important}
+.hcloud{position:relative;container-type:inline-size;width:min(720px,100%);aspect-ratio:640/232;margin:0 auto 34px;display:grid;place-items:center;animation:cloudFloat 7s ease-in-out infinite}
+.hcloud svg{position:absolute;inset:0;width:100%;height:100%;z-index:0;filter:drop-shadow(0 14px 18px rgba(120,60,60,.18))}
+main .scene .hcloud h2{position:relative;z-index:1;margin:0!important;padding:5cqw 13cqw 0;width:100%;font-size:7.4cqw!important;line-height:1.12!important;text-align:center}
+main .scene .hcloud h2 .wi,main .scene .hcloud h2 em,main .scene .hcloud h2 .thin{font-size:inherit!important;line-height:inherit!important}
+@keyframes cloudFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media(max-width:640px){.hcloud{aspect-ratio:640/330;width:100%}main .scene .hcloud h2{font-size:9.4cqw!important;padding:6cqw 10cqw 0}}
+@media(prefers-reduced-motion:reduce){.hcloud{animation:none}}
+.xart{position:absolute;left:50%;bottom:64px;width:min(58%,190px);height:auto;transform:translateX(-50%);z-index:0;pointer-events:none;opacity:1;transition:opacity .35s ease,transform .5s ease;filter:drop-shadow(0 12px 16px rgba(var(--t),.28))}
+.xcard>*:not(.xart){position:relative;z-index:1}
+.xcard .xp{position:absolute}
+.xcard:hover .xart,.xcard:focus-visible .xart,.xcard:focus-within .xart{opacity:0;transform:translateX(-50%) scale(.82)}
+@media(hover:none),(max-width:900px){.xart{display:none}}
 /* process */
 .psteps{list-style:none;margin:34px auto 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:min(1200px,100%);counter-reset:none}
 .pstep{position:relative;padding:26px 22px 24px;border-radius:22px;text-align:start;background:linear-gradient(165deg,rgba(var(--pc),.2),rgba(255,250,245,.96) 75%);box-shadow:inset 0 0 0 1.5px rgba(var(--pc),.3)}
