@@ -24,7 +24,7 @@ h1,h2,h3{font-weight:800;color:var(--ink);line-height:1.15;margin:0}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;white-space:nowrap;
-  font-weight:700;font-size:15px;padding:9px 20px;border-radius:6px;border:2px solid var(--ink);background:#fff;color:var(--ink);letter-spacing:.01em;transition:transform .12s,background .15s}
+  font-weight:700;font-size:15px;padding:9px 20px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);letter-spacing:.01em;transition:transform .12s,background .15s}
 .btn:hover{transform:translateY(-1px)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.primary{background:var(--red);border-color:var(--peach);color:#fff}
@@ -56,6 +56,12 @@ textarea{resize:vertical;min-height:84px}
 .art-card .doodle{display:none}
 .back-site{position:absolute;z-index:5;top:18px;inset-inline-start:22px;display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:999px;background:#fdf3ec;border:2px solid #2f9a90;color:#1f6f67;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 2px 10px rgba(30,18,14,.18);transition:background .2s,color .2s}
 .back-site:hover{background:#2f9a90;color:#fff}
+/* login page: Ploni only (no Assistant) */
+@font-face{font-family:"Ploni Yad";font-weight:400;font-display:swap;src:url(fonts/ploni-yad.woff2) format("woff2")}
+@font-face{font-family:"Ploni Text";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ploni-regular.woff) format("woff")}
+@font-face{font-family:"Ploni Text";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/ploni-bold.woff) format("woff")}
+.login,.login input,.login button,.login a{font-family:"Ploni Text",Arial,sans-serif}
+.login-form h1{font-family:"Ploni Yad","Ploni Text",Arial,sans-serif;font-weight:400}
 @media (max-width:900px){.login-art{padding-top:72px!important;min-height:250px!important}.art-card{padding:16px 14px 10px!important}.back-site{top:14px;height:36px;font-size:14px}}
 .art-card .doodle{position:absolute}
 .d1{width:62px;top:-26px;left:-16px;transform:rotate(-12deg)}.d2{width:54px;bottom:-22px;left:34px}.d3{width:60px;top:-22px;right:-14px;transform:rotate(10deg)}.d4{width:50px;bottom:-18px;right:30px}

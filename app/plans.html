@@ -12,10 +12,10 @@
 <link rel="stylesheet" href="ui.css">
 <style>
 @font-face{font-family:"Ploni Yad";font-weight:400;font-display:swap;src:url(fonts/ploni-yad.woff2) format("woff2")}
-@font-face{font-family:"Assistant";font-weight:200 800;font-display:swap;src:url(fonts/assistant-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Assistant";font-weight:200 800;font-display:swap;src:url(fonts/assistant-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Ploni Text";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ploni-regular.woff) format("woff")}
+@font-face{font-family:"Ploni Text";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/ploni-bold.woff) format("woff")}
 :root{--cream:#FFF8F4;--ink:#47454D;--text:#3D3D3D;--red:#B85150;--red-d:#9B3F3E;--peach:#FFD6BC;--mint:#DDF5EE;--tan:#BC967A;--line:#EBDDD3;--muted:#837D82;
-  --font:"Assistant",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--shadow:0 14px 36px rgba(120,70,50,.12)}
+  --font:"Ploni Text",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--shadow:0 14px 36px rgba(120,70,50,.12)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:112px}
 body{margin:0;font:18px/1.65 var(--font);color:var(--text);background:var(--cream);overflow-x:hidden}
@@ -25,7 +25,7 @@ a{color:var(--red)}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--red) 55%,transparent);outline-offset:3px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
 .hl{background:linear-gradient(transparent 56%,var(--mint) 56%,var(--mint) 94%,transparent 94%);padding:0 .22em;margin:0 -.1em}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;font-weight:800;font-size:17px;padding:13px 28px;border-radius:8px;border:2px solid var(--ink);background:#fff;color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;font-weight:800;font-size:17px;padding:13px 28px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(71,69,77,.16)}
 .btn.red{background:var(--red);border-color:var(--peach);color:#fff}
 .btn.red:hover{background:var(--red-d)}
@@ -123,9 +123,9 @@ section{padding:clamp(48px,6vw,84px) 0}
 .pscreen{aspect-ratio:1/2;border-radius:22px;overflow:hidden;position:relative;background:#fff}
 .pf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .5s}
 .pf.on{opacity:1}
-.mobtxt h3{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+.mobtxt h3{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
 .mobtxt p{color:#524e55;font-size:18px;line-height:1.7;max-width:420px}
-h3.more{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400;font-size:clamp(28px,3.6vw,40px);text-align:center;margin:50px 0 26px}
+h3.more{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400;font-size:clamp(28px,3.6vw,40px);text-align:center;margin:50px 0 26px}
 @media (max-width:640px){header .wrap{height:84px}header img{height:70px}.mobnote{flex-direction:column!important}.sec-head::before{width:68px;height:68px}.team-logo{height:96px!important}.laptop{display:none}.phone{width:min(210px,60vw)}.mobnote{margin-top:10px}.tablewrap table{min-width:0;font-size:13px}.tablewrap th,.tablewrap td{padding:10px 6px}.tablewrap thead th{font-size:13px}th:first-child,td:first-child{width:38%}.tablewrap{border-radius:12px}.mobnote{flex-direction:column;text-align:center}.mobtxt p{margin:0 auto}}
 .paydlg{border:0;border-radius:22px;padding:0;width:min(940px,96vw);height:min(88vh,780px);box-shadow:0 30px 90px rgba(71,69,77,.45);overflow:hidden;background:var(--cream);position:fixed;inset:0;margin:auto}
 .paydlg[open]{display:grid;grid-template-columns:.8fr 1.2fr}
@@ -134,7 +134,7 @@ h3.more{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400;font-size
 .paysum{position:relative;background:linear-gradient(160deg,#ffe6d4,#ffd6bc 55%,#f6c3a6);padding:28px 26px;overflow:auto;display:flex;flex-direction:column}
 .paylogo{height:62px;width:auto;align-self:flex-start;margin-bottom:14px}
 .paytag{font-weight:800;font-size:14px;color:var(--red);letter-spacing:.04em}
-.paysum h3{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400;font-size:30px;margin:4px 0 6px}
+.paysum h3{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400;font-size:30px;margin:4px 0 6px}
 .payprice{font-size:15px;color:var(--ink);margin-bottom:14px}.payprice b{font-size:44px;font-weight:800;line-height:1;margin-inline-end:4px}
 .paysum ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px;font-size:15.5px}
 .paysum li{position:relative;padding-inline-start:28px}
@@ -142,7 +142,7 @@ h3.more{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400;font-size
 .paysafe{margin-top:auto;background:rgba(255,255,255,.65);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--ink)}
 .paydoodle{position:absolute;width:74px;bottom:70px;left:16px;opacity:.55;pointer-events:none}
 .payform{display:flex;flex-direction:column;background:#fff;min-width:0}
-.payhead{font-family:"Ploni Yad","Assistant",sans-serif;font-size:26px;padding:18px 26px 8px;color:var(--ink)}
+.payhead{font-family:"Ploni Yad","Ploni Text",sans-serif;font-size:26px;padding:18px 26px 8px;color:var(--ink)}
 .payform iframe{flex:1;width:100%;border:0;min-height:0}
 .payopen{text-align:center;font-size:13.5px;padding:8px;color:var(--muted)}
 @media (max-width:760px){.paydlg[open]{grid-template-columns:1fr;grid-template-rows:auto 1fr}.paysum{padding:14px 60px 12px 16px;overflow:visible}.paysum ul,.paydoodle,.paylogo,.paytag{display:none}.paysum h3{font-size:22px;margin:0 0 2px}.payprice{margin:0 0 8px}.payprice b{font-size:26px}.paysafe{margin-top:0;font-size:12.5px;padding:6px 10px}.payhead{font-size:22px;padding:10px 18px 4px}.payx{top:8px;left:8px}}
@@ -213,7 +213,7 @@ footer img{height:56px}
   header nav a:not(.btn){display:none}
   .plan .for{min-height:0}
 }
-h1,h2,.plan .price b{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400}
+h1,h2,.plan .price b{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400}
 
 /* ---------- design layer ---------- */
 body{background:var(--cream)}
@@ -274,7 +274,7 @@ section>.wrap{position:relative}
 .final h2{color:#fff}.final p{color:#ffeadf}
 .final .btn.red{background:#fff;color:var(--red);border-color:#fff}
 .final .btn.red:hover{background:#ffeadf}
-.final .sign{margin:22px auto 0;font-family:"Ploni Yad","Assistant",sans-serif;font-size:26px;color:#fff}
+.final .sign{margin:22px auto 0;font-family:"Ploni Yad","Ploni Text",sans-serif;font-size:26px;color:#fff}
 .final .fd{position:absolute;width:120px;opacity:.5;top:50%;transform:translateY(-50%)}
 .final .fd.l{left:6%;filter:brightness(0) invert(1);opacity:.95;width:140px}.final .fd.r{right:6%;filter:brightness(0) invert(1);opacity:.95;width:130px}
 .final .wrap{position:relative;z-index:1}

@@ -9,21 +9,21 @@
 <link rel="stylesheet" href="ui.css">
 <style>
 @font-face{font-family:"Ploni Yad";font-weight:400;font-display:swap;src:url(fonts/ploni-yad.woff2) format("woff2")}
-@font-face{font-family:"Assistant";font-weight:200 800;font-display:swap;src:url(fonts/assistant-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Assistant";font-weight:200 800;font-display:swap;src:url(fonts/assistant-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Ploni Text";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ploni-regular.woff) format("woff")}
+@font-face{font-family:"Ploni Text";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/ploni-bold.woff) format("woff")}
 
 :root{--cream:#FFF8F4;--ink:#47454D;--text:#3D3D3D;--red:#B85150;--peach:#FFD6BC;--mint:#DDF5EE;--line:#EBDDD3;--muted:#837D82}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
-body{margin:0;font:18px/1.75 "Assistant",system-ui,sans-serif;color:var(--text);background:var(--cream)}
+body{margin:0;font:18px/1.75 "Ploni Text",system-ui,sans-serif;color:var(--text);background:var(--cream)}
 h1,h2,h3{color:var(--ink);line-height:1.2;margin:0}
-h1,h2{font-family:"Ploni Yad","Assistant",sans-serif;font-weight:400}
+h1,h2{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400}
 a{color:var(--red)}
 header{background:#fff;border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:96px}
 header img{height:80px}
 .wrap{max-width:860px;margin:0 auto;padding:0 clamp(18px,4vw,32px)}
-.btn{display:inline-block;padding:10px 22px;border:2px solid var(--ink);border-radius:8px;background:var(--mint);color:var(--ink);font-weight:800;text-decoration:none;font-size:16px}
+.btn{display:inline-block;padding:10px 22px;border:2px solid var(--ink);border-radius:999px;background:var(--mint);color:var(--ink);font-weight:800;text-decoration:none;font-size:16px}
 .hero{padding:44px 0 10px;text-align:center}
 .hero h1{font-size:clamp(34px,5vw,52px)}
 .hero p{color:#5d5860;margin:10px 0 0}
