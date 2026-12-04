@@ -1,0 +1,38 @@
+/* Femme Digital – shared top menu for the public pages (agency, new, plans, terms, domains).
+   One file: edit LINKS to change the menu everywhere. */
+(function(){
+  var LINKS=[
+    {href:'agency.html',label:'מתחילות',match:['agency','']},
+    {href:'new.html',label:'חדש',match:['new']},
+    {href:'plans.html',label:'מחירון וחבילות',short:'מחירון',match:['plans','terms','domains']},
+    {href:'/#/login',label:'כניסה למערכת עריכה',short:'כניסה לעריכה',cls:'fd-login',match:[]}
+  ];
+  var d=document,R=d.documentElement;
+  if(R.classList.contains('ed')||window.top!==window.self&&/[?&]ed=1/.test(location.search))return;
+  var page=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
+  var css='html{--fdnav:56px;scroll-padding-top:calc(var(--fdnav) + 10px)}'+
+  'body{padding-top:var(--fdnav)}'+
+  'html.ed .fd-nav{display:none}'+
+  '.fd-nav{position:fixed;top:0;inset-inline:0;height:var(--fdnav);z-index:2000;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 max(10px,2vw);background:rgba(253,243,236,.97);direction:rtl;font-family:inherit}'+
+  '.fd-nav::after{content:"";position:absolute;inset-inline:0;top:100%;height:34px;pointer-events:none;background:linear-gradient(rgba(253,243,236,.97),rgba(253,243,236,.6) 38%,rgba(253,243,236,.18) 72%,rgba(253,243,236,0))}'+
+  '.fd-nav a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:800;font-size:16px;line-height:1;color:#47454d;white-space:nowrap;transition:background .2s,color .2s}'+
+  '.fd-nav a:hover{background:rgba(92,196,182,.22)}'+
+  '.fd-nav a[aria-current=page]{background:#c0504d;color:#fff}'+
+  '.fd-nav a.fd-login{border:2px solid #2f9a90;color:#1f6f67;margin-inline-start:10px}'+
+  '.fd-nav a.fd-login:hover{background:#2f9a90;color:#fff}'+
+  '.fd-nav .fd-s{display:none}'+
+  'header{top:var(--fdnav)!important}'+
+  '@media(max-width:640px){html{--fdnav:50px}.fd-nav{gap:2px;padding:0 6px}.fd-nav a{padding:0 11px;font-size:14px;height:36px}.fd-nav a.fd-login{margin-inline-start:4px;border-width:1.5px}.fd-nav .fd-l{display:none}.fd-nav .fd-s{display:inline}}'+
+  '@media(max-width:380px){.fd-nav a{padding:0 8px;font-size:13px}}';
+  var st=d.createElement('style');st.textContent=css;d.head.appendChild(st);
+  var nav=d.createElement('div');nav.className='fd-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','תפריט האתר');
+  LINKS.forEach(function(l){
+    var a=d.createElement('a');a.href=l.href;if(l.cls)a.className=l.cls;
+    a.innerHTML='<span class="fd-l"></span><span class="fd-s"></span>';
+    a.firstChild.textContent=l.label;a.lastChild.textContent=l.short||l.label;
+    if(l.match.indexOf(page)>-1)a.setAttribute('aria-current','page');
+    nav.appendChild(a);
+  });
+  function put(){d.body.insertBefore(nav,d.body.firstChild)}
+  if(d.body)put();else d.addEventListener('DOMContentLoaded',put);
+})();
