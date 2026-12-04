@@ -1023,7 +1023,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <p class="nx-p"><b>היום כמעט כל אחד יכול לייצר אתר, לוגו או תוכן באמצעות AI.</b><br>אבל לא כל אחד יודע לבנות מותג עם זהות, ליצור שפה ויזואלית מדויקת<br>או להבין מה העסק באמת צריך כדי להתקדם.</p>
       <p class="nx-p"><b>אנחנו מאמינות שההבדל נמצא בחשיבה, בפרטים הקטנים וביכולת לראות את התמונה הגדולה.</b></p>
       <p class="nx-p">אנחנו משתמשות בטכנולוגיה כדי לעבוד חכם יותר, אבל לעולם לא מוותרות על היצירתיות, הטעם האישי והמגע האנושי שהופכים כל פרויקט למשהו אחר.</p>
-      <div class="nx-box"><p class="nx-big">כי AI יכול לייצר.<br><em>אנחנו יודעות ליצור.</em></p></div>
+      <div class="nx-box"><p class="nx-big"><span class="nb1">כי AI יכול לייצר.</span><br><em>אנחנו יודעות ליצור.</em></p></div>
     </div>
     <div class="mph rv">
       <div class="disc" aria-hidden="true"></div>
@@ -1120,7 +1120,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <img class="sym" src="brand/dd/daisy.png" alt="" aria-hidden="true"><p class="tag" style="text-align:center">מה מייחד אותנו?</p>
       <h2>בפאם אנחנו מאמינות<br>בליווי שיתופי</h2>
       <p style="margin-inline:auto">בניגוד לחברות שמקבלות ממך חומרים ותוכן, עובדות חודש שלם על מצב שקט ובסוף החודש מפילות עליך את התוצר הגמור,<br><b>אנחנו משתפות וחולקות בכל שלב ביצירה החדשה שלנו יחד.</b></p>
-      <p style="margin-inline:auto" class="s6big">כך אנחנו מוודאות שאין מצב שהיצירה רחוקה מהוויז׳ן שלך,<br><b>אלא הכי הכי הכי קרובה שיש.</b></p>
+      <p style="margin-inline:auto" class="s6big"><span class="l1">כך אנחנו מוודאות שאין מצב שהיצירה רחוקה מהוויז׳ן שלך,</span><br><b class="l2">אלא הכי הכי הכי קרובה שיש.</b></p>
     </div>
     <div class="hug" aria-hidden="false"><div class="hbg"><i class="r1"></i><i class="r2"></i><i class="blobx"></i><img class="o1" src="brand/dd/hearts.png" alt=""><img class="o2" src="brand/dd/sparkles.png" alt=""><img class="o3" src="brand/dd/bfly-s.png" alt=""><img class="o4" src="brand/dd/star.png" alt=""></div><img class="duoh" src="team/duo-hug.webp" alt="רוני ואורין מתחבקות וצוחקות" width="900" height="1030" loading="lazy"><div class="lip" aria-hidden="true"><img class="l3" src="brand/dd/star.png" alt=""><i></i></div></div></div>
     <div class="sep rv" aria-hidden="true"><i></i><svg viewBox="0 0 120 14"><path d="M2 7 C12 1 22 13 32 7 S52 1 62 7 S82 13 92 7 S112 1 118 7" fill="none" stroke="#2f9a90" stroke-width="3" stroke-linecap="round"/></svg><i></i></div>
@@ -1675,6 +1675,10 @@ main .scene .hbox h2{margin:0!important;font-size:clamp(34px,4.8vw,64px)!importa
 .hero .hero-sub .rwi{display:block;animation:rwStep var(--rwd,15s) cubic-bezier(.7,0,.2,1) infinite}
 .hero .hero-sub .rwi b{display:block;height:1.5em;line-height:1.5em;font-weight:800;color:var(--rose);white-space:nowrap;width:max-content}
 @media(prefers-reduced-motion:reduce){.hero .hero-sub .rwi,.hero .hero-sub .rw{animation:none}}
+/* round 7: thin / thick lines in the AI box; the closing paragraph keeps each sentence on one line */
+.nx-big .nb1{font-family:"Ploni Yad Thin","Ploni Yad",var(--f-display);font-weight:400}
+.nx-big em{font-family:var(--f-display);font-weight:400}
+#s6 .stack .s6big .l1,#s6 .stack .s6big .l2{white-space:nowrap}
 /* process */
 .psteps{list-style:none;margin:34px auto 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:min(1200px,100%);counter-reset:none}
 .pstep{position:relative;padding:26px 22px 24px;border-radius:22px;text-align:start;background:linear-gradient(165deg,rgba(var(--pc),.2),rgba(255,250,245,.96) 75%);box-shadow:inset 0 0 0 1.5px rgba(var(--pc),.3)}
@@ -1706,6 +1710,25 @@ main .scene .hbox h2{margin:0!important;font-size:clamp(34px,4.8vw,64px)!importa
     rw.style.setProperty('--rwd',(n*3)+'s');
   }
   function go(){build();addEventListener('resize',function(){clearTimeout(go.t);go.t=setTimeout(build,200)})}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();
+})();
+</script>
+<script>
+/* keep each line of the closing paragraph on one line: shrink the font only as much as needed */
+(function(){
+  var p=document.querySelector('#s6 .s6big');if(!p)return;
+  function fit(){
+    p.style.removeProperty('font-size');
+    var f=parseFloat(getComputedStyle(p).fontSize)||26,box=p.closest('.stack')||p.parentNode,cs=getComputedStyle(box);
+    var avail=Math.min(box.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0),innerWidth-32);
+    var l=[].slice.call(p.querySelectorAll('.l1,.l2'));
+    for(var i=0;i<4;i++){
+      var w=Math.max.apply(null,l.map(function(x){return x.getBoundingClientRect().width}));
+      if(w<=avail+.5)break;
+      f=Math.max(12,f*avail/w*.995);p.style.setProperty('font-size',f.toFixed(2)+'px','important');
+    }
+  }
+  function go(){fit();addEventListener('resize',function(){clearTimeout(go.t);go.t=setTimeout(fit,200)})}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go();
 })();
 </script>
