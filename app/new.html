@@ -990,7 +990,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
 
   <section class="scene nx nx-cards" id="n2" data-pc="79,170,150" data-label="יותר מדיגיטל" data-next="בעולם של תבניות" data-bg="205,238,230|205,232,245">
     <div class="nx-head rv">
-      <h2>יותר מדיגיטל - <em>זו החוויה כולה.</em></h2>
+      <h2>זה יותר מדיגיטל<br>זו חוויה שלמה.</h2>
       <p class="nx-p">מהרעיון הראשון ועד הפרט האחרון -<br>אנחנו מחברות את כל החלקים ליצירה אחת שלמה.</p>
     </div>
     <div class="xcards rv">
@@ -1023,6 +1023,14 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <p class="nx-p">אנחנו מאמינות שההבדל נמצא בחשיבה, בפרטים הקטנים וביכולת לראות את התמונה הגדולה.</p>
       <p class="nx-p">אנחנו משתמשות בטכנולוגיה כדי לעבוד חכם יותר, אבל לעולם לא מוותרות על היצירתיות, הטעם האישי והמגע האנושי שהופכים כל פרויקט למשהו אחר.</p>
       <div class="nx-box"><p class="nx-big">כי AI יכול לייצר.<br><em>אנחנו יודעות ליצור.</em></p></div>
+    </div>
+    <div class="mph rv">
+      <div class="disc" aria-hidden="true"></div>
+      <img class="mph-img" src="brand/duo-sit.webp" alt="אורין ורוני יושבות על ענן" width="900" height="794" loading="lazy">
+      <svg class="mph-cloud" viewBox="0 0 640 160" aria-hidden="true" focusable="false"><defs><linearGradient id="mpc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe7da"/></linearGradient></defs><path d="M70 150 C14 150 4 100 52 92 C44 44 112 24 146 58 C166 6 252 0 284 48 C316 -6 408 -4 430 46 C460 12 538 20 546 72 C608 64 636 128 584 150 Z" fill="url(#mpc)" stroke="#2a2a3c" stroke-width="3.2" stroke-linejoin="round"/><path d="M118 62 C132 54 148 56 158 66 M300 38 C318 26 346 28 360 44 M470 58 C486 52 500 56 510 68 M96 128 C150 138 230 140 300 136" fill="none" stroke="#2a2a3c" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <img class="mph-dd mq1" src="brand/dd/sparkles.png" alt="" aria-hidden="true">
+      <img class="mph-dd mq2" src="brand/dd/star.png" alt="" aria-hidden="true">
+      <img class="mph-dd mq3" src="brand/dd/hearts.png" alt="" aria-hidden="true">
     </div>
   </section>
 
@@ -1285,7 +1293,7 @@ document.documentElement.classList.add('no-js');
     s0:[['dd/sparkles.png','twinkle','46%','12%',70],['dd/bfly-s.png','flyer small','0%','78%',92],['dd/star.png','spin','48%','84%',44],['dd/diamond.png','sway','95%','88%',52]],
     n1:[['dd/sparkles.png','twinkle','90%','14%',64],['dd/bfly-s.png','sway','3%','74%',84]],
     n2:[['dd/star.png','spin','95%','6%',44]],
-    n3:[['dd/hearts.png','beat','5%','18%',64],['dd/diamond.png','sway','93%','80%',52]],
+    n3:[['dd/hearts.png','beat','94%','12%',60],['dd/diamond.png','sway','48%','95%',48]],
     n4:[['dd/crown.png','beat','90%','30%',60]],
     n5:[['dd/flower-s.png','sway','93%','10%',60],['dd/sparkles.png','twinkle','3%','80%',60]],
     s1:[['dd/star.png','spin','93%','10%',44]],
@@ -1538,6 +1546,12 @@ document.documentElement.classList.add('no-js');
 </script>
 <style id="np">
 /* ===== דף "חדש": לוגו חדש, כותרות באנגלית, כרטיסיות מתרחבות, תהליך ===== */
+@font-face{font-family:"Ploni Text";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/ploni-regular.woff) format("woff")}
+@font-face{font-family:"Ploni Text";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/ploni-bold.woff) format("woff")}
+@font-face{font-family:"Ploni Yad";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/ploni-yad-bold.woff) format("woff")}
+/* paragraphs: Ploni (regular, not handwriting) instead of Assistant */
+:root{--f-text:"Ploni Text","Assistant","Arial",sans-serif}
+main p:not(.tag):not(.lab):not(.sign):not(.nx-big):not(.lapcap):not(.role):not(.xt),main li,main .qt,main figcaption,main blockquote{font-family:var(--f-text)}
 @font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2")}
@@ -1555,14 +1569,18 @@ document.documentElement.classList.add('no-js');
 main .scene h2.en{font-family:"Cormorant Garamond","Times New Roman",Georgia,serif;font-weight:600;font-size:clamp(44px,6.2vw,92px)!important;line-height:1.02!important;letter-spacing:-.01em;text-align:center}
 main .scene h2.en em{font-style:italic;display:block}
 #n4 h2.en em{display:inline}
-#n1 h2 em .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
-#n2 h2 em .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
+#n1 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
+#n2 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
 #n4 h2 em .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
-#n5 h2 em .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
-#n3 h2 em .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#n5 h2 .wi{background:none;-webkit-text-fill-color:currentColor;color:var(--paper)}
+#n5 h2 em .wi{-webkit-text-fill-color:transparent;background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.06em}
+#n3 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #n3 h2 em,#n3 h2 em .wi,.bd,.bd .wi{font-weight:800!important}
 main .scene h2 em{font-style:normal}
-#n4 h2.bigteal{font-size:clamp(58px,8.4vw,124px)!important;line-height:1!important;margin-bottom:22px}
+#n4 h2.bigteal .wi{font-size:inherit!important;line-height:inherit!important}
+#n4 h2.bigteal{font-size:clamp(66px,9.6vw,150px)!important;line-height:1!important;margin-bottom:22px;word-spacing:-.22em}
+#n4 .nx-in{width:min(1240px,100%)}
+#n4 .nx-p{max-width:none}
 #n4 h2.bigteal em .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nx{min-height:min(100svh,680px);padding-block:clamp(80px,12vh,130px)}
 .nx-short{min-height:0;padding-bottom:24px}
@@ -1595,6 +1613,26 @@ main .scene h2 em{font-style:normal}
  .xm{grid-template-rows:1fr;opacity:1}.xp{display:none}
 }
 .scene#s5 .panel{justify-self:end}
+#n2 h2::after{display:none!important}
+/* spacing: n1 -> n2 tighter */
+#n1.nx{min-height:0;padding-block:90px 18px}
+#n2.nx{padding-top:36px}
+/* manifesto section: text + photo of Orin & Roni on a cartoon cloud (left) */
+#n3.nx-manifesto{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center;justify-items:stretch}
+#n3 .nx-in{width:100%;margin:0}
+.mph{position:relative;width:min(100%,540px);justify-self:center;align-self:center;padding:0 0 4%}
+.mph .disc{position:absolute;left:50%;bottom:7%;width:98%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe4d4,#f9b99a 55%,rgba(var(--pc),.6));animation:discBreath 6s ease-in-out infinite;z-index:0}
+.mph .disc::before{content:"";position:absolute;inset:-6%;border-radius:50%;border:3px dashed rgba(var(--pc),.55);animation:spinSlow 50s linear infinite}
+.mph .disc::after{content:"";position:absolute;inset:10%;border-radius:50%;border:2px solid rgba(255,255,255,.55);animation:spinSlow 70s linear infinite reverse}
+.mph-img{position:relative;z-index:2;display:block;width:100%;height:auto;filter:drop-shadow(0 16px 22px rgba(120,60,60,.2))}
+.mph-cloud{position:absolute;z-index:3;left:-8%;width:116%;bottom:-3%;height:auto;filter:drop-shadow(0 10px 14px rgba(120,60,60,.18))}
+.mph-dd{position:absolute;z-index:4;pointer-events:none;height:auto}
+.mph-dd.mq1{width:15%;right:-2%;top:6%;animation:ddFloat 7s ease-in-out infinite}
+.mph-dd.mq2{width:9%;left:-2%;top:30%;animation:ddSpin 26s linear infinite}
+.mph-dd.mq3{width:14%;right:-3%;bottom:20%;animation:ddFloat 8s ease-in-out -2s infinite}
+@media(max-width:900px){#n3.nx-manifesto{grid-template-columns:minmax(0,1fr)}.mph{width:min(88%,400px);margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.mph .disc,.mph .disc::before,.mph .disc::after,.mph-dd{animation:none!important}}
+.nx-box{background:linear-gradient(150deg,rgba(244,162,124,.22),rgba(255,250,245,.96) 70%)!important;box-shadow:inset 0 0 0 2px rgba(192,80,77,.3),0 24px 48px -28px rgba(192,80,77,.5)!important}
 /* process */
 .psteps{list-style:none;margin:34px auto 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:min(1200px,100%);counter-reset:none}
 .pstep{position:relative;padding:26px 22px 24px;border-radius:22px;text-align:start;background:linear-gradient(165deg,rgba(var(--pc),.2),rgba(255,250,245,.96) 75%);box-shadow:inset 0 0 0 1.5px rgba(var(--pc),.3)}
