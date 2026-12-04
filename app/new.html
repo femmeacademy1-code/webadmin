@@ -1134,6 +1134,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     <div class="stack" style="width:100%">
       <div class="rv" style="text-align:center"><p class="tag" style="text-align:center">ההמלצות שלכם על הסוכנות</p><h2>מי שעבדו איתנו מספרים</h2></div>
       <div class="vwall rv" aria-label="סרטוני המלצה"><a class="vt on" href="brand/videos/testimonial-1.mp4" data-video style="--ar:480/854"><img src="brand/videos/testimonial-1.jpg" alt="סרטון המלצה – שלי" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">שלי</span><span class="meta"><b>שלי</b><em>מיתוג ואתר</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="brand/videos/testimonial-2.mp4" data-video style="--ar:478/850"><img src="brand/videos/testimonial-2.jpg" alt="סרטון המלצה – אורה האופטימית" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">אורה האופטימית</span><span class="meta"><b>אורה האופטימית</b><em>ניהול סושיאל</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="brand/videos/testimonial-3.mp4" data-video style="--ar:464/832"><img src="brand/videos/testimonial-3.jpg" alt="סרטון המלצה – ספיר" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">ספיר</span><span class="meta"><b>ספיר</b><em>מיתוג ואתר</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="brand/videos/testimonial-4.mp4" data-video style="--ar:576/768"><img src="brand/videos/testimonial-4.jpg" alt="סרטון המלצה – מאיה" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">מאיה</span><span class="meta"><b>מאיה</b><em>מיתוג ודף נחיתה</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="brand/videos/testimonial-5.mp4" data-video style="--ar:480/854"><img src="brand/videos/testimonial-5.jpg" alt="סרטון המלצה – לירי" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">לירי</span><span class="meta"><b>לירי</b><em>דף נחיתה</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="https://youtube.com/shorts/ryjn_Ur84Bs" data-video style="--ar:405/720"><img src="brand/videos/yt-1.jpg" alt="סרטון המלצה – ניצן" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">ניצן</span><span class="meta"><b>ניצן</b><em>מיתוג ואתר</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="https://youtube.com/shorts/xpcPeBwPPro" data-video style="--ar:405/720"><img src="brand/videos/yt-2.jpg" alt="סרטון המלצה – מלודי" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">מלודי</span><span class="meta"><b>מלודי</b><em>אתר ותוכן</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="https://youtube.com/shorts/4677lW9iRGQ" data-video style="--ar:405/720"><img src="brand/videos/yt-3.jpg" alt="סרטון המלצה – יובל" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">יובל</span><span class="meta"><b>יובל</b><em>מיתוג ואתר</em><small>לחצו לצפייה בסרטון</small></span></a><a class="vt" href="https://youtube.com/shorts/NfeqPPCSpNw" data-video style="--ar:405/720"><img src="brand/videos/yt-4.jpg" alt="סרטון המלצה – איריס" loading="lazy" draggable="false"><span class="play" aria-hidden="true"><i></i></span><span class="vname">איריס</span><span class="meta"><b>איריס</b><em>סושיאל ושיווק</em><small>לחצו לצפייה בסרטון</small></span></a></div>
+      <div class="vdots" role="group" aria-label="ניווט בין הסרטונים"><button type="button" class="vd on" aria-label="המלצה 1"></button><button type="button" class="vd" aria-label="המלצה 2"></button><button type="button" class="vd" aria-label="המלצה 3"></button><button type="button" class="vd" aria-label="המלצה 4"></button><button type="button" class="vd" aria-label="המלצה 5"></button><button type="button" class="vd" aria-label="המלצה 6"></button><button type="button" class="vd" aria-label="המלצה 7"></button><button type="button" class="vd" aria-label="המלצה 8"></button><button type="button" class="vd" aria-label="המלצה 9"></button></div>
       <div class="wall"><div class="track" id="track"></div></div>
     </div>
     <div class="logoband rv"><p class="lab">עסקים ומותגים שעבדו איתנו</p>
@@ -1260,6 +1261,13 @@ document.documentElement.classList.add('no-js');
 })();
 </script>
 
+<script>
+/* the video row loops without a visible end: a second copy of the cards follows the first (the copy is hidden from screen readers) */
+(function(){
+  var w=document.querySelector('.vwall');if(!w||document.documentElement.classList.contains('ed'))return;
+  [].slice.call(w.querySelectorAll('.vt')).forEach(function(c){var k=c.cloneNode(true);k.classList.remove('on');k.setAttribute('aria-hidden','true');k.setAttribute('tabindex','-1');k.setAttribute('data-clone','1');w.appendChild(k)});
+})();
+</script>
 <dialog id="vbox" aria-label="סרטון המלצה"><button type="button" class="vclose" aria-label="סגירה">✕</button><div class="vframe" id="vframe"></div></dialog>
 <script>
 /* extra "alive" layer: decorations, word reveals, cursor, parallax, tilt. Skipped in the editor and with reduced motion. */
@@ -1734,6 +1742,18 @@ main .scene .hbox.en-box h2{font-size:clamp(26px,2.5vw,36px)!important;line-heig
 #s6 h2::after{display:none!important}
 /* round 13: one height for every testimonial card, auto-moving slider */
 .vwall .vt{--ar:.5625!important}
+/* round 14 */
+.vwall{scroll-snap-type:none!important}.vwall .vt{scroll-snap-align:none!important}
+.vdots{display:flex;justify-content:center;gap:9px;margin:18px auto 0;padding:0}
+.vdots .vd{all:unset;cursor:pointer;width:9px;height:9px;border-radius:50%;background:rgba(71,69,77,.28);transition:background .3s,width .3s}
+.vdots .vd.on{width:26px;border-radius:6px;background:rgb(var(--pc))}
+.vdots .vd:focus-visible{outline:3px solid rgb(var(--pc));outline-offset:3px}
+.vwall+.vdots+.wall{margin-top:56px}
+#s7 .wall{margin-bottom:56px}
+/* no wave under "Stand out."; the sentence below sits closer */
+.hbox.en-box .e2::after{display:none!important}
+main .scene .hbox.en-box h2{margin:0 0 .12em!important}
+.hbox.en-box .hb-p{padding-top:.4em}
 /* process */
 .psteps{list-style:none;margin:34px auto 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;width:min(1200px,100%);counter-reset:none}
 .pstep{position:relative;padding:26px 22px 24px;border-radius:22px;text-align:start;background:linear-gradient(165deg,rgba(var(--pc),.2),rgba(255,250,245,.96) 75%);box-shadow:inset 0 0 0 1.5px rgba(var(--pc),.3)}
@@ -1803,27 +1823,44 @@ main .scene .hbox.en-box h2{font-size:clamp(26px,2.5vw,36px)!important;line-heig
 })();
 </script>
 <script>
-/* testimonials: the row of video cards moves by itself, one card at a time; it waits while a card is hovered, touched or playing */
+/* testimonials: the video row glides by itself all the time (like the written testimonials); it waits while hovered, touched or playing; small dots show where you are */
 (function(){
   var w=document.querySelector('.vwall');if(!w)return;
   var H=document.documentElement,calm=matchMedia('(prefers-reduced-motion: reduce)').matches||H.classList.contains('a11y-nomotion');
-  if(calm||H.classList.contains('ed'))return;
-  var cards=[].slice.call(w.querySelectorAll('.vt')),i=0,hold=0,vis=false;
-  function pause(n){hold=n}
-  ['pointerenter','pointerdown','touchstart','wheel','focusin'].forEach(function(ev){w.addEventListener(ev,function(){pause(4)},{passive:true})});
-  w.addEventListener('pointerleave',function(){pause(1)});
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(w);else vis=true;
-  function atEnd(){var l=cards[cards.length-1].getBoundingClientRect().left,wl=w.getBoundingClientRect().left;return l>=wl-2}
-  function step(){
-    if(!vis||document.hidden)return;
-    if(hold>0){hold--;return}
-    if(w.querySelector('.vt.playing'))return;
-    var wr=w.getBoundingClientRect(),target;
-    if(atEnd()){i=0}else{i=Math.min(i+1,cards.length-1)}
-    target=cards[i].getBoundingClientRect();
-    w.scrollBy({left:target.right-wr.right+6,behavior:'smooth'});
+  var all=[].slice.call(w.querySelectorAll('.vt')),orig=all.filter(function(c){return !c.hasAttribute('data-clone')}),n=orig.length;
+  var dots=[].slice.call(document.querySelectorAll('.vdots .vd'));
+  var rtl=getComputedStyle(w).direction==='rtl',base=0,dir=-1,sw=0,acc=0,hold=0,vis=false,last=0,SPEED=78;
+  function measure(){
+    var c=all[n];if(!c)return;
+    sw=Math.abs(c.getBoundingClientRect().left-orig[0].getBoundingClientRect().left)||0;
+    var s0=w.scrollLeft;w.scrollLeft=s0-1;dir=w.scrollLeft<s0?-1:1;w.scrollLeft=s0;
+    if(!rtl)dir=1;
   }
-  setInterval(step,3200);
+  function active(){
+    var wr=w.getBoundingClientRect(),edge=rtl?wr.right:wr.left,best=0,bd=1e9;
+    for(var i=0;i<n;i++){var r=orig[i].getBoundingClientRect(),d=Math.abs((rtl?r.right:r.left)-edge);if(d<bd){bd=d;best=i}}
+    dots.forEach(function(d,k){d.classList.toggle('on',k===best)});
+  }
+  function goTo(i){hold=240;var wr=w.getBoundingClientRect(),r=orig[i].getBoundingClientRect();w.scrollBy({left:(rtl?r.right-wr.right:r.left-wr.left),behavior:'smooth'})}
+  dots.forEach(function(d,k){d.addEventListener('click',function(){goTo(k)})});
+  w.addEventListener('scroll',active,{passive:true});
+  ['pointerenter','pointerdown','touchstart','wheel','focusin'].forEach(function(ev){w.addEventListener(ev,function(){hold=200},{passive:true})});
+  w.addEventListener('pointerleave',function(){hold=Math.min(hold,45)});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting}).observe(w);else vis=true;
+  active();
+  if(calm||H.classList.contains('ed')||!all[n])return;
+  function sync(){acc=(((w.scrollLeft-base)*dir)%sw+sw)%sw}
+  function frame(t){
+    var dt=Math.min(.05,(t-last)/1000||0);last=t;
+    if(vis&&!document.hidden&&sw>0){
+      if(hold>0){hold--;if(hold===0)sync()}
+      else if(!w.querySelector('.vt.playing')){acc+=SPEED*dt;if(acc>=sw)acc-=sw;w.scrollLeft=base+dir*acc}
+    }
+    requestAnimationFrame(frame);
+  }
+  function start(){measure();base=w.scrollLeft;acc=0;requestAnimationFrame(frame)}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(start,300)});else setTimeout(start,600);
+  addEventListener('resize',function(){var a=acc;measure();acc=Math.min(a,sw)});
 })();
 </script>
 <script src="ui.js"></script>
