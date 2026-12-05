@@ -46,7 +46,7 @@ header img{height:90px;display:block}
 header nav{display:flex;gap:22px;margin-inline-start:auto;align-items:center;font-weight:700;font-size:16px}
 header nav a{text-decoration:none;color:var(--ink)}
 header nav a:hover{color:var(--red)}
-header.subnav .wrap{height:48px;justify-content:center}header.subnav nav{margin-inline:auto;justify-content:center;gap:26px;font-size:15.5px}
+
 .btn.teal{background:#2f9a90;border-color:#2f9a90;color:#fff}.btn.teal:hover{background:#26857c}
 
 .hero{position:relative;overflow:hidden;padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,72px)}
@@ -212,7 +212,6 @@ footer img{height:56px}
   .plans{grid-template-columns:1fr;max-width:460px;margin-inline:auto;gap:30px}
   .plan.best{order:-1;transform:none}
   .plan.best:hover,.plan.best.reveal.in{transform:none}
-  header.subnav .wrap{height:44px;padding-inline:10px}header.subnav nav{gap:16px;font-size:14px;overflow-x:auto;white-space:nowrap;justify-content:flex-start;scrollbar-width:none}header.subnav nav::-webkit-scrollbar{display:none}
   .plan .for{min-height:0}
 }
 h1,h2,.plan .price b{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400}
@@ -310,6 +309,28 @@ section>.wrap{position:relative}
   .laptop{display:block!important;margin-bottom:6px}
   .lid{padding:6px 6px 8px}
 }
+
+/* page menu in the same style as the main menu: centered, fade below, logo on the right, start button on the left */
+html{--pgnav:56px;scroll-padding-top:calc(var(--pgnav) + 10px)}
+header.subnav{position:sticky;top:0;z-index:30;height:var(--pgnav);display:flex;align-items:center;justify-content:center;background:rgba(253,243,236,.97);border:0;backdrop-filter:none;direction:rtl}
+header.subnav::after{content:"";position:absolute;inset-inline:0;top:100%;height:34px;pointer-events:none;background:linear-gradient(rgba(253,243,236,.97),rgba(253,243,236,.6) 38%,rgba(253,243,236,.18) 72%,rgba(253,243,236,0))}
+header.subnav nav{display:flex;align-items:center;gap:6px;margin:0}
+header.subnav nav a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:999px;font-weight:800;font-size:16px;line-height:1;color:#47454d;text-decoration:none;white-space:nowrap;transition:background .2s}
+header.subnav nav a:hover{background:rgba(92,196,182,.22);color:#47454d}
+header.subnav .pg-logo{position:absolute;inset-inline-start:max(14px,2vw);top:50%;transform:translateY(-50%);height:42px}
+header.subnav .pg-logo img{display:block;height:100%;width:auto}
+header.subnav .pg-start{position:absolute;inset-inline-end:max(14px,2vw);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;height:38px;padding:0 22px;border-radius:999px;background:#2f9a90;color:#fff;font-weight:800;font-size:16px;text-decoration:none;transition:background .2s}
+header.subnav .pg-start:hover{background:#26857c}
+@media(max-width:900px){header.subnav nav a{padding:0 11px;font-size:14.5px}}
+@media(max-width:700px){
+  html{--pgnav:98px}
+  header.subnav{flex-wrap:wrap;align-content:flex-start;padding:0}
+  header.subnav .pg-logo{position:static;transform:none;height:34px;margin:8px 14px 0 auto}
+  header.subnav .pg-start{position:static;transform:none;height:34px;padding:0 18px;font-size:14.5px;margin:8px auto 0 14px}
+  header.subnav nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:6px 8px 0;gap:2px}
+  header.subnav nav::-webkit-scrollbar{display:none}
+  header.subnav nav a{height:34px;padding:0 10px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -317,15 +338,15 @@ section>.wrap{position:relative}
 <div class="draft" id="draft" hidden>טיוטה: קישורי התשלום עוד לא מחוברים. הכפתורים יופעלו כשיוגדרו ב-<code>PAY_LINKS</code>.</div>
 
 <header class="subnav">
-  <div class="wrap">
-    <nav>
-      <a href="#plans">החבילות</a>
-      <a href="#editing">מערכת העריכה</a>
-      <a href="#about">מי אנחנו</a>
-      <a href="domains.html">רכישת דומיין</a>
-      <a href="#faq">שאלות נפוצות</a>
-    </nav>
-  </div>
+  <a class="pg-logo" href="new.html" aria-label="Femme Digital – דף הבית"><img src="brand/logo-new-sm.webp" alt="Femme Digital" height="40"></a>
+  <nav aria-label="תפריט העמוד">
+    <a href="#plans">החבילות</a>
+    <a href="#editing">מערכת העריכה</a>
+    <a href="#about">מי אנחנו</a>
+    <a href="domains.html">רכישת דומיין</a>
+    <a href="#faq">שאלות נפוצות</a>
+  </nav>
+  <a class="pg-start" href="new.html">להתחלה</a>
 </header>
 
 <main>
@@ -655,7 +676,6 @@ var PAY_LINKS = { landing: 'https://pay.sumit.co.il/1g4j32/142esi1/142esr1/', ba
     <a id="payOpen" class="payopen" href="#" target="_blank" rel="noopener">לא נטען? פתיחה בחלון חדש ↗</a>
   </section>
 </dialog>
-<script src="sitenav.js" defer></script>
 <script src="ui.js"></script>
 </body>
 </html>
