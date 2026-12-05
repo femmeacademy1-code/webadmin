@@ -57,8 +57,10 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 .hero-logo{width:clamp(150px,14vw,210px);margin-bottom:20px}
 #hero h1{font-size:clamp(25px,6.6vw,52px);line-height:1.12;margin-bottom:24px}
 #hero h1 .a{display:block;font-family:"Ploni Yad Thin","Ploni Yad",var(--fd)}
-/* playful sticker look for the second headline sentence: white outline, soft gold lift, twinkling stars */
-#hero h1 .b{position:relative;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 2px 0 #fff) drop-shadow(-2px 2px 0 #fff) drop-shadow(2px -2px 0 #fff) drop-shadow(-2px -2px 0 #fff) drop-shadow(0 3px 0 #f1cf85) drop-shadow(0 8px 12px rgba(214,150,70,.35))}
+/* playful sticker look: smooth white outline (no filters, cheap to paint), soft gold lift, twinkling stars */
+#hero h1 .b{position:relative;isolation:isolate}
+#hero h1 .b::before,#hero h1 .b::after{content:"תני לו נוכחות שאי אפשר\A להתעלם ממנה.";white-space:pre;position:absolute;inset:0;z-index:-1;pointer-events:none;color:#fff;-webkit-text-fill-color:#fff;background:none;-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-stroke:.13em #fff;paint-order:stroke fill;stroke-linejoin:round;text-align:inherit;line-height:inherit}
+#hero h1 .b::after{z-index:-2;-webkit-text-stroke:.13em #f3d58f;-webkit-text-fill-color:#f3d58f;color:#f3d58f;transform:translateY(.07em)}
 #hero h1 .b .tw{position:absolute;display:block;width:.5em;height:.5em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2 C22 14 26 18 38 20 C26 22 22 26 20 38 C18 26 14 22 2 20 C14 18 18 14 20 2Z' fill='%23fff' stroke='%23e6c26a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;animation:twk 2.6s ease-in-out infinite;-webkit-text-fill-color:initial}
 #hero h1 .b .t1{top:-.32em;inset-inline-start:-.1em;width:.42em;height:.42em}
 #hero h1 .b .t2{top:-.2em;inset-inline-end:-.34em;width:.58em;height:.58em;animation-delay:.7s}
@@ -67,7 +69,8 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 #hero h1 .b .t5{top:38%;inset-inline-start:-.5em;width:.3em;height:.3em;animation-delay:.3s}
 @keyframes twk{0%,100%{transform:scale(.55) rotate(0deg);opacity:.55}50%{transform:scale(1.1) rotate(25deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){#hero h1 .b .tw{animation:none;opacity:1;transform:none}}
-#hero h1 .b{display:block;margin-top:.12em;background:linear-gradient(100deg,#9c3b3b,var(--rose) 45%,#e58b6a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.05em}
+#hero h1 .b{display:block;margin-top:.12em;padding-inline-end:.05em}
+#hero h1 .b .bt{position:relative;z-index:1;background:linear-gradient(100deg,#9c3b3b,var(--rose) 45%,#e58b6a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-sub{font-size:clamp(16px,1.42vw,20px);max-width:none}
 .hero-sub b{color:var(--ink)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:16px;margin-top:30px}
@@ -366,7 +369,7 @@ footer{text-align:center;padding:6px 18px 18px;font:400 13px var(--ft);color:var
 <section id="hero">
   <div class="wrap hero-g">
     <div class="hero-t">
-      <h1 aria-label="אל תתני למותג שלך להיות עוד אחד בפיד. תני לו נוכחות שאי אפשר להתעלם ממנה."><span class="a">אל תתני למותג שלך<br>להיות עוד אחד בפיד.</span><span class="b">תני לו נוכחות שאי אפשר<br>להתעלם ממנה.<i class="tw t1"></i><i class="tw t2"></i><i class="tw t3"></i><i class="tw t4"></i><i class="tw t5"></i></span></h1>
+      <h1 aria-label="אל תתני למותג שלך להיות עוד אחד בפיד. תני לו נוכחות שאי אפשר להתעלם ממנה."><span class="a">אל תתני למותג שלך<br>להיות עוד אחד בפיד.</span><span class="b"><span class="bt">תני לו נוכחות שאי אפשר<br>להתעלם ממנה.</span><i class="tw t1"></i><i class="tw t2"></i><i class="tw t3"></i><i class="tw t4"></i><i class="tw t5"></i></span></h1>
       <p class="hero-sub"><b>ניהול סושיאל שמחבר בין אסטרטגיה, קריאייטיב ועיצוב ייחודי,</b><br>כדי להפוך את הרשתות החברתיות שלך<br>למקום שבו המותג שלך מקבל את הבמה שמגיעה לו.</p>
       <p class="hero-sub">אנחנו כאן כדי ליצור לך נוכחות דיגיטלית עם אופי, תוכן שעוצר את הגלילה<br><b>ושפה ויזואלית שאי אפשר להתבלבל בה.</b></p>
       <div class="hero-cta"><a class="btn" href="#cta">בא לי שהסושיאל שלי יבלוט <span>←</span></a></div>
