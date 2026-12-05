@@ -178,7 +178,7 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 
 
 /* instagram embeds in the works slider */
-.ig{position:relative;flex:0 0 clamp(300px,26vw,340px);height:640px;margin:0;scroll-snap-align:center;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 24px 40px -22px rgba(70,50,50,.5);border:1.5px solid #f0ddd1;display:flex;flex-direction:column}
+.ig{--igh:500px;position:relative;flex:0 0 clamp(300px,26vw,340px);height:640px;margin:0;scroll-snap-align:center;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 24px 40px -22px rgba(70,50,50,.5);border:1.5px solid #f0ddd1;display:flex;flex-direction:column}
 .ig iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
 .igph{flex:1;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(160deg,#fff1e8,#e9f8f3);color:var(--muted);font:700 15px var(--ft)}
 .igph i{width:46px;height:46px;border-radius:50%;border:4px solid #f0ddd1;border-top-color:var(--rose);animation:igs 1s linear infinite}
@@ -186,15 +186,17 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 .igo{display:block;text-align:center;padding:12px;font:700 15px var(--ft);color:var(--rose);text-decoration:none;background:#fff;border-top:1px solid #f0ddd1}
 .wk-row{align-items:stretch}
 
-.ig.igv{background:#000;border:0;display:block;text-decoration:none;height:600px}
+.ig.igv{background:#000;border:0;display:block;text-decoration:none;height:var(--igh,500px)}
 .ig.igv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ig.igv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(20,14,20,.7))}
 .ig.igv .pl{position:absolute;z-index:2;top:50%;left:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;animation:pulse 2.6s ease-in-out infinite}
 .ig.igv .pl i{display:block;margin-inline-start:-4px;border-style:solid;border-width:12px 0 12px 19px;border-color:transparent transparent transparent var(--rose)}
 .ig.igv .igt{position:absolute;z-index:2;inset-inline:16px;bottom:16px;color:#fff;font:400 24px/1 var(--fd)}
 /* instagram embeds: the area under the media (likes, comments) is cropped out */
-.ig.igi{height:600px}
-.ig.igi iframe{flex:none;height:760px;margin-bottom:-160px}
+.ig.igi{height:var(--igh,500px)}
+.ig.igi iframe{flex:none;height:calc(var(--igh,500px) - 46px);margin-bottom:0}
+.ig.igi .ifw{flex:none;height:calc(var(--igh,500px) - 46px);overflow:hidden;position:relative}
+.ig.igi .ifw iframe{position:absolute;top:0;left:0;width:100%;height:900px;margin:0}
 .ig.igi .igo{position:relative;z-index:2;margin-top:auto}
 /* stories + posts slider */
 #stories{background:linear-gradient(180deg,#fff,#fff6ef);overflow:hidden}
@@ -281,6 +283,7 @@ footer{text-align:center;padding:6px 18px 18px;font:400 13px var(--ft);color:var
 
 /* ===================== MOBILE ONLY (≤700px) ===================== */
 @media(max-width:700px){
+  .ig{--igh:470px}
   /* one paragraph size on the whole page */
   .hero-sub,.prob-t p:not(.big-q),.big-q,#diff .rv>p:not(.fin),.sv p,.st p,.why-t p:not(.pull),.qc blockquote,.wk-h p,#stories .wrap>p,#cta .rv>p:not(.low),.prob-t .lead{font-size:18px!important;line-height:1.65!important}
   .big-q{padding:20px 18px!important}
@@ -539,7 +542,7 @@ footer{text-align:center;padding:6px 18px 18px;font:400 13px var(--ft);color:var
   /* instagram embeds: loaded only when the slider comes near the screen */
   var igs=[].slice.call(document.querySelectorAll('.ig[data-src]'));
   function loadIg(f){if(f.dataset.on)return;f.dataset.on=1;var fr=document.createElement('iframe');fr.src=f.dataset.src;fr.loading='lazy';fr.scrolling='no';fr.allowTransparency=true;fr.title='תוכן מאינסטגרם';fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
-    fr.addEventListener('load',function(){var p=f.querySelector('.igph');if(p)p.remove()});f.insertBefore(fr,f.querySelector('.igo'))}
+    fr.addEventListener('load',function(){var p=f.querySelector('.igph');if(p)p.remove()});var w=document.createElement('div');w.className='ifw';w.appendChild(fr);f.insertBefore(w,f.querySelector('.igo'))}
   if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){loadIg(e.target);io2.unobserve(e.target)}})},{root:null,rootMargin:'0px 600px 0px 600px'});igs.forEach(function(f){io2.observe(f)})}else igs.forEach(loadIg);
   /* arrows + drag for the works row */
   var row=document.getElementById('wk-row');
