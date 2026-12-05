@@ -1164,7 +1164,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     <div class="stack rv" style="width:100%">
       <div><p class="tag" style="text-align:center">הגיע הזמן להביא את העסק שלך לשלב הבא</p>
       <h2 id="lead-top">השאירי פרטים<br>לשיחת ייעוץ ללא עלות</h2>
-      <p style="margin-inline:auto">אנחנו מזמינות אותך להשאיר פרטים<br>ונחזור אליך בהקדם<br>כדי להכיר ולשמוע איך אנחנו יכולות<br>לעבוד כצוות על העסק שלך</p></div>
+      <p class="s9p" style="margin-inline:auto">אנחנו מזמינות אותך להשאיר פרטים<br class="m"> ונחזור אליך בהקדם<br>כדי להכיר ולשמוע איך אנחנו יכולות<br class="m"> לעבוד כצוות על העסק שלך</p></div>
       <div class="panel" style="max-width:none;width:min(560px,100%)">
         <form id="lead" novalidate>
           <label for="nm">שם מלא*<input id="nm" type="text" autocomplete="name" required></label>
@@ -1760,6 +1760,9 @@ main .scene .hbox h2{margin:0!important;font-size:clamp(34px,4.8vw,64px)!importa
 html.ed .fab{display:none}
 @media(max-width:640px){.fab{padding:11px 18px;font-size:15.5px;inset-inline-start:12px;bottom:16px}}
 .nf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin-top:10px;font:400 14px var(--ft)}.nf-links a{color:#6b4a45;text-decoration:none;border-bottom:1px solid rgba(107,74,69,.35)}.nf-links a:hover{color:#c0504d}
+.s9p br.m{display:none}
+@media(min-width:901px){.s9p{max-width:none!important;white-space:nowrap}}
+@media(max-width:900px){.s9p br.m{display:inline}}
 /* hero text block a touch lower */
 .scene.hero>div:not(.doodles):not(.hero-photo){position:relative;top:30px}
 .scene.hero>.fl{position:absolute!important;z-index:0!important;grid-area:auto!important}
