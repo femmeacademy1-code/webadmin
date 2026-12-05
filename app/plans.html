@@ -322,14 +322,22 @@ header.subnav .pg-logo img{display:block;height:100%;width:auto}
 header.subnav .pg-start{position:absolute;inset-inline-end:max(14px,2vw);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;height:38px;padding:0 22px;border-radius:999px;background:#2f9a90;color:#fff;font-weight:800;font-size:16px;text-decoration:none;transition:background .2s}
 header.subnav .pg-start:hover{background:#26857c}
 @media(max-width:900px){header.subnav nav a{padding:0 11px;font-size:14.5px}}
+.pg-menu,.pg-drawer,.pg-ovl{display:none}
 @media(max-width:700px){
-  html{--pgnav:98px}
-  header.subnav{flex-wrap:wrap;align-content:flex-start;padding:0}
-  header.subnav .pg-logo{position:static;transform:none;height:34px;margin:8px 14px 0 auto}
-  header.subnav .pg-start{position:static;transform:none;height:34px;padding:0 18px;font-size:14.5px;margin:8px auto 0 14px}
-  header.subnav nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:6px 8px 0;gap:2px}
-  header.subnav nav::-webkit-scrollbar{display:none}
-  header.subnav nav a{height:34px;padding:0 10px;font-size:14px}
+  html{--pgnav:50px}
+  header.subnav{padding:0 12px;justify-content:space-between}
+  header.subnav .pg-logo{position:static;transform:none;height:34px;margin:0}
+  header.subnav nav,header.subnav .pg-start{display:none}
+  .pg-menu{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;border:2px solid #2f9a90;background:transparent;color:#1f6f67;font:800 15px/1 inherit;cursor:pointer}
+  .pg-menu i{display:block;width:16px;height:2px;background:currentColor;border-radius:2px;box-shadow:0 5px 0 currentColor,0 -5px 0 currentColor}
+  .pg-ovl{display:block;position:fixed;inset:0;z-index:2100;background:rgba(40,28,24,.45);opacity:0;pointer-events:none;transition:opacity .3s}
+  .pg-drawer{display:flex;flex-direction:column;gap:6px;position:fixed;top:0;bottom:0;left:0;width:min(82vw,320px);z-index:2200;background:#fdf3ec;direction:rtl;padding:18px 16px 24px;box-shadow:12px 0 40px rgba(40,28,24,.3);transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+  html.pg-open .pg-drawer{transform:none}html.pg-open .pg-ovl{opacity:1;pointer-events:auto}
+  .pg-drawer .pg-x{align-self:flex-start;width:40px;height:40px;border-radius:50%;border:0;background:rgba(92,196,182,.2);color:#1f6f67;font-size:26px;font-weight:700;line-height:1;cursor:pointer}
+  .pg-drawer .pg-t{font-size:13px;font-weight:800;letter-spacing:.08em;color:#8a8392;margin:10px 6px 4px}
+  .pg-drawer a{display:flex;align-items:center;height:50px;padding:0 18px;border-radius:16px;text-decoration:none;font-weight:800;font-size:18px;color:#47454d;background:rgba(255,255,255,.7)}
+  .pg-drawer a.pg-go{background:#2f9a90;color:#fff;margin-top:10px;justify-content:center}
+}
 }
 </style>
 </head>
@@ -347,7 +355,19 @@ header.subnav .pg-start:hover{background:#26857c}
     <a href="#faq">שאלות נפוצות</a>
   </nav>
   <a class="pg-start" href="new.html">להתחלה</a>
+  <button type="button" class="pg-menu" aria-label="פתיחת התפריט" aria-expanded="false"><i></i>תפריט</button>
 </header>
+<div class="pg-ovl"></div>
+<aside class="pg-drawer" aria-label="תפריט העמוד" aria-hidden="true">
+  <button type="button" class="pg-x" aria-label="סגירה">×</button>
+  <div class="pg-t">תפריט העמוד</div>
+  <a href="#plans">החבילות</a>
+  <a href="#editing">מערכת העריכה</a>
+  <a href="#about">מי אנחנו</a>
+  <a href="domains.html">רכישת דומיין</a>
+  <a href="#faq">שאלות נפוצות</a>
+  <a class="pg-go" href="new.html">להתחלה</a>
+</aside>
 
 <main>
   <div class="hero">
@@ -676,6 +696,12 @@ var PAY_LINKS = { landing: 'https://pay.sumit.co.il/1g4j32/142esi1/142esr1/', ba
     <a id="payOpen" class="payopen" href="#" target="_blank" rel="noopener">לא נטען? פתיחה בחלון חדש ↗</a>
   </section>
 </dialog>
+<script>
+(function(){var R=document.documentElement,b=document.querySelector('.pg-menu'),d=document.querySelector('.pg-drawer'),o=document.querySelector('.pg-ovl');if(!b)return;
+function open(v){R.classList.toggle('pg-open',v);b.setAttribute('aria-expanded',v?'true':'false');d.setAttribute('aria-hidden',v?'false':'true');if(v)d.querySelector('.pg-x').focus()}
+b.addEventListener('click',function(){open(true)});o.addEventListener('click',function(){open(false)});d.querySelector('.pg-x').addEventListener('click',function(){open(false)});
+d.addEventListener('click',function(e){if(e.target.closest('a'))open(false)});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&R.classList.contains('pg-open')){open(false);b.focus()}})})();
+</script>
 <script src="ui.js"></script>
 </body>
 </html>
