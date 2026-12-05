@@ -31,3 +31,13 @@ html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns=
 body>*:not(.a11y-btn):not(.a11y-panel):not(.cookiebar):not(dialog):not(script){zoom:var(--a11y-z,1)}
 html.cms-editing .a11y-btn,html.cms-editing .a11y-panel,html.cms-editing .cookiebar,html.cms-editing .mbar{display:none!important}
 html.cms-editing body{padding-bottom:0!important}
+
+/* shared footer: logo, legal links, copyright */
+.fd-foot{background:#fbd9c8;text-align:center;padding:clamp(50px,7vw,90px) 16px 22px;font-family:"Ploni Text",Arial,sans-serif;direction:rtl}
+.fd-foot-logo{display:block;width:min(300px,70vw);margin:0 auto 10px}
+.fd-foot-logo img{width:100%;height:auto;display:block}
+.fd-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:10px 0 14px}
+.fd-foot-links a{color:#6b4a45;font-size:16px;text-decoration:none;border-bottom:1px solid rgba(107,74,69,.35);padding-bottom:1px}
+.fd-foot-links a:hover{color:#c0504d;border-color:#c0504d}
+.fd-foot-c{margin:0;font-size:13px;color:#8a7a76}
+@media(max-width:700px){.fd-foot-logo{width:min(200px,54vw)}.fd-foot-links{gap:6px 16px}.fd-foot-links a{font-size:15px}}
