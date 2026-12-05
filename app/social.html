@@ -53,12 +53,12 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 
 /* ---------- 1 · HERO ---------- */
 #hero{padding-block:clamp(36px,6vw,84px) clamp(70px,9vw,130px);background:radial-gradient(900px 520px at 85% 0%,#fbd3bd 0,transparent 70%),radial-gradient(800px 600px at 5% 90%,#bfeee4 0,transparent 65%)}
-.hero-g{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5vw,70px);align-items:center}
+.hero-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:clamp(28px,5vw,70px);align-items:center}
 .hero-logo{width:clamp(150px,14vw,210px);margin-bottom:20px}
 #hero h1{font-size:clamp(25px,6.6vw,52px);line-height:1.12;margin-bottom:24px}
 #hero h1 .a{display:block;font-family:"Ploni Yad Thin","Ploni Yad",var(--fd)}
 #hero h1 .b{display:block;margin-top:.12em;background:linear-gradient(100deg,#9c3b3b,var(--rose) 45%,#e58b6a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.05em}
-.hero-sub{font-size:clamp(19px,1.6vw,23px);max-width:34em}
+.hero-sub{font-size:clamp(16px,1.42vw,20px);max-width:none}
 .hero-sub b{color:var(--ink)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:16px;margin-top:30px}
 .hero-ph{position:relative;justify-self:center;width:min(100%,640px)}
@@ -149,7 +149,7 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 /* ---------- 6 · WHY FEMME ---------- */
 #why{background:linear-gradient(180deg,#fff4ec,#ffe9dd)}
 .why-g{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(30px,6vw,80px);align-items:center}
-.collage{position:relative;justify-self:center;width:min(100%,520px);padding-bottom:64px}
+.collage{position:relative;justify-self:center;width:min(100%,520px);padding-bottom:0}
 .collage .big{border-radius:34px;overflow:hidden;border:6px solid #fff;box-shadow:0 36px 62px -30px rgba(120,60,50,.6);transform:rotate(-2deg)}
 .collage .big img{height:auto;width:100%;aspect-ratio:4/5.4;object-fit:cover}
 .collage .small{position:absolute;width:44%;inset-inline-end:-6%;bottom:0;border-radius:24px;overflow:hidden;border:5px solid #fff;box-shadow:0 26px 44px -22px rgba(100,60,50,.6);transform:rotate(4deg);background:#fff}
@@ -182,6 +182,25 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 @keyframes igs{to{transform:rotate(360deg)}}
 .igo{display:block;text-align:center;padding:12px;font:700 15px var(--ft);color:var(--rose);text-decoration:none;background:#fff;border-top:1px solid #f0ddd1}
 .wk-row{align-items:stretch}
+
+.ig.igv{background:#000;border:0;display:block;text-decoration:none}
+.ig.igv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ig.igv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(20,14,20,.7))}
+.ig.igv .pl{position:absolute;z-index:2;top:50%;left:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;animation:pulse 2.6s ease-in-out infinite}
+.ig.igv .pl i{display:block;margin-inline-start:-4px;border-style:solid;border-width:12px 0 12px 19px;border-color:transparent transparent transparent var(--rose)}
+.ig.igv .igt{position:absolute;z-index:2;inset-inline:16px;bottom:16px;color:#fff;font:400 24px/1 var(--fd)}
+/* instagram embeds: the area under the media (likes, comments) is cropped out */
+.ig.igi{height:600px}
+.ig.igi iframe{flex:none;height:760px;margin-bottom:-160px}
+.ig.igi .igo{position:relative;z-index:2;margin-top:auto}
+/* stories + posts slider */
+#stories{background:linear-gradient(180deg,#fff,#fff6ef);overflow:hidden}
+.st-row{display:flex;gap:clamp(14px,1.6vw,20px);overflow-x:auto;scroll-snap-type:x mandatory;padding:10px var(--pad) 34px;scrollbar-width:none;align-items:flex-start;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);cursor:grab}
+.st-row::-webkit-scrollbar{display:none}
+.stc{flex:0 0 clamp(190px,18vw,250px);margin:0;scroll-snap-align:center;border-radius:22px;overflow:hidden;box-shadow:0 24px 40px -22px rgba(70,50,50,.5);background:#f4ede7;transition:transform .35s}
+.stc:nth-child(even){margin-top:22px}
+.stc:hover{transform:translateY(-6px) rotate(-1deg)}
+.stc img{width:100%;height:auto;display:block;-webkit-user-drag:none}
 /* ---------- 8 · PRAISE ---------- */
 #praise{background:linear-gradient(180deg,#fff,#eefaf6)}
 .vrow{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px var(--pad) 26px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
@@ -206,7 +225,7 @@ dialog#vbox button{position:absolute;top:-14px;inset-inline-end:-10px;width:44px
 
 /* ---------- 9 · CTA ---------- */
 #cta{background:linear-gradient(160deg,#ffe0d0 0,#fbc9b3 45%,#c8ece4 130%);overflow:hidden}
-.cta-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,70px);align-items:center}
+.cta-g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(44px,8vw,130px);align-items:center}
 #cta h2{font-size:clamp(21px,5.4vw,40px);margin-bottom:22px;line-height:1.2}#cta h2 em,.why-t h2 em,.prob-t h2 em{white-space:nowrap}
 #cta .low{font:400 clamp(24px,2.6vw,36px)/1.3 var(--fd);color:var(--rose-d);margin-top:20px}
 .formcard{background:#fff;border-radius:32px;padding:clamp(24px,3vw,38px);box-shadow:0 36px 60px -34px rgba(120,60,50,.65);border:1.5px solid #f4d6c6}
@@ -217,10 +236,10 @@ dialog#vbox button{position:absolute;top:-14px;inset-inline-end:-10px;width:44px
 .formcard .ck a{color:var(--rose)}
 .formcard .btn{width:100%;justify-content:center;margin-top:10px}
 #fmsg{min-height:1.5em;margin:12px 0 0;font:400 14px var(--ft);color:var(--rose)}
-.sign{text-align:center;padding:clamp(40px,6vw,70px) var(--pad) clamp(30px,5vw,50px)}
-.sign img{width:min(300px,70vw);margin:0 auto 12px}
+.sign{text-align:center;padding:clamp(56px,8vw,100px) var(--pad) 0}
+.sign img{width:min(300px,70vw);margin:0 auto 4px}
 .sign p{margin:0;font:400 clamp(22px,2.6vw,32px)/1.3 var(--fd);color:var(--rose-d)}
-footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted);background:#fbd9c8}
+footer{text-align:center;padding:6px 18px 18px;font:400 13px var(--ft);color:var(--muted);background:#fbd9c8}
 
 /* floating consultation button */
 .fab{position:fixed;inset-inline-start:max(16px,1.6vw);bottom:max(22px,3vh);z-index:95;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;background:var(--rose);color:#fff;font:700 17px var(--ft);text-decoration:none;box-shadow:0 6px 0 var(--rose-d),0 14px 26px -8px rgba(120,50,50,.45);transition:opacity .3s,transform .3s;white-space:nowrap}
@@ -229,6 +248,7 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
 /* ---------- responsive ---------- */
 @media(max-width:900px){
   .hero-g,.prob-g,.diff-g,.pr-g,.why-g,.cta-g{grid-template-columns:1fr}
+  .cta-g{gap:46px}
   #hero{padding-top:26px}.hero-ph{margin-top:8px}
   .chip.c1{inset-inline-end:2%}.chip.c2{inset-inline-start:0}
   .feed{order:2}.prob-t{order:1}
@@ -265,8 +285,8 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
   <div class="wrap hero-g">
     <div class="hero-t">
       <h1 aria-label="אל תתני למותג שלך להיות עוד אחד בפיד. תני לו נוכחות שאי אפשר להתעלם ממנה."><span class="a">אל תתני למותג שלך<br>להיות עוד אחד בפיד.</span><span class="b">תני לו נוכחות שאי אפשר<br>להתעלם ממנה.</span></h1>
-      <p class="hero-sub"><b>ניהול סושיאל שמחבר בין אסטרטגיה, קריאייטיב ועיצוב ייחודי,</b> כדי להפוך את הרשתות החברתיות שלך למקום שבו המותג שלך מקבל את הבמה שמגיעה לו.</p>
-      <p class="hero-sub">אנחנו כאן כדי ליצור לך נוכחות דיגיטלית עם אופי, תוכן שעוצר את הגלילה ושפה ויזואלית שאי אפשר להתבלבל בה.</p>
+      <p class="hero-sub"><b>ניהול סושיאל שמחבר בין אסטרטגיה, קריאייטיב ועיצוב ייחודי,</b><br>כדי להפוך את הרשתות החברתיות שלך<br>למקום שבו המותג שלך מקבל את הבמה שמגיעה לו.</p>
+      <p class="hero-sub">אנחנו כאן כדי ליצור לך נוכחות דיגיטלית עם אופי, תוכן שעוצר את הגלילה<br><b>ושפה ויזואלית שאי אפשר להתבלבל בה.</b></p>
       <div class="hero-cta"><a class="btn" href="#cta">בא לי שהסושיאל שלי יבלוט <span>←</span></a></div>
     </div>
     <div class="hero-ph rv">
@@ -342,7 +362,7 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
   <div class="wrap pr-g">
     <div class="pr-t rv">
       <span class="kick">איך זה עובד?</span>
-      <h2>מהרעיון ועד הפוסט <em>שעוצר את הגלילה.</em></h2>
+      <h2>מהרעיון ועד הפוסט<br><em>שעוצר את הגלילה.</em></h2>
       <ol class="steps">
         <li class="st"><span class="dot">1</span><h3>מכירות את המותג שלך</h3><p>מתחילות בשיחה, היכרות ואפיון. מבינות את העסק, הקהל, המטרות והאופי הייחודי שלך.</p></li>
         <li class="st"><span class="dot">2</span><h3>בונות את השפה שלך</h3><p>מגבשות אסטרטגיית תוכן, כיוונים קריאייטיביים ושפה ויזואלית שתהיה מזוהה איתך.</p></li>
@@ -367,7 +387,6 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
     </div>
     <div class="collage rv">
       <div class="big"><img src="team/social-hug.webp" alt="רוני ואורין מחבקות וצוחקות" width="1100" height="1650" loading="lazy"></div>
-      <div class="small"><img src="team/social-roni.webp" alt="רוני מחייכת" width="1000" height="1500" loading="lazy"></div>
       <img class="dd" src="brand/dd/hearts.png" alt="" aria-hidden="true">
     </div>
   </div>
@@ -383,7 +402,17 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
     </div>
     <div class="wk-btns"><button type="button" id="wk-n" aria-label="הבא">→</button><button type="button" id="wk-p" aria-label="הקודם">←</button></div>
   </div>
-  <div class="wk-row" id="wk-row" tabindex="0" aria-label="תכנים מהרשתות של לקוחות שלנו"><figure class="ig" data-src="https://www.instagram.com/reel/DgHgvCaIMtl/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DgHgvCaIMtl/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/Df1WcAnNn7f/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/Df1WcAnNn7f/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/p/DfwLUggiK48/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/DfwLUggiK48/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DfebGutRTr-/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DfebGutRTr-/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DeomwaloaqA/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DeomwaloaqA/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DebKHx8o1SZ/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DebKHx8o1SZ/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/Ddy62g3scHf/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/Ddy62g3scHf/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/p/DP4Ap7JDFRX/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/DP4Ap7JDFRX/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DQW6y4biG6k/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DQW6y4biG6k/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DPbp6QtCIqI/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DPbp6QtCIqI/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DNs_pjVI9UD/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DNs_pjVI9UD/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/reel/DK2KVYZodhx/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DK2KVYZodhx/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/p/DHQPwirICF4/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/DHQPwirICF4/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/p/C8Z28OtI6nA/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/C8Z28OtI6nA/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/p/C8cbyAdCVsl/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/C8cbyAdCVsl/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig" data-src="https://www.instagram.com/p/C8udVVYoDIL/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/C8udVVYoDIL/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure></div>
+  <div class="wk-row" id="wk-row" tabindex="0" aria-label="תכנים מהרשתות של לקוחות שלנו"><a class="ig igv" href="brand/videos/social-reel-1.mp4" data-video><img src="brand/videos/social-reel-1.jpg" alt="רילס שיצרנו" loading="lazy" draggable="false"><span class="pl" aria-hidden="true"><i></i></span><span class="igt">רילס</span></a><a class="ig igv" href="brand/videos/social-reel-2.mp4" data-video><img src="brand/videos/social-reel-2.jpg" alt="רילס שיצרנו" loading="lazy" draggable="false"><span class="pl" aria-hidden="true"><i></i></span><span class="igt">רילס</span></a><figure class="ig igi" data-src="https://www.instagram.com/reel/DgHgvCaIMtl/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DgHgvCaIMtl/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/Df1WcAnNn7f/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/Df1WcAnNn7f/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/p/DfwLUggiK48/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/DfwLUggiK48/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DfebGutRTr-/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DfebGutRTr-/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DeomwaloaqA/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DeomwaloaqA/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DebKHx8o1SZ/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DebKHx8o1SZ/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/Ddy62g3scHf/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/Ddy62g3scHf/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/p/DP4Ap7JDFRX/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/DP4Ap7JDFRX/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DQW6y4biG6k/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DQW6y4biG6k/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DPbp6QtCIqI/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DPbp6QtCIqI/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DNs_pjVI9UD/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DNs_pjVI9UD/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/reel/DK2KVYZodhx/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/reel/DK2KVYZodhx/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/p/DHQPwirICF4/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/DHQPwirICF4/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/p/C8Z28OtI6nA/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/C8Z28OtI6nA/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/p/C8cbyAdCVsl/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/C8cbyAdCVsl/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure><figure class="ig igi" data-src="https://www.instagram.com/p/C8udVVYoDIL/embed/"><div class="igph"><i></i><span>טוען מאינסטגרם…</span></div><a class="igo" href="https://www.instagram.com/p/C8udVVYoDIL/" target="_blank" rel="noopener">לפתיחה באינסטגרם ↗</a></figure></div>
+</section>
+
+<!-- 7b · STORIES -->
+<section id="stories" class="sec" style="padding-top:clamp(20px,4vw,50px);padding-bottom:clamp(50px,7vw,90px)">
+  <div class="wrap rv" style="margin-bottom:26px">
+    <span class="kick">סטוריז ופוסטים</span>
+    <h2>גם הסטוריז והפוסטים <em>מספרים סיפור.</em></h2>
+    <p>עיצובים שיצרנו ללקוחות שלנו, מהרעיון ועד הפרסום.</p>
+  </div>
+  <div class="st-row" id="st-row" tabindex="0" aria-label="סטוריז ופוסטים שיצרנו"><figure class="stc"><img src="brand/portfolio/story-01.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure><figure class="stc"><img src="brand/portfolio/story-02.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure><figure class="stc"><img src="brand/portfolio/story-03.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure><figure class="stc"><img src="brand/portfolio/story-04.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure><figure class="stc"><img src="brand/portfolio/story-05.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure><figure class="stc"><img src="brand/portfolio/story-06.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="800"></figure><figure class="stc"><img src="brand/portfolio/story-07.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="800"></figure><figure class="stc"><img src="brand/portfolio/story-08.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="800"></figure><figure class="stc"><img src="brand/portfolio/story-09.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure><figure class="stc"><img src="brand/portfolio/story-10.webp" alt="סטורי או פוסט שיצרנו" loading="lazy" draggable="false" width="640" height="1138"></figure></div>
 </section>
 
 <!-- 8 · PRAISE -->
@@ -438,7 +467,7 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
   upd();
 
   /* instagram embeds: loaded only when the slider comes near the screen */
-  var igs=[].slice.call(document.querySelectorAll('.ig'));
+  var igs=[].slice.call(document.querySelectorAll('.ig[data-src]'));
   function loadIg(f){if(f.dataset.on)return;f.dataset.on=1;var fr=document.createElement('iframe');fr.src=f.dataset.src;fr.loading='lazy';fr.scrolling='no';fr.allowTransparency=true;fr.title='תוכן מאינסטגרם';fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
     fr.addEventListener('load',function(){var p=f.querySelector('.igph');if(p)p.remove()});f.insertBefore(fr,f.querySelector('.igo'))}
   if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){loadIg(e.target);io2.unobserve(e.target)}})},{root:null,rootMargin:'0px 600px 0px 600px'});igs.forEach(function(f){io2.observe(f)})}else igs.forEach(loadIg);
@@ -454,6 +483,10 @@ footer{text-align:center;padding:18px;font:400 13px var(--ft);color:var(--muted)
   addEventListener('pointerup',function(){if(!down)return;down=false;row.style.scrollSnapType=''});
   row.addEventListener('dragstart',function(e){e.preventDefault()});
 
+  var sr=document.getElementById('st-row');
+  if(sr){var sd=false,sx2=0,sl2=0;sr.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse')return;sd=true;sx2=e.clientX;sl2=sr.scrollLeft;sr.style.scrollSnapType='none'});
+    addEventListener('pointermove',function(e){if(sd)sr.scrollLeft=sl2-(e.clientX-sx2)});addEventListener('pointerup',function(){if(sd){sd=false;sr.style.scrollSnapType=''}});
+    sr.addEventListener('dragstart',function(e){e.preventDefault()})}
   /* testimonial videos */
   var box=document.getElementById('vbox'),vid=box.querySelector('video');
   [].slice.call(document.querySelectorAll('[data-video]')).forEach(function(a){a.addEventListener('click',function(e){
