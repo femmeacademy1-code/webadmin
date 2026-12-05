@@ -3,6 +3,7 @@
 (function(){
   var LINKS=[
     {href:'new.html',label:'מתחילות',match:['new']},
+    {href:'social.html',label:'ניהול סושיאל',match:['social']},
     {href:'plans.html',label:'חבילות אחסון',short:'חבילות אחסון',match:['plans','terms','domains']},
     {href:'/#/login',label:'כניסה למערכת עריכה',short:'כניסה לעריכה',cls:'fd-login',match:[]}
   ];
