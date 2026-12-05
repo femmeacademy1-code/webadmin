@@ -125,6 +125,10 @@ section{padding:clamp(48px,6vw,84px) 0}
 .pscreen{aspect-ratio:1/2;border-radius:22px;overflow:hidden;position:relative;background:#fff}
 .pf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .5s}
 .pf.on{opacity:1}
+.mob-bl{color:#2f9a90}
+#editing .sec-head{max-width:880px}
+#editing .ed-p{max-width:none}
+@media(max-width:700px){#editing .ed-p br{display:none}}
 .mobtxt h3{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400;font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
 .mobtxt p{color:#524e55;font-size:18px;line-height:1.7;max-width:420px}
 h3.more{font-family:"Ploni Yad","Ploni Text",sans-serif;font-weight:400;font-size:clamp(28px,3.6vw,40px);text-align:center;margin:50px 0 26px}
@@ -456,8 +460,8 @@ header.subnav .pg-start:hover{background:#26857c}
   <section class="edit wavy" id="editing">
     <div class="wrap">
       <div class="sec-head reveal">
-        <h2>מערכת העריכה: <span class="hl">את שולטת באתר</span></h2>
-        <p>מערכת העריכה מיועדת ללקוחות פאם דיגיטל, למי שבנו אצלנו דף נחיתה או אתר. נכנסים בשם משתמש וסיסמה, לוחצים על כל דבר באתר ומשנים אותו, ורואים את התוצאה חיה לפני שמפרסמים. כלול בחבילות של 80 ₪ ו-100 ₪.</p>
+        <h2>מערכת העריכה:<br><span class="hl">את שולטת באתר</span></h2>
+        <p class="ed-p">מערכת העריכה מיועדת ללקוחות פאם דיגיטל, למי שבנו אצלנו דף נחיתה או אתר. <br>נכנסים בשם משתמש וסיסמה, לוחצים על כל דבר באתר ומשנים אותו, <br>ורואים את התוצאה חיה לפני שמפרסמים. <br>כלול בחבילות של 80 ₪ ו-100 ₪.</p>
       </div>
       <div class="laptop reveal">
         <div class="lid"><div class="screen" id="screen" role="img" aria-label="הדגמה של מערכת העריכה האמיתית שלנו על דף הנחיתה של הקורס: משנים כותרת, מסדרים שלוש עמודות ומפרסמים">
@@ -481,7 +485,7 @@ header.subnav .pg-start:hover{background:#26857c}
           </div>
         </div>
         <div class="mobtxt">
-          <h3>מערכת עריכה שזמינה גם בדסקטופ וגם במובייל</h3>
+          <h3>מערכת עריכה שזמינה<br><span class="mob-bl">גם בדסקטופ וגם במובייל</span></h3>
           <p>במחשב רואים את האתר והעורך זה לצד זה. מהטלפון המסך מתפצל: האתר שלך למעלה והעורך מתחת. לוחצים על משהו באתר, משנים אותו ורואים את התוצאה מיד, בלי לעבור בין תצוגה לעריכה.</p>
         </div>
       </div>
