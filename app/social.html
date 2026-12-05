@@ -57,10 +57,10 @@ h2 .tl{background:linear-gradient(100deg,var(--teal-d),var(--teal) 60%,#5cc4b6);
 .hero-logo{width:clamp(150px,14vw,210px);margin-bottom:20px}
 #hero h1{font-size:clamp(25px,6.6vw,52px);line-height:1.12;margin-bottom:24px}
 #hero h1 .a{display:block;font-family:"Ploni Yad Thin","Ploni Yad",var(--fd)}
-/* gold glow around the second headline sentence (soft, never blurs the letters) */
-@keyframes goldGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,205,90,.75)) drop-shadow(0 0 12px rgba(255,190,70,.45)) drop-shadow(0 0 26px rgba(255,200,100,.28))}50%{filter:drop-shadow(0 0 4px rgba(255,214,110,.95)) drop-shadow(0 0 16px rgba(255,196,80,.62)) drop-shadow(0 0 34px rgba(255,205,110,.4))}}
-#hero h1 .b{animation:goldGlow 4.5s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#hero h1 .b{animation:none;filter:drop-shadow(0 0 4px rgba(255,205,90,.7)) drop-shadow(0 0 14px rgba(255,190,70,.4))}}
+/* thin sparkling gold outline around the letters of the second headline sentence */
+@keyframes goldLine{0%,100%{filter:drop-shadow(1px 0 0 #c99a2e) drop-shadow(-1px 0 0 #c99a2e) drop-shadow(0 1px 0 #c99a2e) drop-shadow(0 -1px 0 #c99a2e)}35%{filter:drop-shadow(1px 0 0 #ffe38a) drop-shadow(-1px 0 0 #ffe38a) drop-shadow(0 1px 0 #ffe38a) drop-shadow(0 -1px 0 #ffe38a)}60%{filter:drop-shadow(1px 0 0 #e2b64a) drop-shadow(-1px 0 0 #e2b64a) drop-shadow(0 1px 0 #e2b64a) drop-shadow(0 -1px 0 #e2b64a)}}
+#hero h1 .b{animation:goldLine 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#hero h1 .b{animation:none;filter:drop-shadow(1px 0 0 #d9a93a) drop-shadow(-1px 0 0 #d9a93a) drop-shadow(0 1px 0 #d9a93a) drop-shadow(0 -1px 0 #d9a93a)}}
 #hero h1 .b{display:block;margin-top:.12em;background:linear-gradient(100deg,#9c3b3b,var(--rose) 45%,#e58b6a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-inline-end:.05em}
 .hero-sub{font-size:clamp(16px,1.42vw,20px);max-width:none}
 .hero-sub b{color:var(--ink)}
