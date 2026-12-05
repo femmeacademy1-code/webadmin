@@ -203,7 +203,7 @@ html.ed #intro,html.ed #fx,html.ed .rail,html.ed .hud,html.ed .cue{display:none!
 html.ed .rv,html.ed .hero h1 span,html.ed .hero .reveal{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
 html.ed header{position:static}
 /* shared cookie banner / accessibility button sit above the HUD */
-:root{--a11y-b:56px}
+:root{--a11y-b:28px}
 .hud{pointer-events:none}
 </style>
 
@@ -1937,11 +1937,12 @@ main .scene .hbox.en-box h2{margin:0 0 .12em!important}
 <script>
 /* "בול בשבילי" lands on the form heading, and keeps correcting while lazy images above it finish loading */
 (function(){
-  var a=document.querySelector('a[href="#lead-top"]');if(!a)return;
+  [].slice.call(document.querySelectorAll('a[href="#lead-top"]')).forEach(function(a){
   a.addEventListener('click',function(e){
     var t=document.getElementById('lead-top');if(!t)return;e.preventDefault();
     function jump(){window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-74),behavior:'instant'})}
-    jump();[200,600,1400].forEach(function(ms){setTimeout(jump,ms)});
+    jump();var n=0,iv=setInterval(function(){if(++n>28)return clearInterval(iv);if(Math.abs(t.getBoundingClientRect().top-74)>6)jump()},250);['wheel','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(){clearInterval(iv)},{once:true,passive:true})});
+  });
   });
 })();
 </script>
@@ -2043,9 +2044,13 @@ main .scene .hbox.en-box h2{margin:0 0 .12em!important}
 <script>
 (function(){
   var f=document.querySelector('.fab'),form=document.getElementById('lead');if(!f)return;
-  f.addEventListener('click',function(e){var t=document.getElementById('lead-top');if(!t)return;e.preventDefault();
-    function jump(){window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-74),behavior:'instant'})}jump();[200,600,1400].forEach(function(ms){setTimeout(jump,ms)})});
-  if(form&&window.IntersectionObserver)new IntersectionObserver(function(en){f.classList.toggle('off',en[0].isIntersecting)},{threshold:.35}).observe(form);
+  /* appears only once the second section starts to scroll in; hidden again while the form is on screen */
+  var hs=document.getElementById('s0'),fv=false,tk=0;
+  function upd(){tk=0;var past=!hs||hs.getBoundingClientRect().bottom<innerHeight*.88;f.classList.toggle('off',!past||fv)}
+  function sched(){if(!tk)tk=requestAnimationFrame(upd)}
+  addEventListener('scroll',sched,{passive:true});addEventListener('resize',sched);
+  if(form&&window.IntersectionObserver)new IntersectionObserver(function(en){fv=en[0].isIntersecting;upd()},{threshold:.05}).observe(form);
+  upd();
 })();
 </script>
 </body>
