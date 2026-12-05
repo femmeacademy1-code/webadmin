@@ -3,7 +3,7 @@
 (function(){
   var LINKS=[
     {href:'new.html',label:'מתחילות',match:['new']},
-    {href:'social.html',label:'ניהול סושיאל',match:['social']},
+    {href:'social.html',label:'ניהול סושיאל',short:'סושיאל',match:['social']},
     {href:'plans.html',label:'חבילות אחסון',short:'חבילות אחסון',match:['plans','terms','domains']},
     {href:'/#/login',label:'כניסה למערכת עריכה',short:'כניסה לעריכה',cls:'fd-login',match:[]}
   ];
@@ -21,11 +21,13 @@
   '.fd-nav a.fd-login{border:2px solid #2f9a90;color:#1f6f67;margin-inline-start:10px}'+
   '.fd-nav a.fd-login:hover{background:#2f9a90;color:#fff}'+
   '.fd-nav .fd-s{display:none}'+
+  '.fd-nav .fd-logo{position:absolute;inset-inline-start:max(14px,2vw);top:50%;transform:translateY(-50%);height:42px;padding:0;border-radius:0;background:none!important}.fd-nav .fd-logo img{display:block;height:100%;width:auto}'+
   'header{top:var(--fdnav)!important}'+
-  '@media(max-width:640px){html{--fdnav:50px}.fd-nav{gap:2px;padding:0 6px}.fd-nav a{padding:0 11px;font-size:14px;height:36px}.fd-nav a.fd-login{margin-inline-start:4px;border-width:1.5px}.fd-nav .fd-l{display:none}.fd-nav .fd-s{display:inline}}'+
+  '@media(max-width:640px){html{--fdnav:50px}.fd-nav{gap:2px;padding:0 6px 0 4px;justify-content:flex-end}.fd-nav .fd-logo{position:static;transform:none;height:26px;margin-inline-end:auto;margin-inline-start:4px}.fd-nav a{padding:0 9px;font-size:13px;height:34px}.fd-nav a.fd-login{margin-inline-start:4px;border-width:1.5px}.fd-nav .fd-l{display:none}.fd-nav .fd-s{display:inline}}'+
   '@media(max-width:380px){.fd-nav a{padding:0 8px;font-size:13px}}';
   var st=d.createElement('style');st.textContent=css;d.head.appendChild(st);
   var nav=d.createElement('div');nav.className='fd-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','תפריט האתר');
+  var lg=d.createElement('a');lg.href='new.html';lg.className='fd-logo';lg.setAttribute('aria-label','Femme Digital – דף הבית');lg.innerHTML='<img src="brand/logo-new-sm.webp" alt="Femme Digital" width="118" height="40">';nav.appendChild(lg);
   LINKS.forEach(function(l){
     var a=d.createElement('a');a.href=l.href;if(l.cls)a.className=l.cls;
     a.innerHTML='<span class="fd-l"></span><span class="fd-s"></span>';
