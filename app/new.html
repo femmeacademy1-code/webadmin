@@ -890,6 +890,7 @@ html.wandon .cur.on{opacity:1}
 .vwall .vt:hover{transform:translateY(-6px);box-shadow:0 30px 46px -20px rgba(var(--pc),.55)}
 .vwall .vt img{inset:0;width:100%;height:100%;object-fit:cover;transform:none!important;border-radius:0}
 .vwall .vt .vname{display:none}
+.vwall{-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent)}
 .vwall .vt .meta,.vwall .vt.on .meta{opacity:1;transform:none;padding:14px 14px}
 .vwall .vt .meta b{font-size:19px}
 .vwall .vt .meta em{font-size:12.5px}
@@ -1752,6 +1753,7 @@ main .scene .hbox h2{margin:0!important;font-size:clamp(34px,4.8vw,64px)!importa
 }
 /* hero text block a touch lower */
 .scene.hero>div:not(.doodles):not(.hero-photo){position:relative;top:30px}
+.scene.hero>.fl{position:absolute!important;z-index:0!important;grid-area:auto!important}
 @media(max-width:900px){.scene.hero>div:not(.doodles):not(.hero-photo){top:14px}}
 /* blue emphasis (brand teal) */
 .bl{color:#2f9a90!important}
@@ -1936,11 +1938,11 @@ main .scene .hbox.en-box h2{margin:0 0 .12em!important}
 })();
 </script>
 <script>
-/* background doodles (butterflies, stars, hearts...) never cover text: each one is placed on the nearest empty spot of its section,
-   and the flying butterflies hover over an empty patch instead of crossing the page */
+/* background doodles (butterflies, stars, hearts...) never cover text: each one sits on the nearest empty spot of its section,
+   and the flying butterflies keep their long flight but follow a route that goes around the text */
 (function(){
   var H=document.documentElement;if(H.classList.contains('ed'))return;
-  var MARGIN=34,PATH='M0 0 C 50 -34, 100 24, 150 -8 S 230 12, 280 -28',PW=280,PTOP=-34,PBOT=28;
+  var MARGIN=34,CELL=20;
   function textRects(sec,sr){
     var out=[],w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
       if(!/\S/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;var p=n.parentElement;
@@ -1948,40 +1950,83 @@ main .scene .hbox.en-box h2{margin:0 0 .12em!important}
       return NodeFilter.FILTER_ACCEPT}});
     var n,r=document.createRange();
     while((n=w.nextNode())){r.selectNodeContents(n);[].slice.call(r.getClientRects()).forEach(function(q){
-      if(q.width<2||q.height<2)return;out.push([q.left-sr.left-MARGIN,q.top-sr.top-MARGIN,q.right-sr.left+MARGIN,q.bottom-sr.top+MARGIN])})}
+      if(q.width<2||q.height<2)return;out.push([q.left-sr.left,q.top-sr.top,q.right-sr.left,q.bottom-sr.top])})}
     [].slice.call(sec.querySelectorAll('.btn,button,input,label,.chips li')).forEach(function(e){
       if(e.closest('.fl'))return;var q=e.getBoundingClientRect();if(q.width<2)return;
-      out.push([q.left-sr.left-MARGIN,q.top-sr.top-MARGIN,q.right-sr.left+MARGIN,q.bottom-sr.top+MARGIN])});
+      out.push([q.left-sr.left,q.top-sr.top,q.right-sr.left,q.bottom-sr.top])});
     return out}
+  function grow(r,m){return [r[0]-m,r[1]-m,r[2]+m,r[3]+m]}
   function hit(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
+  /* route for a flyer: grid search over free cells from its start towards the far end, through a mid point, then smoothed */
+  function route(sx,sy,blocked,cols,rows,tight){
+    function cell(x,y){return [Math.max(0,Math.min(cols-1,Math.round(x/CELL))),Math.max(0,Math.min(rows-1,Math.round(y/CELL)))]}
+    function nearestFree(c){if(!blocked[c[1]*cols+c[0]])return c;for(var d=1;d<40;d++)for(var dy=-d;dy<=d;dy++)for(var dx=-d;dx<=d;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==d)continue;var x=c[0]+dx,y=c[1]+dy;if(x<0||y<0||x>=cols||y>=rows)continue;if(!blocked[y*cols+x])return [x,y]}return null}
+    function bfs(a,b){
+      var prev=new Int32Array(cols*rows).fill(-2),q=[a[1]*cols+a[0]],h=0;prev[q[0]]=-1;var goal=b[1]*cols+b[0];
+      while(h<q.length){var cur=q[h++];if(cur===goal)break;var cx=cur%cols,cy=(cur-cx)/cols;
+        for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;var x=cx+dx,y=cy+dy;if(x<0||y<0||x>=cols||y>=rows)continue;var k=y*cols+x;
+          if(prev[k]!==-2||blocked[k])continue;if(dx&&dy&&(blocked[cy*cols+x]||blocked[y*cols+cx]))continue;prev[k]=cur;q.push(k)}}
+      if(prev[goal]===-2)return null;var path=[],c=goal;while(c!==-1){path.push([c%cols,(c-c%cols)/cols]);c=prev[c]}return path.reverse()}
+    var a=nearestFree(cell(sx,sy));if(!a)return null;
+    // flood from the start over free cells and fly to the farthest reachable cell
+    var prev=new Int32Array(cols*rows).fill(-2),q=[a[1]*cols+a[0]],h=0,far=q[0],fd=0;prev[q[0]]=-1;
+    while(h<q.length){var cur=q[h++],cx=cur%cols,cy=(cur-cx)/cols,dd=(cx-a[0])*(cx-a[0])+(cy-a[1])*(cy-a[1])*.6;if(dd>fd){fd=dd;far=cur}
+      for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;var x=cx+dx,y=cy+dy;if(x<0||y<0||x>=cols||y>=rows)continue;var k=y*cols+x;
+        if(prev[k]!==-2||blocked[k])continue;if(dx&&dy&&(blocked[cy*cols+x]||blocked[y*cols+cx]))continue;prev[k]=cur;q.push(k)}}
+    if(far===q[0])return null;
+    var pts=[],c=far;while(c!==-1){pts.push([c%cols,(c-c%cols)/cols]);c=prev[c]}pts.reverse();
+    // keep every few cells so the curve is smooth (Catmull-Rom -> cubic Bezier, relative to the start); use more points until the curve itself stays clear of the text
+    function build(step){
+      var keep=[pts[0]];for(var i=1;i<pts.length-1;i++)if(i%step===0)keep.push(pts[i]);keep.push(pts[pts.length-1]);
+      var P=keep.map(function(c){return [c[0]*CELL-pts[0][0]*CELL,c[1]*CELL-pts[0][1]*CELL]}),d='M0 0',segs=[];
+      for(var j=0;j<P.length-1;j++){var p0=P[Math.max(0,j-1)],pa=P[j],pb=P[j+1],pc=P[Math.min(P.length-1,j+2)];
+        var c1=[pa[0]+(pb[0]-p0[0])/6,pa[1]+(pb[1]-p0[1])/6],c2=[pb[0]-(pc[0]-pa[0])/6,pb[1]-(pc[1]-pa[1])/6];segs.push([pa,c1,c2,pb]);
+        d+=' C '+c1[0].toFixed(1)+' '+c1[1].toFixed(1)+', '+c2[0].toFixed(1)+' '+c2[1].toFixed(1)+', '+pb[0].toFixed(1)+' '+pb[1].toFixed(1)}
+      return {d:d,segs:segs}}
+    function clear(segs){
+      for(var i=0;i<segs.length;i++)for(var t=0;t<=1;t+=.08){var u=1-t,sg=segs[i];
+        var x=u*u*u*sg[0][0]+3*u*u*t*sg[1][0]+3*u*t*t*sg[2][0]+t*t*t*sg[3][0]+pts[0][0]*CELL,y=u*u*u*sg[0][1]+3*u*u*t*sg[1][1]+3*u*t*t*sg[2][1]+t*t*t*sg[3][1]+pts[0][1]*CELL;
+        for(var k=0;k<tight.length;k++){var r=tight[k];if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return false}}return true}
+    var out=null;[4,2,1].some(function(st){var r=build(st);if(clear(r.segs)){out=r;return true}return false});
+    if(!out)return null;var d=out.d;
+    return {d:d,x:pts[0][0]*CELL,y:pts[0][1]*CELL,len:pts.length}}
   function place(){
     [].slice.call(document.querySelectorAll('.scene')).forEach(function(sec){
       var fls=[].slice.call(sec.querySelectorAll(':scope>.fl'));if(!fls.length)return;
-      var sr=sec.getBoundingClientRect(),SW=sr.width,SH=sr.height,obs=textRects(sec,sr),placed=[];
+      var sr=sec.getBoundingClientRect(),SW=sr.width,SH=sr.height,raw=textRects(sec,sr),obs=raw.map(function(r){return grow(r,MARGIN)}),placed=[];
       fls.forEach(function(f){
         var fly=f.classList.contains('flyer'),img=f.querySelector('img');
         f.style.display='';
-        var cs=getComputedStyle(f);if(cs.display==='none')return;      // hidden by the layout (e.g. flyers on phones)
-        var iw=img.getBoundingClientRect().width||parseFloat(getComputedStyle(img).width)||60,ih=iw*((img.naturalHeight||iw)/(img.naturalWidth||iw));
+        if(getComputedStyle(f).display==='none')return;      // hidden by the layout (e.g. flyers on phones)
+        var iw=img.offsetWidth||60,ih=iw*((img.naturalHeight||iw)/(img.naturalWidth||iw));if(fly){iw*=1.2;ih*=1.2}
         var pref=f.dataset.px?JSON.parse(f.dataset.px):null;
         if(!pref){pref=[parseFloat(f.dataset.l)/100*SW,parseFloat(f.dataset.t)/100*SH];f.dataset.px=JSON.stringify(pref)}
-        var bw=iw+(fly?PW:0),bt=fly?PTOP:0,bb=ih+(fly?PBOT:0),best=null,cands=[];
-        for(var y=-bt+4;y<=SH-bb-4;y+=20)for(var x=4;x<=SW-bw-4;x+=20)cands.push([x,y,(x-pref[0])*(x-pref[0])+(y-pref[1])*(y-pref[1])]);
+        if(fly){
+          var m=Math.max(iw,ih)/2+30,cols=Math.ceil(SW/CELL),rows=Math.ceil(SH/CELL),blocked=new Uint8Array(cols*rows),cx,cy;
+          raw.forEach(function(r){var q=grow(r,m);for(cy=Math.max(0,Math.floor(q[1]/CELL));cy<=Math.min(rows-1,Math.ceil(q[3]/CELL));cy++)for(cx=Math.max(0,Math.floor(q[0]/CELL));cx<=Math.min(cols-1,Math.ceil(q[2]/CELL));cx++)blocked[cy*cols+cx]=1});
+          for(cy=0;cy<rows;cy++){blocked[cy*cols]=1;blocked[cy*cols+cols-1]=1}for(cx=0;cx<cols;cx++){blocked[cx]=1;blocked[(rows-1)*cols+cx]=1}
+          var sx=Math.max(m,pref[0]),sy=pref[1],ex=Math.min(SW-iw-m,sx+1100),ey=Math.max(m,sy-80),tight=raw.map(function(r){return grow(r,Math.max(iw,ih)/2+6)}),rt=route(sx,sy,blocked,cols,rows,tight);
+          if(!rt){f.style.display='none';return}
+          f.style.setProperty('left',(rt.x-iw/2)+'px','important');f.style.setProperty('top',(rt.y-ih/2)+'px','important');
+          f.style.offsetPath='path("'+rt.d+'")';f.style.animationDuration=Math.max(22,rt.len*1.1)+'s';
+          return}
+        var best=null,cands=[],bw=iw,bb=ih;
+        for(var y=4;y<=SH-bb-4;y+=20)for(var x=4;x<=SW-bw-4;x+=20)cands.push([x,y,(x-pref[0])*(x-pref[0])+(y-pref[1])*(y-pref[1])]);
         cands.sort(function(a,b){return a[2]-b[2]});
         for(var i=0;i<cands.length&&!best;i++){
-          var c=cands[i],box=[c[0],c[1]+bt,c[0]+bw,c[1]+bb],ok=true;
+          var c=cands[i],box=[c[0],c[1],c[0]+bw,c[1]+bb],ok=true;
           for(var j=0;j<obs.length&&ok;j++)if(hit(box,obs[j]))ok=false;
           for(var j2=0;j2<placed.length&&ok;j2++)if(hit(box,placed[j2]))ok=false;
           if(ok){best=c;placed.push([box[0]-10,box[1]-10,box[2]+10,box[3]+10])}}
         if(!best){f.style.display='none';return}
-        f.style.setProperty('left',best[0]+'px',fly?'important':'');f.style.setProperty('top',best[1]+'px',fly?'important':'');
-        if(fly){f.style.offsetPath='path("'+PATH+'")';f.style.animationDuration=f.classList.contains('small')?'18s':'15s'}
+        f.style.left=best[0]+'px';f.style.top=best[1]+'px';
       })})}
   var t;function later(ms){clearTimeout(t);t=setTimeout(place,ms)}
   [].slice.call(document.querySelectorAll('.fl')).forEach(function(f){
     f.dataset.l=parseFloat(f.style.left)||0;f.dataset.t=parseFloat(f.style.top)||0});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){later(500)});
-  addEventListener('load',function(){later(300);setTimeout(place,2500)});
+  addEventListener('load',function(){later(300);setTimeout(place,2500);setTimeout(place,5000);setTimeout(place,8000)});
   addEventListener('resize',function(){later(300)});
   document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')later(700)},true);
   if(window.ResizeObserver){var ro=new ResizeObserver(function(){later(400)});[].slice.call(document.querySelectorAll('.scene')).forEach(function(s){ro.observe(s)})}
