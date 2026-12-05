@@ -337,6 +337,11 @@ footer{text-align:center;padding:6px 18px 18px;font:400 13px var(--ft);color:var
   .diff-g{row-gap:6px}
   .tilt-ph{margin-top:0!important}
   .tilt-ph{width:min(68%,262px)}
+  /* photo before the closing sentence, no dashed line */
+  .diff-g{display:flex!important;flex-direction:column;align-items:stretch;row-gap:0}
+  .diff-g>.rv:first-child{display:contents}
+  .diff-g .tilt-ph{order:1;align-self:center;margin:22px auto 44px!important}
+  #diff .fin{order:2;border-top:0!important;margin-top:0!important;padding-top:0!important;text-align:center}
   /* 5 · process: Roni's photo moves up, heading sits on it in a card */
   .pr-g{display:grid;grid-template-columns:1fr;gap:26px}
   .pr-t{display:contents}
