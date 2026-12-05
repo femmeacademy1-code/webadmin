@@ -27,7 +27,7 @@
   '@media(max-width:380px){.fd-nav a{padding:0 8px;font-size:13px}}';
   var st=d.createElement('style');st.textContent=css;d.head.appendChild(st);
   var nav=d.createElement('div');nav.className='fd-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','תפריט האתר');
-  var lg=d.createElement('a');lg.href='new.html';lg.className='fd-logo';lg.setAttribute('aria-label','Femme Digital – דף הבית');lg.innerHTML='<img src="brand/logo-new-sm.webp" alt="Femme Digital" width="118" height="40">';nav.appendChild(lg);
+  var lg=d.createElement('a');lg.href='new.html';lg.className='fd-logo';lg.setAttribute('aria-label','Femme Digital – דף הבית');lg.innerHTML='<img alt="Femme Digital" height="40">';lg.firstChild.src=window.FD_LOGO||'brand/logo-new-sm.webp';nav.appendChild(lg);
   LINKS.forEach(function(l){
     var a=d.createElement('a');a.href=l.href;if(l.cls)a.className=l.cls;
     a.innerHTML='<span class="fd-l"></span><span class="fd-s"></span>';
