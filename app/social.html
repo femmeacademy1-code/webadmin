@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" class="no-js">
+<html lang="he" dir="rtl" class="no-js wa-lead">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -381,6 +381,16 @@ html.wandon input,html.wandon textarea,html.wandon select{cursor:text!important}
 .cur.big img{transform:scale(1.25) rotate(-12deg)}
 .wandfx{position:fixed;left:0;top:0;z-index:2299;pointer-events:none}
 @media(hover:none),(max-width:900px){.cur,.wandfx{display:none}}
+
+/* TEMPORARY: contact via WhatsApp instead of the lead form. To bring the form back, remove the class "wa-lead" from <html>. */
+.wa-cta{display:none}
+html.wa-lead .wa-cta{display:grid;justify-items:center;gap:14px;text-align:center;padding:10px 4px}
+html.wa-lead #lead{display:none}
+.wa-cta .wa-t{margin:0;font-size:1.05em}
+.wa-cta .wa-b{display:inline-flex;align-items:center;justify-content:center;gap:12px;max-width:100%;padding:16px 30px;border-radius:999px;background:#25a05a;color:#fff;text-decoration:none;font-weight:800;font-size:18px;line-height:1.2;box-shadow:0 6px 0 #17703d,0 16px 26px -14px rgba(23,112,61,.7);transition:transform .15s,box-shadow .15s}
+.wa-cta .wa-b:hover{transform:translateY(3px);box-shadow:0 3px 0 #17703d,0 10px 18px -12px rgba(23,112,61,.7)}
+.wa-cta .wa-i{width:26px;height:26px;flex:none}
+.wa-cta .wa-s{margin:0;font-size:.85em;opacity:.75}
 </style>
 </head>
 <body>
@@ -543,6 +553,7 @@ html.wandon input,html.wandon textarea,html.wandon select{cursor:text!important}
       <p class="low">את מביאה את העסק שלך.<br>אנחנו מביאות את הקריאייטיב. <img class="dm" src="brand/dd/diamond.png" alt="" aria-hidden="true"></p>
     </div>
     <div class="formcard rv" id="lead-card">
+      <div class="wa-cta"><p class="wa-t"><b>לשיחת ייעוץ ללא עלות</b></p><a class="wa-b" href="https://wa.me/message/FAZUOK3LGNG4M1" target="_blank" rel="noopener"><svg class="wa-i" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.04 3C9.4 3 4 8.4 4 15.03c0 2.12.55 4.18 1.6 6L4 28l7.17-1.88a12 12 0 0 0 4.87 1.03h.01C22.67 27.15 28 21.7 28 15.07 28 8.4 22.68 3 16.04 3zm0 21.9h-.01a10 10 0 0 1-5.1-1.4l-.37-.22-3.77.99 1-3.68-.24-.38a9.9 9.9 0 0 1-1.53-5.2c0-5.5 4.5-9.97 10.03-9.97 5.53 0 10.02 4.47 10.02 9.97 0 5.5-4.5 9.9-10.03 9.9zm5.5-7.45c-.3-.15-1.78-.88-2.06-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.95 1.18-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.18-.3-.02-.46.13-.6.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.64-.93-2.25-.25-.58-.5-.5-.68-.5h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.02-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.12 3.23 5.13 4.53.72.3 1.28.5 1.72.64.72.23 1.37.2 1.88.12.57-.08 1.78-.72 2.03-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35z"/></svg><span>לשיחת ייעוץ ללא עלות בוואטסאפ</span></a><p class="wa-s">כותבות לנו ונחזור אליך בהקדם</p></div>
       <form id="lead" novalidate>
         <label for="nm">שם מלא*<input id="nm" type="text" autocomplete="name" required></label>
         <label for="em">אימייל*<input id="em" type="email" autocomplete="email" required dir="ltr"></label>
