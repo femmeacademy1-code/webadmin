@@ -41,3 +41,8 @@ html.cms-editing body{padding-bottom:0!important}
 .fd-foot-links a:hover{color:#c0504d;border-color:#c0504d}
 .fd-foot-c{margin:0;font-size:13px;color:#8a7a76}
 @media(max-width:700px){.fd-foot-logo{width:min(200px,54vw)}.fd-foot-links{gap:6px 16px}.fd-foot-links a{font-size:15px}}
+
+.fd-soc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 6px;font-family:"Ploni Text",Arial,sans-serif}
+.fd-soc a{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:999px;background:#fff;color:#c0504d;font-size:16px;text-decoration:none;border:1px solid rgba(192,80,77,.3);box-shadow:0 2px 8px rgba(192,80,77,.12);transition:transform .2s,background .2s,color .2s}
+.fd-soc a:hover{background:#c0504d;color:#fff;transform:translateY(-2px)}
+.fd-soc svg{width:20px;height:20px;flex:none}
