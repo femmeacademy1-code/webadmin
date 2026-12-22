@@ -15,7 +15,7 @@ import { normalizeDomain, dnsRecords, checkDns, isApex } from './domain.js';
 import { chat } from './chat.js';
 import { checkDomains, createOrder, listOrders, orderAction } from './domains.js';
 import { Cloudflare, projectName } from './cloudflare.js';
-import { crmState, saveLead, deleteLead, saveCfg, extractFromImages, importMany, migrateLegacy, CATALOG, listExpenses, saveExpense, deleteExpense, listShipments, saveShipment, deleteShipment, listIncoming, saveIncoming, deleteIncoming, listProjects, saveProject, deleteProject } from './crm.js';
+import { crmState, saveLead, deleteLead, saveCfg, extractFromImages, importMany, migrateLegacy, intakeApproval, getSignature, CATALOG, listExpenses, saveExpense, deleteExpense, listShipments, saveShipment, deleteShipment, listIncoming, saveIncoming, deleteIncoming, listProjects, saveProject, deleteProject } from './crm.js';
 import { tgStatus, tgConnect, tgDisconnect, tgWebhook } from './telegram.js';
 import { HttpError, PAGE_KEY, validateEdits, validateImages, validateSite, validateUser, LIMITS } from './validate.js';
 
@@ -108,12 +108,33 @@ async function countFailure(env, req) {
   await env.CMS.put(rlKey(req), String(n + 1), { expirationTtl: 900 });   // only failed logins count
 }
 
+/* ---------------- public customer-approval form ---------------- */
+const INTAKE_ORIGINS = ['https://femmeacademy1-code.github.io', 'https://www.altnativedream.com', 'https://altnativedream.com'];
+async function altIntake(req, env) {
+  const origin = req.headers.get('origin') || '';
+  if (!INTAKE_ORIGINS.includes(origin)) throw new HttpError(403, 'בקשה לא מורשית');
+  const cors = { 'access-control-allow-origin': origin, vary: 'Origin' };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+  if (req.method !== 'POST') throw new HttpError(405, 'שיטה לא נתמכת');
+  if (+req.headers.get('content-length') > 300_000) throw new HttpError(413, 'הבקשה גדולה מדי');
+  let input;
+  try { input = JSON.parse(await req.text()); } catch { throw new HttpError(400, 'בקשה לא תקינה'); }
+  try {
+    return json(await intakeApproval(env, req.headers.get('cf-connecting-ip') || 'local', input), 200, cors);
+  } catch (e) {
+    if (e instanceof HttpError) return json({ error: e.message }, e.status, cors);
+    throw e;
+  }
+}
+
 /* ---------------- router ---------------- */
 async function route(req, env, url) {
   const { pathname } = url;
   const method = req.method;
 
   if ((pathname === '/api/alt/tg-hook' || pathname === '/api/telegram') && method === 'POST') return tgWebhook(env, req);      // /api/telegram: the address the first version registered with Telegram   // called by Telegram: authenticated by its secret header, not by a cookie
+
+  if (pathname === '/api/public/alt/intake') return altIntake(req, env);       // public, write-only, CORS-limited to the Alternative sites
 
   if (method !== 'GET' && req.headers.get('x-requested-with') !== 'fd') throw new HttpError(403, 'בקשה לא מורשית');
 
@@ -218,6 +239,7 @@ async function altRoute(req, env, url, method) {
   }
   if (!(await altAuthed(req, env))) throw new HttpError(401, 'יש להתחבר');
   await migrateLegacy(env);
+  if ((m = pathname.match(/^\/api\/alt\/signature\/([a-z0-9]+)$/)) && method === 'GET') return new Response(await getSignature(env, m[1]), { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } });
   if (pathname === '/api/alt/leads' && method === 'GET') return json({ ...(await crmState(env)), catalog: CATALOG, expenses: await listExpenses(env), shipments: await listShipments(env), incoming: await listIncoming(env), projects: await listProjects(env) });
   if (pathname === '/api/alt/import' && method === 'POST') return json(await importMany(env, await body(req)));
   if (pathname === '/api/alt/extract' && method === 'POST') return json(await extractFromImages(env, await body(req)));

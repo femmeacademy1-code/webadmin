@@ -274,6 +274,56 @@ export async function deleteProject(env, id) {
 
 export async function deleteLead(env, id) {
   await env.CMS.delete(LEAD + id);
+  await env.CMS.delete(SIG + id);
+}
+
+/* Customer approval form (public, write-only): the customer confirms the site / install / rope-tension / warranty clauses and signs.
+ * It becomes a normal lead (source "טופס אישור לקוח") with the signature kept in its own key, readable only after logging in.
+ * Spam is bounded three ways: a per-IP hourly cap, a global daily cap and a hidden honeypot field. */
+const SIG = 'alt:sig:';
+const SIG_MAX = 250_000;                       // characters of the data URL (a drawn signature is ~10-40 KB)
+const INTAKE_CLAUSES = ['c1', 'c2', 'c3', 'c4', 'c5'];
+const IL_TIME = (d) => new Intl.DateTimeFormat('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' }).format(d);
+
+export async function intakeApproval(env, ip, input) {
+  if (!input || typeof input !== 'object') throw new HttpError(400, 'בקשה לא תקינה');
+  if (text(input.website, 50)) return { ok: true };                                   // honeypot: bots fill every field
+  const name = text(input.name, 120), phone = text(input.phone, 40), address = text(input.address, 200);
+  const email = text(input.email, 120), tent = text(input.tent, 120);
+  if (name.length < 2) throw new HttpError(400, 'נא למלא שם');
+  if (phone.replace(/\D/g, '').length < 7) throw new HttpError(400, 'נא למלא טלפון תקין');
+  if (address.length < 2) throw new HttpError(400, 'נא למלא כתובת');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'אימייל לא תקין');
+  const confirmed = Array.isArray(input.confirmed) ? input.confirmed : [];
+  if (!INTAKE_CLAUSES.every((c) => confirmed.includes(c))) throw new HttpError(400, 'יש לאשר את כל הסעיפים');
+  const sig = typeof input.signature === 'string' ? input.signature : '';
+  if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig) || sig.length > SIG_MAX) throw new HttpError(400, 'נא לחתום');
+
+  const hour = 'rl:intake:' + ip + ':' + Math.floor(Date.now() / 3_600_000);
+  if ((+(await env.CMS.get(hour)) || 0) >= 5) throw new HttpError(429, 'יותר מדי שליחות. נסו שוב מאוחר יותר.');
+  const day = 'alt:intake:' + new Date().toISOString().slice(0, 10);
+  if ((+(await env.CMS.get(day)) || 0) >= 60) throw new HttpError(429, 'הטופס עמוס כרגע. נסו שוב מחר או פנו אלינו בוואטסאפ.');
+  await env.CMS.put(hour, String((+(await env.CMS.get(hour)) || 0) + 1), { expirationTtl: 7200 });
+  await env.CMS.put(day, String((+(await env.CMS.get(day)) || 0) + 1), { expirationTtl: 172800 });
+
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  await env.CMS.put(SIG + id, sig);
+  const notes = [
+    `אישור לקוח התקבל (${IL_TIME(new Date())}): אחריות על השטח, ביקור נוסף בתשלום, אישור תקינות בסיום ההתקנה, מתיחת חבלים והבנת אחריות היצרן.`,
+    `כתובת ההתקנה: ${address}`, email ? `אימייל: ${email}` : '', `חתימה (בכניסה למערכת): /api/alt/signature/${id}`,
+  ].filter(Boolean).join('\n');
+  try {
+    await saveLead(env, id, { name, phone, product: tent, source: 'טופס אישור לקוח', notes, stage: 'closing' });
+  } catch (e) { await env.CMS.delete(SIG + id); throw e; }
+  return { ok: true };
+}
+
+export async function getSignature(env, id) {
+  if (!/^[a-z0-9]{6,40}$/.test(id)) throw new HttpError(404, 'לא נמצא');
+  const sig = await env.CMS.get(SIG + id);
+  if (!sig) throw new HttpError(404, 'לא נמצאה חתימה');
+  const bin = atob(sig.slice('data:image/png;base64,'.length));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
 export async function saveCfg(env, input) {

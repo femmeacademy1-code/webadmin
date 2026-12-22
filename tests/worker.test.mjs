@@ -1512,3 +1512,44 @@ test('alternative: a purchased tent row with our profit costs the price minus th
   assert.equal(r.status, 200, JSON.stringify(r.data));
   assert.equal(r.data.project.items[0].profit, 2240); assert.equal(r.data.project.items[1].profit, '');
 });
+
+test('customer approval form: public write-only intake becomes a lead, signature is readable only after login, abuse is capped', async () => {
+  const ORIGIN = 'https://femmeacademy1-code.github.io';
+  const png = 'data:image/png;base64,' + Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]).toString('base64');
+  const good = { name: 'דנה כהן', phone: '050-123-4567', address: 'כפר סבא 1', tent: 'לוטוס 5 מטר', email: 'd@x.co', confirmed: ['c1', 'c2', 'c3', 'c4', 'c5'], signature: png };
+  const post = (b, origin = ORIGIN, ip = '1.1.1.1') => call('POST', '/api/public/alt/intake', { body: b, headers: { origin, 'cf-connecting-ip': ip, 'x-requested-with': '' } });
+
+  const pre = await call('OPTIONS', '/api/public/alt/intake', { headers: { origin: ORIGIN } });
+  assert.equal(pre.status, 204);
+  assert.equal((await call('OPTIONS', '/api/public/alt/intake', { headers: { origin: 'https://evil.test' } })).status, 403);
+  assert.equal((await post(good, 'https://evil.test')).status, 403);
+  assert.equal((await post(good, '')).status, 403);
+
+  for (const bad of [{ ...good, name: '' }, { ...good, phone: '12' }, { ...good, address: '' }, { ...good, email: 'nope' }, { ...good, confirmed: ['c1', 'c2'] }, { ...good, signature: '' }, { ...good, signature: 'data:image/svg+xml;base64,AAAA' }, { ...good, signature: 'data:image/png;base64,' + 'A'.repeat(260_000) }]) {
+    assert.equal((await post(bad)).status, 400, JSON.stringify(bad).slice(0, 80));
+  }
+  const alt = await altCookieFor();
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, 0);
+
+  assert.equal((await post({ ...good, website: 'http://spam' })).status, 200);                 // honeypot: pretends success, stores nothing
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, 0);
+
+  const r = await post(good);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const lead = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads[0];
+  assert.equal(lead.name, 'דנה כהן'); assert.equal(lead.source, 'טופס אישור לקוח'); assert.equal(lead.product, 'לוטוס 5 מטר'); assert.equal(lead.stage, 'closing');
+  assert.match(lead.notes, /כפר סבא 1/);
+  assert.match(lead.notes, new RegExp('/api/alt/signature/' + lead.id));
+
+  assert.equal((await call('GET', '/api/alt/signature/' + lead.id)).status, 401);              // the public cannot read it back
+  const sig = await worker.fetch(new Request('https://cms.test/api/alt/signature/' + lead.id, { headers: { cookie: alt } }), env);
+  assert.equal(sig.status, 200); assert.equal(sig.headers.get('content-type'), 'image/png');
+  assert.deepEqual([...new Uint8Array(await sig.arrayBuffer())], [0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+  assert.equal((await call('DELETE', '/api/alt/leads/' + lead.id, { cookie: alt })).status, 200);
+  assert.equal((await call('GET', '/api/alt/signature/' + lead.id, { cookie: alt })).status, 404);   // deleted with the lead
+
+  for (let i = 0; i < 3; i++) assert.equal((await post(good, ORIGIN, '2.2.2.2')).status, 200);
+  assert.equal((await post(good, ORIGIN, '2.2.2.2')).status, 200);
+  assert.equal((await post(good, ORIGIN, '2.2.2.2')).status, 200);
+  assert.equal((await post(good, ORIGIN, '2.2.2.2')).status, 429);                              // 5 per IP per hour
+});
