@@ -477,13 +477,18 @@ html.ed .ph .bars{display:none}
 .supphoto{--k:1;position:absolute;inset-inline-start:max(4.6vw,16px);top:50%;width:calc(540px*var(--k));margin:calc(-185px*var(--k)) 0 0;z-index:1;border-radius:30px;border:3px solid rgba(var(--pc),.5);box-shadow:0 28px 50px -24px rgba(60,80,80,.45);background:#fff;animation:ddFloat 9s ease-in-out infinite}
 .supphoto>img:first-child{display:block;width:100%;height:auto;border-radius:27px}
 .supphoto .sph{position:absolute;width:calc(110px*var(--k));right:-14px;bottom:-22px;animation:flBeat 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.12))}
-.scene#s5{min-height:520px}
-.scene#s5 .panel{max-width:560px}
+.scene#s5,.scene#s5b{min-height:520px}
+.scene#s5 .panel,.scene#s5b .panel{max-width:560px}
 @media(max-width:1380px){.supphoto{--k:.88}}
 @media(max-width:1240px){.supphoto{--k:.74}}
 @media(max-width:1100px){.supphoto{--k:.6}}
 @media(max-width:900px){.supphoto{position:relative;inset:auto!important;margin:18px auto 0;width:min(92%,520px);--k:.9;order:2;animation:none}.scene#s5{min-height:0}.scene#s5 .panel{order:1;max-width:680px}}
 @media(prefers-reduced-motion:reduce){.supphoto,.supphoto .sph{animation:none!important}}
+/* מערכות חכמות – וידאו מרובע */
+.supphoto.vid{width:calc(430px*var(--k));margin:calc(-215px*var(--k)) 0 0;overflow:hidden}
+.supphoto.vid video{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:27px;background:#fde2d6}
+.scene#s5b .supphoto.vid{left:calc((100% + max(6vw,16px) + 560px)/2 - 215px*var(--k))}
+@media(max-width:900px){.supphoto.vid,.scene#s5b .supphoto.vid{width:min(86%,400px);margin:18px auto 0;left:auto}}
 </style>
 <style>
 /* ===== showcases closer to their text panel (panel width 560, gap 36) ===== */
@@ -621,7 +626,7 @@ nav{display:none!important}
 #s2 h2,.sp #s2 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s3 h2,.sp #s3 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s4 h2,.sp #s4 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-#s5 h2,.sp #s5 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#s5 h2,.sp #s5 h2 .wi,#s5b h2,.sp #s5b h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s6 h2,.sp #s6 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s7 h2,.sp #s7 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s8 h2,.sp #s8 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
@@ -642,7 +647,7 @@ nav{display:none!important}
 .sp #s2 h2{background:none!important}
 .sp #s3 h2{background:none!important}
 .sp #s4 h2{background:none!important}
-.sp #s5 h2{background:none!important}
+.sp #s5 h2,.sp #s5b h2{background:none!important}
 .sp #s6 h2{background:none!important}
 .sp #s7 h2{background:none!important}
 .sp #s8 h2{background:none!important}
@@ -949,7 +954,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     <img src="brand/logo-new-sm.webp" alt="Femme Digital">
   </a>
   <nav aria-label="ראשי">
-    <a href="#s1">אתרים</a><a href="#s2">מיתוג</a><a href="#s5">ייעוץ</a><a href="#s4">סושיאל</a><a href="#s7">המלצות</a><a href="#s9">צור קשר</a>
+    <a href="#s1">אתרים</a><a href="#s2">מיתוג</a><a href="#s5">ייעוץ</a><a href="#s4">סושיאל</a><a href="#s5b">מערכות</a><a href="#s7">המלצות</a><a href="#s9">צור קשר</a>
   </nav>
 </header>
 
@@ -1106,7 +1111,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     </div>
   </section>
 
-  <section class="scene" id="s4" data-pc="92,176,168" data-label="ניהול סושיאל" data-next="התהליך" data-bg="205,232,245|212,242,234">
+  <section class="scene" id="s4" data-pc="92,176,168" data-label="ניהול סושיאל" data-next="מערכות חכמות" data-bg="205,232,245|212,242,234">
     <div class="showwrap" data-kind="phone" role="region" aria-label="סטוריז ותכנים שיצרנו"><div class="ph"><i class="notch"></i><div class="bars"></div><div class="stage"><figure class="sl"><img src="brand/portfolio/story-01.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure><figure class="sl"><img src="brand/portfolio/story-02.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure><figure class="sl"><img src="brand/portfolio/story-03.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure><figure class="sl"><img src="brand/portfolio/story-04.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure><figure class="sl"><img src="brand/portfolio/story-05.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure><figure class="sl"><img src="brand/portfolio/story-09.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure><figure class="sl"><img src="brand/portfolio/story-10.webp" alt="סטורי שיצרנו ללקוחות" draggable="false" loading="lazy"></figure></div></div><div class="sctl"><button type="button" class="sn" data-d="1" aria-label="הבא">→</button><span class="sds"><button type="button" class="sd" aria-label="תצוגה 1"></button><button type="button" class="sd" aria-label="תצוגה 2"></button><button type="button" class="sd" aria-label="תצוגה 3"></button><button type="button" class="sd" aria-label="תצוגה 4"></button><button type="button" class="sd" aria-label="תצוגה 5"></button><button type="button" class="sd" aria-label="תצוגה 6"></button><button type="button" class="sd" aria-label="תצוגה 7"></button></span><button type="button" class="sn" data-d="-1" aria-label="הקודם">←</button></div></div>
     <div class="art" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <div class="panel rv">
@@ -1116,6 +1121,19 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <p><b>אנחנו מנהלות את הסושיאל שלך ומעלות בעצמנו, כדי שהמותג שלך ייראה פעיל, ירגיש כמוך ויעצור את הגלילה.</b></p>
       <ul class="chips"><li>ימי צילום</li><li>ימי תוכן</li><li>רילסים ועריכות</li><li>גאנט ניהול חודשי</li></ul>
       <a class="btn" href="social.html">לניהול הסושיאל שלי <span>←</span></a>
+    </div>
+  </section>
+
+  <section class="scene" id="s5b" data-pc="92,176,168" data-label="מערכות חכמות" data-next="התהליך" data-bg="255,232,226|205,232,245">
+    <figure class="supphoto vid rv"><video src="brand/videos/systems.mp4" poster="brand/videos/systems.jpg" muted loop playsinline preload="none" aria-label="מערכת אחת שמחברת פניות, יומן, תשלומים ולקוחות" width="1000" height="1000"></video></figure>
+    <div class="art" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <div class="panel rv">
+      <img class="sym beat" src="brand/dd/hearts.png" alt="" aria-hidden="true">
+      <h2>מערכות חכמות<br>שעובדות בשבילך</h2>
+      <p>תשתית טובה מפנה לך מקום למה שבאמת חשוב. מבינות איך העסק שלך עובד היום, איפה האנרגיה הולכת לאיבוד, ובונות מערכת אחת שבה הכול מחובר: פניות, יומן, תשלומים ולקוחות.</p>
+      <p><b>לא כל תהליך דורש אוטומציה, ונגיד לך את זה בכנות.</b></p>
+      <ul class="chips"><li>אבחון ואסטרטגיה</li><li>CRM</li><li>קביעת פגישות ותשלום 24/7</li><li>מיילים אוטומטיים</li><li>ליווי והדרכה</li></ul>
+      <a class="btn" href="#s9">בואו נארגן לך מערכת <span>←</span></a>
     </div>
   </section>
 
@@ -1328,6 +1346,7 @@ document.documentElement.classList.add('no-js');
     s3:[['dd/burst.png','spin','92%','12%',60]],
     s4:[['dd/sparkles.png','twinkle','2%','12%',64]],
     s5:[['dd/swoosh2.png','sway','3%','12%',80],['dd/sparkle.png','twinkle','46%','90%',54],['dd/daisy.png','sway','2%','72%',66]],
+    s5b:[['dd/swoosh2.png','sway','3%','12%',80],['dd/daisy.png','sway','2%','72%',66]],
     s6:[['dd/star.png','spin','92%','14%',46],['dd/bfly-s.png','sway','2%','26%',92],['dd/burst.png','spin','93%','78%',52]],
     s7:[['dd/butterfly.png','flyer','0%','20%',104],['dd/crown.png','beat','92%','10%',64],['dd/sparkles.png','twinkle','2%','80%',64],['dd/diamond.png','sway','94%','86%',50]],
     s8:[['dd/sparkles.png','twinkle','90%','12%',80],['dd/bfly-s.png','flyer small','0%','70%',92],['dd/swoosh.png','sway','3%','10%',84],['dd/hearts.png','beat','92%','78%',60]],
@@ -1501,7 +1520,7 @@ document.documentElement.classList.add('no-js');
   var scenes=$$('.scene[data-bg]');if(!scenes.length)return;
   var names=['--aA','--aB','--ax','--ay','--bx','--by'],units=['','','%','%','%','%'];
   var cur=[.95,.85,6,0,94,40],tgt=cur.slice(),raf=0;
-  var mix={s0:[.95,.85,6,0,94,40],n1:[.95,.85,6,0,94,40],n2:[.9,.8,6,8,94,55],n3:[.95,.8,94,6,6,70],n4:[.9,.8,6,20,94,60],n5:[.95,.75,6,5,94,60],s1:[.9,.8,6,8,94,55],s2:[.95,.8,94,6,6,70],s3:[.9,.8,6,20,94,60],s4:[.95,.8,94,15,6,75],s5:[.95,.75,6,5,94,60],s6:[.9,.8,6,12,94,50],s7:[.95,.8,94,10,6,65],s8:[.9,.8,6,8,94,55],s9:[.95,.85,6,0,94,60]};
+  var mix={s0:[.95,.85,6,0,94,40],n1:[.95,.85,6,0,94,40],n2:[.9,.8,6,8,94,55],n3:[.95,.8,94,6,6,70],n4:[.9,.8,6,20,94,60],n5:[.95,.75,6,5,94,60],s1:[.9,.8,6,8,94,55],s2:[.95,.8,94,6,6,70],s3:[.9,.8,6,20,94,60],s4:[.95,.8,94,15,6,75],s5:[.95,.75,6,5,94,60],s5b:[.95,.8,94,10,6,70],s6:[.9,.8,6,12,94,50],s7:[.95,.8,94,10,6,65],s8:[.9,.8,6,8,94,55],s9:[.95,.85,6,0,94,60]};
   function put(){for(var k=0;k<6;k++)H.style.setProperty(names[k],(k<2?cur[k].toFixed(3):Math.round(cur[k])+'%'))}
   function paint(){
     var moving=false;for(var k=0;k<6;k++){var d=tgt[k]-cur[k],e=k<2?.01:.4;if(Math.abs(d)>e){cur[k]+=d*.05;moving=true}else cur[k]=tgt[k]}
@@ -1513,6 +1532,9 @@ document.documentElement.classList.add('no-js');
 </script>
 
 <script>
+/* systems video: plays only while on screen */
+(function(){var v=document.querySelector('#s5b video');if(!v||!('IntersectionObserver' in window))return;
+  new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.25}).observe(v)})();
 /* video testimonials: expanding cards that follow the pointer, and a lightbox that understands YouTube / Vimeo / mp4 links */
 (function(){
   var H=document.documentElement,ed=H.classList.contains('ed');
@@ -1639,7 +1661,7 @@ main .scene h2 em{font-style:normal}
  .xcard{flex:none;padding-bottom:30px}.xcard:hover,.xcard:focus-visible{flex-grow:0}
  .xm{grid-template-rows:1fr;opacity:1}.xp{display:none}
 }
-.scene#s5 .panel{justify-self:end}
+.scene#s5 .panel,.scene#s5b .panel{justify-self:end}
 #n2 h2::after{display:none!important}
 /* spacing: n1 -> n2 tighter */
 #n1.nx{min-height:0;padding-block:90px 18px}
@@ -1737,7 +1759,7 @@ main .scene .hbox h2{margin:0!important;font-size:clamp(34px,4.8vw,64px)!importa
   #n3 .mph{margin-top:84px!important}
   .scene.scene.scene#n4{padding-top:44px!important;padding-bottom:6px!important}
   .scene.scene.scene#s1{padding-top:26px!important}
-  .scene.scene.scene#s5{padding-bottom:54px!important}
+  .scene.scene.scene#s5,.scene.scene.scene#s5b{padding-bottom:54px!important}
   .scene.scene.scene#n5{padding-top:60px!important;padding-bottom:18px!important}
   #n5 .nx-p{margin-bottom:0!important}#n5 .psteps{margin-top:0!important}.scene.scene.scene#n5{row-gap:6px!important}
   .scene.scene.scene#s6{padding-top:26px!important;padding-bottom:14px!important}
@@ -1766,9 +1788,10 @@ main .scene .hbox h2{margin:0!important;font-size:clamp(34px,4.8vw,64px)!importa
   .scene.scene.scene#s3{--ov:186px;row-gap:0!important}
   .scene.scene.scene#s4{--ov:150px;row-gap:0!important}
   .scene.scene.scene#s5{--ov:112px;row-gap:0!important}
-  #s1 .lapwrap,#s2 .showwrap,#s3 .showwrap,#s4 .showwrap,#s5 .supphoto{order:1!important;position:relative;z-index:4;margin-bottom:calc(var(--ov)*-1)!important}
-  #s1 .panel,#s2 .panel,#s3 .panel,#s4 .panel,#s5 .panel{order:2!important;padding-top:calc(var(--ov) + 22px)!important}
-  #s1 .panel .sym,#s2 .panel .sym,#s3 .panel .sym,#s4 .panel .sym,#s5 .panel .sym{top:calc(var(--ov) + 14px)!important}
+  .scene.scene.scene#s5b{--ov:96px;row-gap:0!important}
+  #s1 .lapwrap,#s2 .showwrap,#s3 .showwrap,#s4 .showwrap,#s5 .supphoto,#s5b .supphoto{order:1!important;position:relative;z-index:4;margin-bottom:calc(var(--ov)*-1)!important}
+  #s1 .panel,#s2 .panel,#s3 .panel,#s4 .panel,#s5 .panel,#s5b .panel{order:2!important;padding-top:calc(var(--ov) + 22px)!important}
+  #s1 .panel .sym,#s2 .panel .sym,#s3 .panel .sym,#s4 .panel .sym,#s5 .panel .sym,#s5b .panel .sym{top:calc(var(--ov) + 14px)!important}
 }
 
 /* floating consultation button (right side, always visible; hides while the form is on screen) */
