@@ -486,6 +486,20 @@ html.ed .ph .bars{display:none}
 @media(prefers-reduced-motion:reduce){.supphoto,.supphoto .sph{animation:none!important}}
 #s5b .panel>.sym{top:-34px!important;left:-12px!important;width:84px!important}
 @media(max-width:900px){#s5b .panel>.sym{top:calc(var(--ov,0px) - 34px)!important;left:-6px!important;width:64px!important}}
+
+/* מילים טובות – שתי שורות נעות של צילומי המלצות */
+#s8b .stack{max-width:none;gap:0!important;row-gap:0!important}
+#s8b .stack>.rv{margin-bottom:10px}
+.rvw{position:relative;overflow:hidden;direction:ltr;width:100vw;margin:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.rtrack{display:flex;align-items:center;gap:18px;width:max-content;padding:12px 18px;animation:revRun 120s linear infinite}
+.rvw.rev .rtrack{animation-direction:reverse;animation-duration:140s}
+.rtrack .dup{display:contents}
+.rtrack img{cursor:zoom-in;height:auto;width:auto;max-width:min(380px,44vw);max-height:230px;border-radius:18px;background:#fff;box-shadow:0 10px 24px -12px rgba(60,80,80,.35);border:1px solid rgba(255,255,255,.9)}
+.rvw:hover .rtrack{animation-play-state:paused}
+@keyframes revRun{to{transform:translateX(-50%)}}
+@media(max-width:640px){.rtrack{gap:12px;animation-duration:90s}.rvw.rev .rtrack{animation-duration:105s}.rtrack img{max-width:min(300px,78vw);max-height:210px;border-radius:14px}}
+#rvz{position:fixed;inset:0;z-index:99999;background:rgba(40,30,30,.78);display:none;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}#rvz.on{display:flex}#rvz img{max-width:min(96vw,900px);max-height:90vh;border-radius:16px;background:#fff}
+@media(prefers-reduced-motion:reduce){.rtrack{animation:none}.rvw{overflow-x:auto}}
 /* מערכות חכמות – וידאו מרובע */
 .supphoto.vid{width:calc(430px*var(--k));margin:calc(-215px*var(--k)) 0 0;overflow:hidden}
 .supphoto.vid video{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:27px;background:#fde2d6}
@@ -630,7 +644,7 @@ nav{display:none!important}
 #s4 h2,.sp #s4 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s5 h2,.sp #s5 h2 .wi,#s5b h2,.sp #s5b h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s6 h2,.sp #s6 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-#s7 h2,.sp #s7 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#s8b h2,.sp #s8b h2 .wi,#s7 h2,.sp #s7 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s8 h2,.sp #s8 h2 .wi{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s9 h2,.sp #s9 h2 .wi{background:linear-gradient(100deg,#1c6f66 0%,#2fa095 50%,#5cc4b6 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 #s6 .logoband .lab{background:linear-gradient(100deg,#9c3b3b 0%,var(--rose) 50%,#d9776a 100%)!important;-webkit-background-clip:text!important;background-clip:text!important}
@@ -651,7 +665,7 @@ nav{display:none!important}
 .sp #s4 h2{background:none!important}
 .sp #s5 h2,.sp #s5b h2{background:none!important}
 .sp #s6 h2{background:none!important}
-.sp #s7 h2{background:none!important}
+.sp #s8b h2,.sp #s7 h2{background:none!important}
 .sp #s8 h2{background:none!important}
 .sp #s9 h2{background:none!important}
 .gem{display:none!important}
@@ -1182,7 +1196,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     </div>
   </section>
 
-  <section class="scene center" id="s8" data-pc="79,170,150" data-label="נעים להכיר" data-next="צור קשר" data-bg="212,242,234|205,232,245">
+  <section class="scene center" id="s8" data-pc="79,170,150" data-label="נעים להכיר" data-next="המלצות בכתב" data-bg="212,242,234|205,232,245">
     <div class="stack" style="width:100%">
       <div class="rv" style="text-align:center"><p class="tag" style="text-align:center">נעים להכיר</p><h2>אורין ורוני</h2></div>
       <div class="duo rv">
@@ -1193,6 +1207,14 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
           <p>בעלת שנים של ניסיון בעולמות הקריאייטיב, העיצוב והיצירה, יזמית של רעיונות ובעלת אש חזקה להוציא אותם לאור באמת. אני עוזרת לך למצוא את האני האותנטי שלך, להבין את החסמים שלך ולעלות לשלב הבא שלך, כאישה, יוצרת ובעלת עסק.</p>
           <p>הכי מתרגשת לעבור איתך מסע אישי, מלב אל לב.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="scene center" id="s8b" data-pc="79,170,150" data-label="המלצות בכתב" data-next="צור קשר" data-bg="212,242,234|255,230,218">
+    <div class="stack" style="width:100%">
+      <div class="rv" style="text-align:center"><p class="tag" style="text-align:center">מה אומרות הלקוחות</p><h2>מילים טובות<br>מהלב</h2></div>
+      <div class="rvw" role="group" aria-label="המלצות מלקוחות"><div class="rtrack"><img src="brand/reviews/r01.webp" alt="המלצה מלקוחה" width="876" height="514" loading="lazy" draggable="false"><img src="brand/reviews/r02.webp" alt="המלצה מלקוחה" width="866" height="482" loading="lazy" draggable="false"><img src="brand/reviews/r03.webp" alt="המלצה מלקוחה" width="796" height="214" loading="lazy" draggable="false"><img src="brand/reviews/r04.webp" alt="המלצה מלקוחה" width="560" height="290" loading="lazy" draggable="false"><img src="brand/reviews/r05.webp" alt="המלצה מלקוחה" width="580" height="240" loading="lazy" draggable="false"><img src="brand/reviews/r06.webp" alt="המלצה מלקוחה" width="900" height="178" loading="lazy" draggable="false"><img src="brand/reviews/r07.webp" alt="המלצה מלקוחה" width="770" height="244" loading="lazy" draggable="false"><img src="brand/reviews/r08.webp" alt="המלצה מלקוחה" width="900" height="149" loading="lazy" draggable="false"><img src="brand/reviews/r09.webp" alt="המלצה מלקוחה" width="802" height="166" loading="lazy" draggable="false"><img src="brand/reviews/r10.webp" alt="המלצה מלקוחה" width="570" height="380" loading="lazy" draggable="false"><img src="brand/reviews/r11.webp" alt="המלצה מלקוחה" width="900" height="219" loading="lazy" draggable="false"><img src="brand/reviews/r12.webp" alt="המלצה מלקוחה" width="710" height="288" loading="lazy" draggable="false"><img src="brand/reviews/r13.webp" alt="המלצה מלקוחה" width="792" height="112" loading="lazy" draggable="false"><span class="dup" aria-hidden="true"><img src="brand/reviews/r01.webp" alt="המלצה מלקוחה" width="876" height="514" loading="lazy" draggable="false"><img src="brand/reviews/r02.webp" alt="המלצה מלקוחה" width="866" height="482" loading="lazy" draggable="false"><img src="brand/reviews/r03.webp" alt="המלצה מלקוחה" width="796" height="214" loading="lazy" draggable="false"><img src="brand/reviews/r04.webp" alt="המלצה מלקוחה" width="560" height="290" loading="lazy" draggable="false"><img src="brand/reviews/r05.webp" alt="המלצה מלקוחה" width="580" height="240" loading="lazy" draggable="false"><img src="brand/reviews/r06.webp" alt="המלצה מלקוחה" width="900" height="178" loading="lazy" draggable="false"><img src="brand/reviews/r07.webp" alt="המלצה מלקוחה" width="770" height="244" loading="lazy" draggable="false"><img src="brand/reviews/r08.webp" alt="המלצה מלקוחה" width="900" height="149" loading="lazy" draggable="false"><img src="brand/reviews/r09.webp" alt="המלצה מלקוחה" width="802" height="166" loading="lazy" draggable="false"><img src="brand/reviews/r10.webp" alt="המלצה מלקוחה" width="570" height="380" loading="lazy" draggable="false"><img src="brand/reviews/r11.webp" alt="המלצה מלקוחה" width="900" height="219" loading="lazy" draggable="false"><img src="brand/reviews/r12.webp" alt="המלצה מלקוחה" width="710" height="288" loading="lazy" draggable="false"><img src="brand/reviews/r13.webp" alt="המלצה מלקוחה" width="792" height="112" loading="lazy" draggable="false"></span></div></div>
+      <div class="rvw rev" role="group" aria-label="המלצות מלקוחות"><div class="rtrack"><img src="brand/reviews/r14.webp" alt="המלצה מלקוחה" width="768" height="140" loading="lazy" draggable="false"><img src="brand/reviews/r15.webp" alt="המלצה מלקוחה" width="632" height="204" loading="lazy" draggable="false"><img src="brand/reviews/r16.webp" alt="המלצה מלקוחה" width="900" height="178" loading="lazy" draggable="false"><img src="brand/reviews/r17.webp" alt="המלצה מלקוחה" width="900" height="367" loading="lazy" draggable="false"><img src="brand/reviews/r18.webp" alt="המלצה מלקוחה" width="558" height="476" loading="lazy" draggable="false"><img src="brand/reviews/r19.webp" alt="המלצה מלקוחה" width="900" height="544" loading="lazy" draggable="false"><img src="brand/reviews/r20.webp" alt="המלצה מלקוחה" width="900" height="377" loading="lazy" draggable="false"><img src="brand/reviews/r21.webp" alt="המלצה מלקוחה" width="900" height="228" loading="lazy" draggable="false"><img src="brand/reviews/r22.webp" alt="המלצה מלקוחה" width="676" height="318" loading="lazy" draggable="false"><img src="brand/reviews/r23.webp" alt="המלצה מלקוחה" width="404" height="410" loading="lazy" draggable="false"><img src="brand/reviews/r24.webp" alt="המלצה מלקוחה" width="606" height="224" loading="lazy" draggable="false"><img src="brand/reviews/r25.webp" alt="המלצה מלקוחה" width="900" height="170" loading="lazy" draggable="false"><img src="brand/reviews/r26.webp" alt="המלצה מלקוחה" width="900" height="137" loading="lazy" draggable="false"><span class="dup" aria-hidden="true"><img src="brand/reviews/r14.webp" alt="המלצה מלקוחה" width="768" height="140" loading="lazy" draggable="false"><img src="brand/reviews/r15.webp" alt="המלצה מלקוחה" width="632" height="204" loading="lazy" draggable="false"><img src="brand/reviews/r16.webp" alt="המלצה מלקוחה" width="900" height="178" loading="lazy" draggable="false"><img src="brand/reviews/r17.webp" alt="המלצה מלקוחה" width="900" height="367" loading="lazy" draggable="false"><img src="brand/reviews/r18.webp" alt="המלצה מלקוחה" width="558" height="476" loading="lazy" draggable="false"><img src="brand/reviews/r19.webp" alt="המלצה מלקוחה" width="900" height="544" loading="lazy" draggable="false"><img src="brand/reviews/r20.webp" alt="המלצה מלקוחה" width="900" height="377" loading="lazy" draggable="false"><img src="brand/reviews/r21.webp" alt="המלצה מלקוחה" width="900" height="228" loading="lazy" draggable="false"><img src="brand/reviews/r22.webp" alt="המלצה מלקוחה" width="676" height="318" loading="lazy" draggable="false"><img src="brand/reviews/r23.webp" alt="המלצה מלקוחה" width="404" height="410" loading="lazy" draggable="false"><img src="brand/reviews/r24.webp" alt="המלצה מלקוחה" width="606" height="224" loading="lazy" draggable="false"><img src="brand/reviews/r25.webp" alt="המלצה מלקוחה" width="900" height="170" loading="lazy" draggable="false"><img src="brand/reviews/r26.webp" alt="המלצה מלקוחה" width="900" height="137" loading="lazy" draggable="false"></span></div></div>
     </div>
   </section>
 
@@ -1534,6 +1556,11 @@ document.documentElement.classList.add('no-js');
 </script>
 
 <script>
+/* review screenshots: tap to enlarge */
+(function(){var z=document.createElement('div');z.id='rvz';z.innerHTML='<img alt="">';document.body.appendChild(z);
+  z.addEventListener('click',function(){z.classList.remove('on')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')z.classList.remove('on')});
+  document.querySelectorAll('.rvw img').forEach(function(i){i.addEventListener('click',function(){z.firstChild.src=i.src;z.classList.add('on')})})})();
 /* systems video: plays only while on screen */
 (function(){var v=document.querySelector('#s5b video');if(!v||!('IntersectionObserver' in window))return;
   new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.25}).observe(v)})();
