@@ -1183,6 +1183,16 @@ html body #s6 .s6big.s6big>*{white-space:normal!important;text-wrap:balance;font
 html body #s6{padding-top:96px!important;height:auto!important;min-height:0!important}
 </style>
 <style>html body .hbox.hbox,html body .nx-box.nx-box,html body .pstep.pstep{background:#fffaf0!important;border-color:rgba(150,120,70,.18)!important;box-shadow:0 18px 40px -30px rgba(110,85,40,.35)!important}</style>
+<style>
+/* opening: the two of them to the left of the text, a much smaller logo */
+html body #s0 img.hero-logo.top{flex:0 0 100%!important;max-width:clamp(150px,14vw,200px)!important;width:clamp(150px,14vw,200px)!important;margin-inline:auto!important;height:auto;margin-bottom:6px!important}
+@media (min-width:901px){
+html body #s0{flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:clamp(20px,4vw,70px)!important;padding:96px 4vw 0!important;min-height:100svh}
+html body #s0>div:not(.hero-photo):not(.doodles):not(.fl){flex:0 1 640px!important;margin:0!important;align-self:center}
+html body #s0 .hero-photo.hero-photo{flex:0 1 560px;width:min(560px,42vw)!important;margin:0!important;align-self:flex-end}
+}
+@media (max-width:900px){html body #s0 img.hero-logo.top{width:160px!important;max-width:160px!important}}
+</style>
 </head>
 <body>
 <style>
@@ -2411,22 +2421,15 @@ html,body{background:#fbf6ec!important}
 section.scene .blob,section.scene>.wash{opacity:.18!important;filter:saturate(.4) sepia(.5)}
 canvas#fx{opacity:.2}
 .nx-cards .xcard{background:#fffaf2!important;box-shadow:0 18px 40px -30px rgba(110,80,40,.35)!important}
-.fl,.ddc,.doodles,.mph-dd,.hbg{opacity:.7}
 .scene h2{text-shadow:none!important}
 .btn,.wa-b{box-shadow:0 10px 24px -16px rgba(120,70,50,.5)!important;transition:translate .3s,filter .3s!important}
 .btn:hover,.wa-b:hover{transform:none!important;translate:0 -2px;filter:brightness(1.05)}
 .panel{box-shadow:0 18px 40px -30px rgba(110,80,40,.3)!important}
 /* behind the two of them: one soft arch and a thin ring, nothing else */
-html body .hero-photo .hp,html body .hug .hbg img,html body .hug .lip img,html body .hbg .blobx{display:none!important}
 .disc,.disc::before,.disc::after,.hbg .r1,.hbg .r2{border-style:solid!important;border-width:1px!important;border-color:rgba(169,97,95,.22)!important;box-shadow:none!important}
 .disc{background:linear-gradient(180deg,#f3e9d5,#f7f1e4)!important}
 .mph{position:relative;isolation:isolate}
-.mph-art,.mph-cloud,.mph-dd{visibility:hidden!important}
-.mph::before{content:"";position:absolute;z-index:-1;inset:6% 12% 6%;border-radius:999px 999px 26px 26px;background:linear-gradient(180deg,#f3e9d5,#f7f1e4);box-shadow:0 0 0 12px #fbf6ec,0 0 0 13px rgba(169,97,95,.22)}
 /* background: fewer, smaller, slower, quieter */
-html body .fl.fl.spin,html body .fl.fl.beat,html body .fl.fl.flyer{display:none!important}
-html body .fl.fl.fl{opacity:.32!important}
-html body .fl img{scale:.8;animation-duration:14s!important}
 section.scene .blob,section.scene>.wash{opacity:.08!important}
 canvas#fx{display:none}
 html body section.scene .art{display:none!important}
