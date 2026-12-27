@@ -1219,7 +1219,9 @@ html body section#s0#s0#s0>div:not(.hero-photo):not(.doodles):not(.fl){align-sel
 /* the two of them in a fine-line frame: thin rings, slow and quiet */
 html body #n3 .mph.mph{width:min(84%,430px)!important;max-width:430px!important;margin:84px auto 24px!important;padding:0 0 26px!important}
 html body #n3 .mph .mph-art{width:118%;bottom:auto;top:50%;left:50%;transform:translate(-50%,-52%);filter:none}
-html body #n3 .mph .mph-img{filter:none;-webkit-mask-image:linear-gradient(#000 68%,transparent 97%);mask-image:linear-gradient(#000 68%,transparent 97%)}
+html body #n3 .mph .mph-img{filter:none;-webkit-mask-image:none;mask-image:none}
+html body #n3 .mph .mph-veil{position:absolute;z-index:3;left:-8%;width:116%;height:auto;bottom:-6px;overflow:visible;filter:drop-shadow(0 8px 12px rgba(120,95,55,.1));animation:veilDrift 7s ease-in-out infinite}
+@keyframes veilDrift{50%{transform:translateY(-5px)}}
 #n3 .mph-art .fl1,#n3 .mph-art .fl2,#n3 .mph-art .fl3{transform-origin:200px 200px}
 #n3 .mph-art .fl1{stroke-dasharray:82 18;animation:fineTurn 38s linear infinite}
 #n3 .mph-art .fl2{animation:fineTurn 90s linear infinite reverse}
@@ -1343,6 +1345,7 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
         <g class="fl4" fill="none" stroke="#c59a5c" stroke-width="1" stroke-linecap="round"><path d="M52 62v20M42 72h20"/><path d="M356 96v14M349 103h14"/><path d="M30 262v12M24 268h12"/></g>
       </svg>
       <img class="mph-img" src="brand/duo-sit.webp" alt="אורין ורוני " width="900" height="794" loading="lazy">
+      <svg class="mph-veil" viewBox="0 0 500 130" aria-hidden="true" focusable="false"><path d="M62 112 C26 112 18 76 52 68 C46 40 92 26 118 46 C130 14 196 12 214 42 C236 8 308 10 322 46 C350 24 398 34 398 62 C436 46 478 66 464 90 C488 96 478 112 448 112 Z" fill="#fdfaf3" stroke="#8a7f78" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M112 66 C126 56 146 58 156 68M270 52 C288 42 312 46 322 58M376 80 C390 74 406 76 414 86" fill="none" stroke="#c59a5c" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
     </div>
   </section>
 
