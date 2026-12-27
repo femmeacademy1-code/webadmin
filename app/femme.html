@@ -1045,7 +1045,42 @@ html.wandon .cur.on{opacity:1}
   if(d.body)put();else d.addEventListener('DOMContentLoaded',put);
 })();
 });</script>
-<style></style></head>
+<style></style><style>
+/* a picture for each of the three worlds */
+.xcards{min-height:0}
+.xcard,.xcard:hover,.xcard:focus-visible,.xcard:focus-within{flex:1 1 0!important;text-align:center!important;align-items:center;padding:14px 14px 56px}
+.xpic{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;margin-bottom:18px;box-shadow:0 14px 30px -22px rgba(110,80,40,.5)}
+.xpic.top{object-position:top}
+.xcard .xmi ul{list-style:none;padding:0}
+.xcard .xmi li{padding-inline:0!important;text-align:center}
+.xcard .xmi li::before{position:static!important;display:inline-block;margin-inline-end:8px}
+/* everything sits in the middle */
+#s0,#n3,#s5,#s5b,#s6 .coll{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center!important;gap:28px}
+#s6{justify-items:center}
+section.scene h2,section.scene p,section.scene h1,section.scene h3,.panel,.stack,.duo .panel,#s8 article,#s8 .duo>*{text-align:center!important}
+#s0>div:not(.hero-photo):not(.doodles):not(.fl){display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 12px;max-width:760px;margin-inline:auto}
+#s0>div:not(.hero-photo):not(.doodles):not(.fl)>:not(.btn){flex:0 0 100%}
+#s0 .hero-logo{margin-inline:auto!important;display:block}
+#s0 .hero-photo{width:min(520px,92vw)!important;margin-inline:auto!important;align-self:center}
+#n3 .nx-in,#n3 .mph,#s5 .supphoto,#s5b .supphoto,#s5 .panel,#s5b .panel{width:min(640px,100%)!important;margin-inline:auto!important}
+#n3 .mph{max-width:480px}
+.panel .chips,.chips{justify-content:center}
+.panel .btn{align-self:center;margin-inline:auto}
+.panel .sym{display:block;margin-inline:auto!important}
+#s0>div:not(.hero-photo):not(.doodles):not(.fl),#s5 .supphoto,#s5b .supphoto{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;height:auto!important;margin-block:0!important;translate:none!important}
+#s0{height:auto!important;min-height:100svh;padding-top:96px!important;padding-bottom:0!important}
+#s0 .hero-photo{margin-block:0!important;height:auto!important}
+#s0 .hero-photo .duo{display:block;width:100%;height:auto;position:relative!important;inset:auto!important}
+#s0 .hero-logo{width:min(360px,70vw)!important;height:auto}
+#s5,#s5b{height:auto!important;padding-block:110px 60px!important}
+#s5 .supphoto,#s5b .supphoto{max-width:460px}
+#s0 .hero-photo{margin-top:64px!important}
+#s5 .panel .sym,#s5b .panel .sym{position:static!important;display:block;margin:0 auto 10px!important}
+section.scene h2::after{margin-inline:auto!important;left:0!important;right:0!important}
+@media (max-width:900px){.xcard,.xcard:hover,.xcard:focus-visible,.xcard:focus-within{flex:none!important;width:100%}}
+.xcard .xmi ul li{display:block!important;width:100%;text-align:center!important}
+</style>
+</head>
 <body>
 <style>
 header{background:rgba(250,241,235,.9)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1118,19 +1153,19 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <p class="nx-p"><b>אנחנו מחברות את כל החלקים ליצירה אחת.</b></p>
     </div>
     <div class="xcards rv">
-      <article class="xcard x1" tabindex="0"><img class="xart" src="brand/dd/crown.png" alt="" aria-hidden="true">
+      <article class="xcard x1" tabindex="0"><img class="xpic" src="brand/portfolio/brand-01.webp" alt="" aria-hidden="true">
         <span class="xn">01 — מותג וקריאייטיב</span>
         <h3 class="xw">מותג</h3>
         <p class="xt en" lang="en" dir="ltr">Build a brand that stands out.</p>
         <div class="xm"><div class="xmi"><p>מותג חזק מתחיל ברעיון ברור ובזהות שאי אפשר להתבלבל בה. אנחנו בונות שפה שמספרת את הסיפור שלך ומחברת בין אסטרטגיה, אופי ועיצוב.</p><ul><li>פיצוח עסקי ואסטרטגיית מותג</li><li>מיתוג וזהות חזותית</li><li>שפה גרפית, קונספטים וארט דיירקשן</li><li>עיצוב גרפי וחומרי שיווק</li><li>הפקת תוכן למותג</li></ul></div></div>
         <i class="xp" aria-hidden="true">+</i>
-      </article>      <article class="xcard x2" tabindex="0"><img class="xart" src="brand/dd/laptop-doodle.png" alt="" aria-hidden="true">
+      </article>      <article class="xcard x2" tabindex="0"><img class="xpic top" src="brand/work-3.webp" alt="" aria-hidden="true">
         <span class="xn">02 — חוויה דיגיטלית</span>
         <h3 class="xw">דיגיטל</h3>
         <p class="xt en" lang="en" dir="ltr">Digital experiences that make an impact.</p>
         <div class="xm"><div class="xmi"><p>אנחנו הופכות רעיונות לחוויות דיגיטליות מרשימות, מדויקות ונוחות לשימוש — כאלה שמחברות בין עיצוב, חוויית משתמש ומטרות עסקיות.</p><ul><li>אסטרטגיה, אפיון UX/UI</li><li>עיצוב ובניית אתרים</li><li>חנויות אונליין ואתרי תדמית</li><li>דפי נחיתה ודפי מכירה</li><li>SEO ותשתית דיגיטלית</li></ul></div></div>
         <i class="xp" aria-hidden="true">+</i>
-      </article>      <article class="xcard x3" tabindex="0"><img class="xart xg" src="brand/dd/growth.png" alt="" aria-hidden="true">
+      </article>      <article class="xcard x3" tabindex="0"><img class="xpic" src="brand/videos/systems.jpg" alt="" aria-hidden="true">
         <span class="xn">03 — צמיחה וטכנולוגיה</span>
         <h3 class="xw">צמיחה</h3>
         <p class="xt en" lang="en" dir="ltr">Smart systems for growing businesses.</p>
