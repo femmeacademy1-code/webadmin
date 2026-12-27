@@ -1142,12 +1142,15 @@ section.scene:not(#_):not(#__) .tag,section.scene:not(#_):not(#__) .lab{font-siz
 .xcard .xp{display:none!important}
 .xcard,.xcard:hover{cursor:default!important;transform:none!important}
 .svc{padding:30px 22px 26px}
-/* written recommendations: a wall you read while scrolling */
-.wall:not(#_){-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important;width:min(1180px,92vw)!important;margin-inline:auto!important}
-#track{display:block!important;columns:3 300px;column-gap:22px;width:100%!important;animation:none!important;transform:none!important;translate:none!important;direction:rtl;padding:0!important}
-#track .quote.qc{display:flex;width:100%!important;break-inside:avoid;margin:0 0 22px!important;transform:none!important;translate:none!important;clip-path:none!important}
-#track .quote.qc:nth-child(3n+2){margin-top:0!important}
-#track .quote .qt{font-size:18px!important}
+/* written recommendations: two slow sliders, one each way */
+.wall:not(#_){-webkit-mask-image:none!important;mask-image:none!important;overflow:visible!important;width:100%!important}
+#track{display:flex!important;flex-direction:column;align-items:stretch!important;gap:22px;width:100%!important;max-width:100vw;animation:none!important;transform:none!important;translate:none!important;padding:0!important}
+#track .qrow{width:100%!important;min-width:0;box-sizing:border-box;display:flex;align-items:stretch;gap:20px;direction:ltr;overflow-x:auto;scrollbar-width:none;padding:14px 20px;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+#track .qrow::-webkit-scrollbar{display:none}
+#track .qrow .quote.qc{flex:none;direction:rtl;display:flex;width:min(400px,82vw)!important;margin:0!important;transform:none!important;translate:none!important;clip-path:none!important}
+#track .qrow.r1 .quote.qc{width:min(520px,86vw)!important}
+#track .quote .qt{font-size:17px!important;line-height:1.65!important}
+html body section.scene:not(#_):not(#__):not(#___) .logoband .lab{font-size:clamp(28px,3.2vw,42px)!important;line-height:1.3!important;margin-bottom:18px!important}
 </style>
 <style>.svd{height:64px;width:auto;max-width:110px;object-fit:contain;margin:0 auto}.svc .svd+h3{margin-top:10px}</style>
 <style>
@@ -1516,7 +1519,22 @@ document.documentElement.classList.add('no-js');
 
   var tr=document.getElementById('track');
   function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-  tr.innerHTML=Q.map(function(q){return '<figure class="quote qc" style="margin:0"><img class="qa" src="brand/people/'+q[1]+'.webp" alt="" width="64" height="64" loading="lazy"><cite>'+q[0]+'</cite><p class="qt">'+esc(q[2]).replace(/\n/g,'<br>')+'</p></figure>'}).join('');
+  (function(){
+    function card(q){return '<figure class="quote qc" style="margin:0"><img class="qa" src="brand/people/'+q[1]+'.webp" alt="" width="64" height="64" loading="lazy"><cite>'+q[0]+'</cite><p class="qt">'+esc(q[2]).replace(/\n/g,'<br>')+'</p></figure>'}
+    /* short ones in the first row, long ones in the second, so each row keeps an even height */
+    var byLen=Q.slice().sort(function(a,b){return a[2].length-b[2].length}),half=Math.ceil(byLen.length/2);
+    tr.innerHTML=[byLen.slice(0,half),byLen.slice(half)].map(function(set,n){var h=set.map(card).join('');return '<div class="qrow r'+n+'">'+h+h.replace(/class="quote qc"/g,'class="quote qc dup" aria-hidden="true"')+'</div>'}).join('');
+    var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    [].forEach.call(tr.querySelectorAll('.qrow'),function(row,n){
+      var pos=null,hold=0,hover=false,last=0;
+      row.addEventListener('mouseenter',function(){hover=true});row.addEventListener('mouseleave',function(){hover=false});
+      ['pointerdown','touchstart','touchmove','wheel'].forEach(function(e){row.addEventListener(e,function(){hold=performance.now()+4000},{passive:true})});
+      function step(t){var dt=Math.min(64,t-(last||t));last=t;var h=row.scrollWidth/2;
+        if(!calm&&!hover&&t>hold&&h>row.clientWidth){if(pos===null)pos=n?h-1:0;pos+=(n?-1:1)*dt*0.022;if(pos>=h)pos-=h;if(pos<0)pos+=h;row.scrollLeft=pos}
+        else pos=row.scrollLeft%h;
+        requestAnimationFrame(step)}
+      requestAnimationFrame(step)})
+  })();
   tr.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.more');if(!b)return;var f=b.closest('.quote'),t=f.querySelector('.qt'),open=!f.classList.contains('open');
     [].forEach.call(tr.querySelectorAll('.quote.open'),function(o){if(o!==f){o.classList.remove('open');o.querySelector('.qt').classList.add('clamp');o.querySelector('.more').textContent='קרא עוד'}});
     f.classList.toggle('open',open);t.classList.toggle('clamp',!open);b.textContent=open?'הצג פחות':'קרא עוד';
