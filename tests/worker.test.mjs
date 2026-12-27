@@ -223,6 +223,12 @@ for (const [name, mutate] of Object.entries({
   'page traversal': (e) => { e.pages['../x.html'] = { els: {} }; },
   'huge text': (e) => { e.pages['index.html'].els['#x'] = { t: 'a'.repeat(9000) }; },
   'wrong version': (e) => { e.v = 2; },
+  'menu: page traversal': (e) => { e.global.nav = { hide: ['../x.html'] }; },
+  'menu: not a page': (e) => { e.global.nav = { hide: ['x.js'] }; },
+  'menu: html in label': (e) => { e.global.nav = { add: [{ page: 'about.html', label: '<img src=x onerror=alert(1)>' }] }; },
+  'menu: empty label': (e) => { e.global.nav = { add: [{ page: 'about.html', label: '   ' }] }; },
+  'menu: huge label': (e) => { e.global.nav = { add: [{ page: 'about.html', label: 'a'.repeat(41) }] }; },
+  'menu: too many added': (e) => { e.global.nav = { add: Array.from({ length: 13 }, (_, i) => ({ page: `p${i}.html`, label: 'x' })) }; },
 })) {
   test('rejects: ' + name, async () => {
     const { client } = await setup();
@@ -232,6 +238,19 @@ for (const [name, mutate] of Object.entries({
     assert.equal(commits.length, 0);
   });
 }
+
+test('menu settings are kept, de-duplicated and rebuilt field by field', async () => {
+  const { client } = await setup();
+  const e = goodEdits();
+  e.global.nav = { hide: ['contact.html', 'contact.html'], add: [{ page: 'about.html', label: ' אודות ', evil: 1 }, { page: 'about.html', label: 'כפילות' }], extra: 1 };
+  const r = await call('PUT', '/api/sites/demo/edits', { cookie: client, body: { edits: e } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const saved = JSON.parse(repo.files['cms/edits.json']);
+  assert.deepEqual(saved.global.nav, { hide: ['contact.html'], add: [{ page: 'about.html', label: 'אודות' }] });
+  const e2 = goodEdits(); e2.global.nav = { hide: [], add: [] };
+  assert.equal((await call('PUT', '/api/sites/demo/edits', { cookie: client, body: { edits: e2, baseSha: saved && undefined, force: true } })).status, 200);
+  assert.equal(JSON.parse(repo.files['cms/edits.json']).global.nav, undefined, 'an empty menu config is dropped');
+});
 
 test('rejects uploads: wrong path, fake image bytes, svg, too many', async () => {
   const { client } = await setup();

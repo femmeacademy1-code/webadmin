@@ -536,7 +536,7 @@ async function viewEditor(siteId) {
   const E = {
     site, edits: null, loaded: '', baseSha: null, pending: new Map(), undo: [], redo: [], lastPush: 0,
     page: site.pages[0], palette: [], origFonts: {}, unit: null, tab: 'sel', ready: false, device: 'desktop', liveToken: 0,
-    sections: [], kitVersion: 0, optional: [], todo: 0,
+    sections: [], kitVersion: 0, optional: [], todo: 0, nav: [], titles: {}, pgMenu: null,
     chat: { msgs: [], busy: false, remaining: null, files: [] },
   };
 
@@ -545,7 +545,7 @@ async function viewEditor(siteId) {
   E.edits = data.edits; E.baseSha = data.sha; E.loaded = JSON.stringify(E.edits);
 
   const locked = () => me.user.role !== 'owner' && (site.textOnly || []).includes(E.page);   // text-only page (e.g. terms)
-  const pageLabel = (f) => ((site.copies || []).find((c) => c.file === f) || {}).title || f;
+  const pageLabel = (f) => ((site.copies || []).find((c) => c.file === f) || {}).title || (E.nav.find((n) => n.file === f) || {}).label || E.titles[f] || f;
 
   /* ---- state helpers ---- */
   const els = () => ((E.edits.pages[E.page] ||= { els: {} }).els);
@@ -608,6 +608,7 @@ async function viewEditor(siteId) {
     }, { force: true });
   }
   const DEL_KIT = 17;
+  const NAV_KIT = 18;   // site menu (hide / add pages) needs kit 18
   // Delete for good (not just hide): the element is removed from the site when published. Ctrl+Z / the chat's undo bring it back before publishing.
   function removeEl(key) {
     mutate(() => {
@@ -736,6 +737,7 @@ async function viewEditor(siteId) {
   }
   function changed(opts = {}) {
     refreshChip();
+    paintPanel();
     if (!opts.live) { clearTimeout(sendTimer); sendTimer = setTimeout(sendToFrame, 60); }
   }
 
@@ -859,7 +861,7 @@ async function viewEditor(siteId) {
   const STYLE_KIT = 5;     // first kit version with boxes, corner radius, borders, shadows and image shapes
   const SPACE_KIT = 7;     // first kit version with text spacing
   const LAYOUT_KIT = 6;    // first kit version with columns, gap, padding and size
-  const LATEST_KIT = 17;    // newest kit; older sites keep working, the owner is just offered the update
+  const LATEST_KIT = 18;    // newest kit; older sites keep working, the owner is just offered the update
   const kitTooOld = () => E.ready && E.kitVersion < NEED_KIT;
   const oldKitNote = () => h('p', { class: 'help warnbox' }, 'האפשרות הזו תעבוד אחרי עדכון ערכת העריכה באתר (פעולה חד-פעמית של הסוכנות).');
 
@@ -1422,6 +1424,9 @@ async function viewEditor(siteId) {
     if (d.type === 'cms-ready') {
       E.ready = true; E.palette = d.palette || []; E.origFonts = d.fonts || {};
       E.sections = d.sections || []; E.kitVersion = d.version || 1; E.optional = d.optional || []; E.todo = d.todo || 0;
+      if (Array.isArray(d.nav) && d.nav.length) E.nav = d.nav;          // the menu the site itself has (kept when a page without a menu is opened)
+      if (d.title && d.page) E.titles[d.page] = d.title.split(/\s[|\u2013\u2014-]\s/)[0].trim();
+      paintPanel();
       $('#notice') && $('#notice').remove();
       sendToFrame();
       if (E.tab !== 'sel' || !E.unit || kitTooOld()) renderInsp();
@@ -1501,7 +1506,8 @@ async function viewEditor(siteId) {
         site.pages.map((pg) => h('option', { value: pg, selected: pg === E.page }, (site.textOnly || []).includes(pg) && me.user.role !== 'owner' ? '🔒 ' + pageLabel(pg) : pageLabel(pg)))),
       copies.length < max && h('button', { class: 'btn small mint', title: 'יוצר עמוד חדש כעותק של עמוד קיים', onclick: newPageDialog }, '＋ עמוד חדש (שכפול)'),
       copies.some((c) => c.file === E.page) && h('button', { class: 'btn small danger', onclick: deleteCurrentPage }, 'מחיקת העמוד'),
-      copies.length > 0 && h('span', { class: 'muted' }, `${copies.length}/${max} משוכפלים`)].filter(Boolean));   // replaceChildren would print a literal "false"
+      copies.length > 0 && h('span', { class: 'muted' }, `${copies.length}/${max} משוכפלים`)].filter(Boolean));
+    paintPanel();   // replaceChildren would print a literal "false"
   }
   // The server changed edits.json (a page was added/removed): reload it so the next publish is not seen as a conflict.
   async function resyncEdits() {
@@ -1559,6 +1565,98 @@ async function viewEditor(siteId) {
     } catch (e) { toast(e.message, true); }
   }
 
+
+  /* ---- pages panel (like Wix): every page of the site, switch between them, show / hide a page in the menu ---- */
+  const PANEL_KEY = 'cms.pagesPanel';
+  let panelOpen = (() => { try { const v = localStorage.getItem(PANEL_KEY); if (v != null) return v === '1'; } catch { /* storage blocked */ } return window.innerWidth >= 1600; })();   // a wide screen opens it; on smaller ones it would squeeze the live preview into its tablet layout
+  const panel = h('aside', { class: 'pg-panel', id: 'pg-panel', 'aria-label': 'עמודי האתר', hidden: !panelOpen });
+  function setPanel(on) {
+    panelOpen = on;
+    try { localStorage.setItem(PANEL_KEY, on ? '1' : '0'); } catch { /* ignore */ }
+    panel.hidden = !on;
+    const t = $('#pg-toggle'); if (t) t.setAttribute('aria-expanded', String(on));
+    paintPanel();
+  }
+  const navCfg = () => (E.edits.global || {}).nav || {};
+  const navKitOk = () => E.kitVersion >= NAV_KIT;
+  const inMenu = (f) => {
+    const n = navCfg();
+    return E.nav.some((i) => i.file === f) ? !(n.hide || []).includes(f) : (n.add || []).some((a) => a.page === f);
+  };
+  const isAddedItem = (f) => !E.nav.some((i) => i.file === f) && (navCfg().add || []).some((a) => a.page === f);
+  function setNav(fn) {
+    setGlobal((g) => {
+      const n = { hide: [...((g.nav || {}).hide || [])], add: (((g.nav || {}).add) || []).map((a) => ({ ...a })) };
+      fn(n);
+      const out = {};
+      if (n.hide.length) out.hide = n.hide;
+      if (n.add.length) out.add = n.add;
+      if (Object.keys(out).length) g.nav = out; else delete g.nav;
+    });
+  }
+  function toggleMenu(f) {
+    if (!navKitOk()) { toast('כדי לשלוט בתפריט צריך לעדכן את ערכת העריכה באתר.', true); return; }
+    if (!E.nav.length) { toast('לא זוהה תפריט באתר, אז אי אפשר להציג בו עמודים.', true); return; }
+    const on = inMenu(f), orig = E.nav.some((i) => i.file === f);
+    setNav((n) => {
+      if (orig) n.hide = on ? [...new Set([...n.hide, f])] : n.hide.filter((x) => x !== f);
+      else n.add = on ? n.add.filter((a) => a.page !== f) : [...n.add, { page: f, label: pageLabel(f).replace(/\.html?$/i, '').slice(0, 40) }];
+    });
+    toast(on ? 'העמוד הוסתר מהתפריט. הוא עדיין נגיש בקישור ישיר.' : 'העמוד נוסף לתפריט.');
+  }
+  function renameMenuItem(f) {
+    const cur = (navCfg().add || []).find((a) => a.page === f);
+    if (!cur) return;
+    const input = h('input', { type: 'text', value: cur.label, maxlength: 40 });
+    const close = () => { dlg.close(); dlg.remove(); };
+    const ok = h('button', { class: 'btn primary', onclick: () => {
+      const v = input.value.trim().slice(0, 40);
+      if (!v || /[<>]/.test(v)) { input.focus(); return; }
+      setNav((n) => { const a = n.add.find((x) => x.page === f); if (a) a.label = v; });
+      close();
+    } }, 'שמירה');
+    const dlg = h('dialog', {}, h('h2', {}, 'שם בתפריט'),
+      h('p', { class: 'muted' }, 'כך העמוד ייקרא בתפריט האתר.'),
+      h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'שם'), input),
+      h('menu', {}, h('button', { class: 'btn ghost', onclick: close }, 'ביטול'), ok));
+    dlg.addEventListener('cancel', close);
+    input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ok.click(); });
+    document.body.append(dlg); dlg.showModal(); input.select();
+  }
+  function openPage(f) {
+    if (f !== E.page) { E.page = f; E.unit = null; paintPages(); renderInsp(); loadFrame(); }
+    if (window.innerWidth <= 900) setPanel(false);
+  }
+  function paintPanel() {
+    if (!panelOpen) return;
+    const copies = site.copies || [], max = site.maxCopies || 10, kitOk = navKitOk(), owner = me.user.role === 'owner';
+    const rows = site.pages.map((f) => {
+      const isCopy = copies.some((c) => c.file === f), on = inMenu(f), added = isAddedItem(f), lock = (site.textOnly || []).includes(f) && !owner;
+      const status = !E.nav.length || !kitOk ? '' : on ? (added ? 'בתפריט (נוסף)' : 'בתפריט') : 'לא בתפריט';
+      const open = E.pgMenu === f;
+      return h('li', { class: 'pg-item' + (f === E.page ? ' on' : '') + (open ? ' open' : '') },
+        h('div', { class: 'pg-row' },
+          h('button', { class: 'pg-main', 'aria-current': f === E.page ? 'page' : 'false', title: f, onclick: () => openPage(f) },
+            h('span', { class: 'pg-ico', 'aria-hidden': 'true' }, f === site.pages[0] ? '⌂' : '▤'),
+            h('span', { class: 'pg-txt' }, h('b', {}, (lock ? '🔒 ' : '') + pageLabel(f)), status && h('small', { 'data-menu': on ? '1' : '0' }, status))),
+          kitOk && E.nav.length ? h('button', { class: 'pg-eye', 'aria-pressed': String(on), title: on ? 'מוצג בתפריט. לחיצה מסתירה אותו מהתפריט' : 'לא מוצג בתפריט. לחיצה מוסיפה אותו לתפריט', 'aria-label': (on ? 'הסתרה מהתפריט: ' : 'הוספה לתפריט: ') + pageLabel(f), onclick: () => toggleMenu(f) }, on ? '👁' : '⊘') : null,
+          h('button', { class: 'pg-more', 'aria-expanded': String(open), title: 'עוד פעולות', 'aria-label': 'עוד פעולות: ' + pageLabel(f), onclick: () => { E.pgMenu = open ? null : f; paintPanel(); } }, '⋯')),
+        open && h('div', { class: 'pg-actions' },
+          added && h('button', { class: 'btn small', onclick: () => renameMenuItem(f) }, 'שינוי שם בתפריט'),
+          copies.length < max && h('button', { class: 'btn small', onclick: () => { E.page = f; E.pgMenu = null; paintPages(); newPageDialog(); } }, 'שכפול העמוד'),
+          isCopy && h('button', { class: 'btn small danger', onclick: () => { E.pgMenu = null; E.page = f; paintPages(); deleteCurrentPage(); } }, 'מחיקת העמוד'),
+          h('a', { class: 'btn small ghost', href: new URL(f, site.url).href, target: '_blank', rel: 'noopener' }, 'פתיחה באתר ↗'),
+          !added && E.nav.some((i) => i.file === f) && h('small', { class: 'muted' }, 'לשינוי שם הקישור: לחצו עליו בתפריט באתר.')));
+    });
+    panel.replaceChildren(...[
+      h('div', { class: 'pg-head' }, h('h3', {}, 'עמודי האתר'), h('span', { class: 'muted' }, site.pages.length + ' עמודים'),
+        h('button', { class: 'pg-close', 'aria-label': 'סגירת הפאנל', title: 'צמצום', onclick: () => setPanel(false) }, '‹')),
+      !kitOk && E.ready && h('p', { class: 'pg-note' }, owner ? 'כדי להציג ולהסתיר עמודים בתפריט צריך לעדכן את ערכת העריכה באתר.' : 'כדי להציג ולהסתיר עמודים בתפריט, בקשו מהסוכנות לעדכן את ערכת העריכה.'),
+      kitOk && E.ready && !E.nav.length && h('p', { class: 'pg-note' }, 'לא זוהה תפריט באתר. אפשר להחליף בין עמודים, אבל לא להציג או להסתיר אותם בתפריט.'),
+      h('ul', { class: 'pg-list' }, rows),
+      copies.length < max && h('button', { class: 'btn small mint pg-new', onclick: newPageDialog }, '＋ עמוד חדש')].filter(Boolean));
+  }
+
   shell([
     h('header', { class: 'top' },
       h('img', { class: 'brand', src: 'brand/logo-new-sm.webp', alt: 'Femme Digital', onclick: () => leave() }),
@@ -1576,11 +1674,14 @@ async function viewEditor(siteId) {
       h('aside', { class: 'insp' }, tabsEl, insp),
       h('section', { class: 'stage' },
         h('div', { class: 'stage-bar' },
+          h('button', { class: 'btn small', id: 'pg-toggle', 'aria-expanded': String(panelOpen), 'aria-controls': 'pg-panel', onclick: () => setPanel(!panelOpen) }, '☰ עמודי האתר'),
           pagebar,
           h('span', { class: 'muted' }, 'תצוגה חיה'),
           h('span', { class: 'spacer' }),
           h('div', { class: 'seg' }, deviceBtn('desktop', 'מחשב'), deviceBtn('tablet', 'טאבלט'), deviceBtn('mobile', 'נייד'))),
-        h('div', { class: 'frame-wrap', id: 'frame-wrap', 'data-w': 'desktop' }, h('iframe', { id: 'frame', title: 'תצוגה מקדימה של האתר' })))),
+        h('div', { class: 'stage-body' },
+          h('div', { class: 'frame-wrap', id: 'frame-wrap', 'data-w': 'desktop' }, h('iframe', { id: 'frame', title: 'תצוגה מקדימה של האתר' })),
+          panel))),
   ], { editor: true });
 
   (function splitter() {
@@ -1633,6 +1734,7 @@ async function viewEditor(siteId) {
   });
 
   paintPages();
+  paintPanel();
   renderInsp();
   loadFrame();
 }

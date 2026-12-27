@@ -25,7 +25,7 @@ const SHAPES = new Set(['none', 'circle', 'rounded', 'arch', 'blob', 'triangle',
 const RATIOS = new Set(['1:1', '4:3', '3:4', '16:9', '9:16']);
 const VIDEO_ID = { youtube: /^[A-Za-z0-9_-]{6,20}$/, vimeo: /^\d{5,12}$/ };
 
-export const LIMITS = { json: 400_000, els: 3000, pages: 30, text: 8000, image: 4_000_000, file: 10_000_000, video: 12_000_000, images: 12, ops: 300 };
+export const LIMITS = { json: 400_000, els: 3000, pages: 30, text: 8000, image: 4_000_000, file: 10_000_000, video: 12_000_000, images: 12, ops: 300, navAdd: 12 };
 
 function str(v, max, what) {
   if (typeof v !== 'string') bad(`${what}: ערך לא תקין`);
@@ -172,6 +172,31 @@ export function validateEdits(input) {
   if (g.fonts != null) {
     out.global.fonts = {};
     for (const role of ['heading', 'body']) if (g.fonts[role]) out.global.fonts[role] = font(g.fonts[role], 'פונט');
+  }
+  if (g.nav != null) {
+    // Site menu: pages hidden from it, and pages added to it (label = plain text, the kit sets it with textContent).
+    const n = g.nav;
+    if (typeof n !== 'object' || Array.isArray(n)) bad('הגדרת תפריט לא תקינה');
+    const file = (p) => { if (typeof p !== 'string' || !PAGE_KEY.test(p) || p.includes('..') || p.startsWith('/')) bad('שם עמוד לא תקין'); return p; };
+    const nav = {};
+    if (n.hide != null) {
+      if (!Array.isArray(n.hide) || n.hide.length > LIMITS.pages) bad('רשימת הסתרה לא תקינה');
+      const hide = [...new Set(n.hide.map(file))];
+      if (hide.length) nav.hide = hide;
+    }
+    if (n.add != null) {
+      if (!Array.isArray(n.add) || n.add.length > LIMITS.navAdd) bad('יותר מדי עמודים בתפריט');
+      const seen = new Set(), add = [];
+      for (const a of n.add) {
+        if (!a || typeof a !== 'object') bad('פריט תפריט לא תקין');
+        const page = file(a.page);
+        const label = str(a.label, 40, 'שם בתפריט').trim();
+        if (!label || /[\u0000-\u001f<>]/.test(label)) bad('שם בתפריט לא תקין');
+        if (!seen.has(page)) { seen.add(page); add.push({ page, label }); }
+      }
+      if (add.length) nav.add = add;
+    }
+    if (Object.keys(nav).length) out.global.nav = nav;
   }
 
   const pages = input.pages || {};

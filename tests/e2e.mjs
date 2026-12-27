@@ -703,11 +703,45 @@ try {
   await pg.waitForSelector('.insp-body textarea');
   ok((await pg.locator('.insp-tabs button').count()) === 5, 'text-only: other pages keep all the editing tools');
 
+  /* pages panel + site menu: list of pages, collapse, add a page to the menu / hide one, publish, deleting a page cleans the menu */
+  fs.writeFileSync(path.join(SITE, 'index.html'), fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').replace('<div class="wrap">', '<nav class="site-menu" aria-label="תפריט"><ul style="display:flex;gap:14px;list-style:none"><li><a href="index.html">בית</a></li><li><a href="other.html">אחר</a></li></ul></nav>\n<div class="wrap">'));
+  await pg.selectOption('.pagebar select', 'terms-two.html');
+  await pg.waitForTimeout(800);
+  await pg.selectOption('.pagebar select', 'index.html');
+  await fr.locator('.site-menu a').first().waitFor({ timeout: 20000 });
+  ok(!(await pg.locator('#pg-panel').isVisible()), 'pages panel: closed on a 1440px screen, so the live preview keeps its desktop layout');
+  await pg.click('#pg-toggle');
+  await pg.waitForSelector('#pg-panel .pg-item');
+  ok(await pg.locator('#pg-panel').isVisible() && (await pg.locator('#pg-panel .pg-item').count()) === 2, 'pages panel: opens from the pages button and lists every page of the site');
+  ok(!/false|null|undefined/.test(await pg.locator('#pg-panel').innerText()), 'pages panel: no stray "false" text');
+  ok((await pg.locator('#pg-panel .pg-item.on').innerText()).includes('בית') || (await pg.locator('#pg-panel .pg-item.on .pg-main').getAttribute('aria-current')) === 'page', 'pages panel: the open page is highlighted');
+  const menuRow = pg.locator('#pg-panel .pg-item', { hasText: 'Terms two' });
+  ok(/לא בתפריט/.test(await menuRow.innerText()), 'pages panel: a page that is not in the menu says so');
+  await menuRow.locator('.pg-eye').click();
+  await fr.locator('[data-cms-nav="added"]').waitFor({ timeout: 8000 });
+  ok(/Terms two/.test(await fr.locator('[data-cms-nav="added"]').innerText()) && (await fr.locator('[data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-two.html'), 'pages panel: adding a page to the menu shows a link to it in the live site');
+  await pg.locator('#pg-panel .pg-item', { hasText: 'בית' }).locator('.pg-eye').click();
+  await pg.waitForTimeout(400);
+  ok(await fr.locator('.site-menu a[href="index.html"]').isHidden(), 'pages panel: hiding a page removes its link from the live menu');
+  await shot('11-pages-panel');
+  await pg.click('#pg-toggle');
+  ok(!(await pg.locator('#pg-panel').isVisible()), 'pages panel: collapses');
+  await pg.click('#pg-toggle');
+  ok(await pg.locator('#pg-panel').isVisible(), 'pages panel: opens again');
+  await pg.click('#undo'); await pg.waitForTimeout(400);
+  ok(await fr.locator('.site-menu a[href="index.html"]').isVisible(), 'pages panel: undo brings the hidden menu item back');
+  await pg.click('#publish');
+  await pg.waitForFunction(() => document.querySelector('#chip')?.dataset.s !== 'dirty' && document.querySelector('#chip')?.dataset.s !== 'publishing', null, { timeout: 30000 });
+  const navSaved = JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav;
+  ok(navSaved && navSaved.add && navSaved.add[0].page === 'terms-two.html' && !navSaved.hide, 'pages panel: the menu change is saved with the edits');
+  await pg.click('#pg-toggle');   // closed again so the later steps run with the full preview width
+
   // delete the copy
   await pg.selectOption('.pagebar select', 'terms-two.html');
   await pg.locator('.pagebar button:has-text("מחיקת העמוד")').click();
   await pg.waitForFunction(() => !document.querySelector('.pagebar select') || ![...document.querySelectorAll('.pagebar option')].some((o) => o.value === 'terms-two.html'), null, { timeout: 15000 });
   ok(!fs.existsSync(path.join(SITE, 'terms-two.html')) && !/terms-two/.test(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')), 'pages: deleting a copy removes the file and its edits');
+  ok(JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav === undefined, 'pages: deleting a copy also removes it from the site menu');
 
   /* mobile: a fresh phone-sized session, logging in as the client */
   const mctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
@@ -726,6 +760,12 @@ try {
   ok(sb && ib && sb.y < ib.y && sb.height > 250 && ib.height > 100 && ib.y >= sb.y + sb.height - 2, 'mobile: live site on top and the editor underneath, both visible at once');
   await mp.waitForTimeout(500);
   await mp.screenshot({ path: path.join(OUT, '09-editor-mobile.png') });
+  await mp.click('#pg-toggle');
+  await mp.waitForSelector('#pg-panel .pg-item');
+  ok(await mp.evaluate(() => { const r = document.querySelector('#pg-panel').getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1 && document.documentElement.scrollWidth <= innerWidth; }), 'pages panel (phone): opens as an overlay inside the screen with no sideways scroll');
+  await mp.screenshot({ path: path.join(OUT, '09b-pages-panel-mobile.png') });
+  await mp.click('#pg-panel .pg-main >> nth=0');
+  ok(!(await mp.locator('#pg-panel').isVisible()), 'pages panel (phone): choosing a page closes the panel');
   await mfr.locator('.hero h1').evaluate((e) => { e.scrollIntoView(); e.click(); });
   await mp.waitForTimeout(500);
   await mp.waitForSelector('.insp-body textarea');

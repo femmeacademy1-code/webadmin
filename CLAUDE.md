@@ -18,13 +18,13 @@ app/agency.html   דף הנחיתה של הסוכנות (קובץ אחד, CSS/JS
 app/plans.html, terms.html, domains.html   עמודים נוספים (noindex עד ההשקה)
 tests/        worker.test.mjs (node:test), kit.mjs, layout.mjs, e2e.mjs (Playwright)
 ```
-הרצה: `npm test` (116 בדיקות שרת) · `node tests/kit.mjs` · `node tests/layout.mjs` · `node tests/e2e.mjs` (ארוך, ~2.5 דק', להריץ ברקע ולחכות לשורת `RESULT`).
+הרצה: `npm test` (142 בדיקות שרת) · `node tests/kit.mjs` · `node tests/nav.mjs` · `node tests/layout.mjs` · `node tests/e2e.mjs` (ארוך, ~2.5 דק', להריץ ברקע ולחכות לשורת `RESULT`).
 Playwright: `import … from '/opt/node-tools/node_modules/playwright/index.mjs'`, דפדפן `executablePath:'/opt/pw-browsers/chromium'`.
 שרת מקומי לדף: `cd app && python3 -m http.server 8123` (הוא נופל בין קריאות Bash – להפעיל מחדש באותה פקודה עם `setsid nohup … &`). **לא להשתמש ב-`pkill -f <שם>`** – זה הורג גם את הפקודה עצמה.
 
 ## 3. מערכת העריכה (CMS)
 - **עיקרון:** הלקוחה לא נוגעת בקוד. כל עריכה נשמרת ב-`cms/edits.json` (+ `cms/uploads/*`) בריפו של האתר, והערכה `cms-kit.js` מחילה אותה בזמן טעינה. השרת בונה מחדש כל שדה מרשימת היתר (`validate.js`) ומחבר מחדש HTML דרך `sanitize.js`.
-- **גרסת ערכה: 17** (`KIT_VERSION` ב-cms-kit.js, `LATEST_KIT` ב-app.js). אתרים ישנים עובדים, ומוצע להם עדכון. הערות גרסאות בראש הקובץ.
+- **גרסת ערכה: 18** (`KIT_VERSION` ב-cms-kit.js, `LATEST_KIT` ב-app.js). **18 = תפריט האתר:** פאנל "עמודי האתר" בעורך (כפתור ☰ בסרגל, מתקפל) עם כל העמודים, מעבר ביניהם, והצגה/הסתרה של עמוד בתפריט (עין) ושינוי שם בתפריט. נשמר ב-`edits.global.nav = {hide:[קבצים], add:[{page,label}]}` (ולידציה ב-`validate.js`; מחיקת עמוד משוכפל מנקה אותו מהתפריט). הערכה מזהה תפריט (`nav`/`role=navigation`/`header` עם 2+ קישורים לעמודי האתר), מסתירה בקישור (`data-cms-nav=hidden`) ומוסיפה כפילות של הפריט האחרון (`data-cms-nav=added`). הסתרה היא מהתפריט בלבד, העמוד עצמו נשאר נגיש בקישור. בדיקות: `node tests/nav.mjs`. אתרים ישנים עובדים, ומוצע להם עדכון. הערות גרסאות בראש הקובץ.
 - **פעולות מבנה (layout ops):** `dup`, `add` (טקסט, כותרת, תמונה, כפתור, וידאו YouTube/Vimeo **או קובץ מועלה**, קובץ, מפריד, קופסה, עמודות, html, avatar), `move`, `hide` (מסתיר, אפשר להחזיר), `remove` (**מחיקה אמיתית**: באתר החי הצומת מוסר, בעורך display:none כדי ש-Ctrl+Z יחזיר), `show` (קטע אופציונלי).
 - **מקש Delete** = מחיקה (`removeEl`), כפתור "🗑 מחיקה לגמרי". "הסתרה" נשארה בנפרד. בערכה ישנה (<17) מחיקה מתפשרת להסתרה.
 - **העלאות:** תמונות (jpg/png/webp, עד 4MB, מוקטנות בדפדפן), מסמכים (pdf/office/zip עד 10MB), **וידאו mp4/webm עד 12MB**. נבדקת חתימת הקובץ (magic bytes). הקבצים עולים רק בפרסום ורק אם בשימוש (`E.pending`).

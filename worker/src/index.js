@@ -408,6 +408,14 @@ async function deletePage(env, site, file) {
   const gh = new GitHub(env);
   const edits = await readEdits(gh, site);
   delete edits.pages[file];
+  const nav = edits.global && edits.global.nav;      // the deleted page must not stay in the site menu
+  if (nav) {
+    if (nav.hide) nav.hide = nav.hide.filter((x) => x !== file);
+    if (nav.add) nav.add = nav.add.filter((a) => a.page !== file);
+    if (!(nav.hide || []).length) delete nav.hide;
+    if (!(nav.add || []).length) delete nav.add;
+    if (!Object.keys(nav).length) delete edits.global.nav;
+  }
   await gh.commit(site.repo, site.branch, [
     { path: p(site, file), delete: true },
     { path: p(site, EDITS_PATH), text: JSON.stringify(edits, null, 2) + '\n' },

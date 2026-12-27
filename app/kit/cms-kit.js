@@ -47,7 +47,7 @@
   var editingEl = null;       // element currently being typed in (never re-applied)
   var applying = false;
   var palette = [];
-  var KIT_VERSION = 17;   // 2: formatting + structure edits · 3: copies of scroll-reveal elements stay visible · 4: add elements · 5: boxes, corner radius, borders, shadows, image shapes + crop · 6: columns, gap, padding, size · 7: text spacing (line height, letter spacing, margin above) · 8: exact font sizes (desktop + separate phone size), font weight · 9: html sections (chat), optional sections, outline for the chat  · 10: Enter adds a line break in inline editing · 11: same, from phone keyboards · 12: drag & drop of new elements onto the page · 13: picture slot beside text (avatar) · 14: drag an added element to move it · 15: the page scrolls while dragging near its edge · 16: keyboard shortcuts · 17: delete an element for good, uploaded video files
+  var KIT_VERSION = 18;   // 2: formatting + structure edits · 3: copies of scroll-reveal elements stay visible · 4: add elements · 5: boxes, corner radius, borders, shadows, image shapes + crop · 6: columns, gap, padding, size · 7: text spacing (line height, letter spacing, margin above) · 8: exact font sizes (desktop + separate phone size), font weight · 9: html sections (chat), optional sections, outline for the chat  · 10: Enter adds a line break in inline editing · 11: same, from phone keyboards · 12: drag & drop of new elements onto the page · 13: picture slot beside text (avatar) · 14: drag an added element to move it · 15: the page scrolls while dragging near its edge · 16: keyboard shortcuts · 17: delete an element for good, uploaded video files · 18: site menu (hide pages from it, add pages to it)
   var STAMP = 'data-cms-p', CID = 'data-cms-id';   // original-path stamp / id of a duplicated block
   var stamped = false;
   var layoutDone = {};                              // op index -> applied
@@ -702,6 +702,77 @@
     ops.forEach(function (op, i) { if (!layoutDone[i] && doOp(op)) layoutDone[i] = true; });
   }
 
+
+  /* ---------- site menu: hide pages from it / add pages to it (edits.global.nav) ----------
+   * A "menu" is any <nav> (or role=navigation, or the header when the page has no nav) with 2+ links to site pages.
+   * Hiding sets an attribute (display:none); adding clones the last menu item. Both are rebuilt on every apply. */
+  var NAVATTR = 'data-cms-nav';
+  function pageOfHref(href) {
+    if (!href || href.charAt(0) === '#') return null;
+    try {
+      var u = new URL(href, location.href);
+      if (u.origin !== location.origin || u.hash || u.pathname.indexOf(SITE_BASE.pathname) !== 0) return null;
+      var rel = u.pathname.slice(SITE_BASE.pathname.length);
+      if (!rel || rel.charAt(rel.length - 1) === '/') rel += 'index.html';
+      else if (!/\.[a-z0-9]+$/i.test(rel)) rel += '.html';
+      return /\.html?$/i.test(rel) ? rel : null;
+    } catch (e) { return null; }
+  }
+  function navMenus() {
+    var found = [], cands = Array.prototype.slice.call(document.querySelectorAll('nav,[role="navigation"]'));
+    if (!cands.length) cands = Array.prototype.slice.call(document.querySelectorAll('header'));
+    cands.forEach(function (c) {
+      if (c.closest('[data-cms-ui]') || c.hasAttribute(NAVATTR)) return;
+      var links = Array.prototype.filter.call(c.querySelectorAll('a[href]'), function (a) { return !a.closest('[' + NAVATTR + '="added"]') && pageOfHref(a.getAttribute('href')); });
+      if (links.length >= 2) found.push({ el: c, links: links, footer: !!c.closest('footer') });
+    });
+    return found;
+  }
+  function navItemOf(a, menu) {
+    var li = a.closest('li');
+    return li && menu.contains(li) && li.querySelectorAll('a[href]').length === 1 ? li : a;
+  }
+  // The menu as the site has it (before our changes): [{file,label}], for the editor's pages panel.
+  function navItems() {
+    var seen = {}, out = [];
+    navMenus().forEach(function (m) {
+      if (m.footer) return;
+      m.links.forEach(function (a) {
+        var f = pageOfHref(a.getAttribute('href'));
+        if (!seen[f]) { seen[f] = 1; out.push({ file: f, label: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) }); }
+      });
+    });
+    return out;
+  }
+  function applyNav(nav) {
+    Array.prototype.forEach.call(document.querySelectorAll('[' + NAVATTR + '="added"]'), function (n) { n.parentNode && n.parentNode.removeChild(n); });
+    Array.prototype.forEach.call(document.querySelectorAll('[' + NAVATTR + '="hidden"]'), function (n) { n.removeAttribute(NAVATTR); });
+    var st = document.getElementById('cms-nav-css');
+    if (!nav || (!(nav.hide || []).length && !(nav.add || []).length)) { if (st) st.remove(); return; }
+    if (!st) { st = document.createElement('style'); st.id = 'cms-nav-css'; st.textContent = '[' + NAVATTR + '="hidden"]{display:none!important}'; (document.head || document.documentElement).appendChild(st); }
+    var hide = nav.hide || [], add = nav.add || [];
+    navMenus().forEach(function (m) {
+      m.links.forEach(function (a) { if (hide.indexOf(pageOfHref(a.getAttribute('href'))) >= 0) navItemOf(a, m.el).setAttribute(NAVATTR, 'hidden'); });
+      if (m.footer || !add.length) return;
+      var have = {}; m.links.forEach(function (a) { have[pageOfHref(a.getAttribute('href'))] = 1; });
+      var last = navItemOf(m.links[m.links.length - 1], m.el);
+      add.forEach(function (it) {
+        if (have[it.page] || !it.label || !safeHref(it.page)) return;
+        var c = last.cloneNode(true), a = c.tagName === 'A' ? c : c.querySelector('a[href]');
+        if (!a) return;
+        [c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (n) {
+          n.removeAttribute(STAMP); n.removeAttribute(CID); n.removeAttribute(NAVATTR); n.removeAttribute('id'); n.removeAttribute('aria-current');
+          if (n.className && typeof n.className === 'string') n.className = n.className.replace(/(^|\s)[\w-]*(active|current|selected)[\w-]*/gi, ' ').trim();
+        });
+        a.setAttribute('href', new URL(it.page, SITE_BASE).href);
+        a.textContent = it.label;
+        c.setAttribute(NAVATTR, 'added');
+        last.parentNode.insertBefore(c, last.nextSibling);
+        last = c; have[it.page] = 1;
+      });
+    });
+  }
+
   function applyAll(revert) {
     applying = true;
     if (observer) observer.disconnect();
@@ -718,6 +789,7 @@
       });
       applyColors((edits.global || {}).colors);
       applyFonts((edits.global || {}).fonts);
+      applyNav((edits.global || {}).nav);
     } finally {
       szFlush();
       applying = false;
@@ -1084,7 +1156,7 @@
     palette = scanPalette();
     var h1 = document.querySelector('h1,h2');
     send({
-      type: 'cms-ready', page: pageKey, palette: palette, version: KIT_VERSION, sections: listSections(), optional: listOptional(), todo: todoCount(),
+      type: 'cms-ready', page: pageKey, title: (document.title || '').slice(0, 80), nav: navItems(), palette: palette, version: KIT_VERSION, sections: listSections(), optional: listOptional(), todo: todoCount(),
       fonts: {
         heading: h1 ? getComputedStyle(h1).fontFamily.split(',')[0].replace(/["']/g, '').trim() : '',
         body: getComputedStyle(document.body).fontFamily.split(',')[0].replace(/["']/g, '').trim()
