@@ -716,7 +716,7 @@ try {
   ok(!/false|null|undefined/.test(await pg.locator('#pg-panel').innerText()), 'pages panel: no stray "false" text');
   ok((await pg.locator('#pg-panel .pg-item.on').innerText()).includes('בית') || (await pg.locator('#pg-panel .pg-item.on .pg-main').getAttribute('aria-current')) === 'page', 'pages panel: the open page is highlighted');
   const menuRow = pg.locator('#pg-panel .pg-item', { hasText: 'Terms two' });
-  ok(/לא בתפריט/.test(await menuRow.innerText()), 'pages panel: a page that is not in the menu says so');
+  ok(/מוסתר מהתפריט/.test(await menuRow.innerText()), 'pages panel: a page that is not in the menu says so');
   await menuRow.locator('.pg-eye').click();
   await fr.locator('[data-cms-nav="added"]').waitFor({ timeout: 8000 });
   ok(/Terms two/.test(await fr.locator('[data-cms-nav="added"]').innerText()) && (await fr.locator('[data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-two.html'), 'pages panel: adding a page to the menu shows a link to it in the live site');
@@ -734,6 +734,40 @@ try {
   await pg.waitForFunction(() => document.querySelector('#chip')?.dataset.s !== 'dirty' && document.querySelector('#chip')?.dataset.s !== 'publishing', null, { timeout: 30000 });
   const navSaved = JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav;
   ok(navSaved && navSaved.add && navSaved.add[0].page === 'terms-two.html' && !navSaved.hide, 'pages panel: the menu change is saved with the edits');
+  /* page settings: the name in the menu and the address of the page */
+  const pubWait = async () => { await pg.click('#publish'); await pg.waitForFunction(() => document.querySelector('#chip')?.dataset.s !== 'dirty' && document.querySelector('#chip')?.dataset.s !== 'publishing', null, { timeout: 30000 }); };
+  await pg.locator('#pg-panel .pg-item', { hasText: 'בית' }).locator('.pg-more').click();
+  await pg.waitForSelector('dialog[open] #ps-slug');
+  ok(await pg.locator('#ps-slug').isDisabled() && await pg.locator('#ps-label').isEnabled(), 'page settings: an original page can be renamed in the menu but keeps its address');
+  await pg.click('dialog[open] button:has-text("ביטול")');
+  await menuRow.locator('.pg-more').click();
+  await pg.waitForSelector('dialog[open] #ps-slug');
+  ok(await pg.locator('#ps-slug').isEnabled() && (await pg.locator('#ps-slug').inputValue()) === 'terms-two' && (await pg.locator('#ps-label').inputValue()) === 'Terms two', 'page settings: a copy shows its menu name and its address');
+  await shot('12-page-settings');
+  await pg.fill('#ps-label', 'תקנון חדש'); await pg.fill('#ps-slug', 'terms-new');
+  await pg.click('dialog[open] button:has-text("שמירה")');
+  await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 20000 });
+  await fr.locator('[data-cms-nav="added"]').waitFor({ timeout: 8000 });
+  await fr.locator('[data-cms-nav="added"]').filter({ hasText: 'תקנון חדש' }).waitFor({ timeout: 8000 });
+  ok((await fr.locator('[data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-new.html'), 'page settings: the menu shows the new name and points at the new address');
+  ok(fs.existsSync(path.join(SITE, 'terms-new.html')) && !fs.existsSync(path.join(SITE, 'terms-two.html')), 'page settings: the page file moved to the new address');
+  await pubWait();
+  const navNow = JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav;
+  ok(navNow.add.length === 1 && navNow.add[0].page === 'terms-new.html' && navNow.add[0].label === 'תקנון חדש', 'page settings: name and address are saved together');
+  // an original menu item gets its own name
+  await pg.locator('#pg-panel .pg-item', { hasText: 'בית' }).locator('.pg-more').click();
+  await pg.fill('#ps-label', 'דף הבית'); await pg.click('dialog[open] button:has-text("שמירה")');
+  await fr.locator('.site-menu').filter({ hasText: 'דף הבית' }).waitFor({ timeout: 8000 });
+  ok(true, 'page settings: an original menu link can be renamed');
+  await pubWait();
+  ok(JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav.rename['index.html'] === 'דף הבית', 'page settings: the original link name is saved');
+  // back to the original name and address, so the later steps run as before
+  await menuRow.locator('.pg-more').click();
+  await pg.fill('#ps-label', 'Terms two'); await pg.fill('#ps-slug', 'terms-two'); await pg.click('dialog[open] button:has-text("שמירה")');
+  await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 20000 });
+  await pubWait();
+  ok(fs.existsSync(path.join(SITE, 'terms-two.html')) && !fs.existsSync(path.join(SITE, 'terms-new.html')), 'page settings: the address can be changed back');
+
   await pg.click('#pg-toggle');   // closed again so the later steps run with the full preview width
 
   // delete the copy
@@ -741,7 +775,7 @@ try {
   await pg.locator('.pagebar button:has-text("מחיקת העמוד")').click();
   await pg.waitForFunction(() => !document.querySelector('.pagebar select') || ![...document.querySelectorAll('.pagebar option')].some((o) => o.value === 'terms-two.html'), null, { timeout: 15000 });
   ok(!fs.existsSync(path.join(SITE, 'terms-two.html')) && !/terms-two/.test(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')), 'pages: deleting a copy removes the file and its edits');
-  ok(JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav === undefined, 'pages: deleting a copy also removes it from the site menu');
+  ok(!/terms-two/.test(JSON.stringify(JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav || {})), 'pages: deleting a copy also removes it from the site menu');
 
   /* mobile: a fresh phone-sized session, logging in as the client */
   const mctx = await browser.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });

@@ -164,6 +164,7 @@ async function route(req, env, url) {
     const site = await siteFor(env, s, m[1]);
     if (method === 'POST') return createPage(req, env, site);
     if (method === 'DELETE') return deletePage(env, site, url.searchParams.get('file') || '');
+    if (method === 'PATCH') return renamePage(req, env, site);
   }
   if ((m = pathname.match(/^\/api\/sites\/([a-z0-9-]+)\/version\/([0-9a-f]{7,40})$/)) && method === 'GET') {
     const s = await requireSession(req, env);
@@ -402,6 +403,41 @@ async function createPage(req, env, site) {
   return json({ ok: true, file, site: publicSite(site) });
 }
 
+/** Changes the address (file name) of a page that was created by duplication. Original pages are linked from the site's own code, so they keep their address. */
+async function renamePage(req, env, site) {
+  const b = await body(req);
+  const file = String(b.file || ''), copy = (site.copies || []).find((c) => c.file === file);
+  if (!copy) throw new HttpError(403, 'אפשר לשנות כתובת רק לעמוד שנוצר בשכפול');
+  const slug = String(b.slug || '').trim().toLowerCase();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 40) throw new HttpError(400, 'הכתובת יכולה להכיל רק אותיות באנגלית, ספרות ומקפים');
+  const dir = file.includes('/') ? file.slice(0, file.lastIndexOf('/') + 1) : '';
+  const next = `${dir}${slug}.html`;
+  if (next === file) return json({ ok: true, file, site: publicSite(site) });
+  const gh = new GitHub(env);
+  if (allPages(site).includes(next) || (await gh.getFile(site.repo, p(site, next), site.branch))) throw new HttpError(409, 'הכתובת הזאת כבר תפוסה באתר');
+  const src = await gh.getFile(site.repo, p(site, file), site.branch);
+  if (!src) throw new HttpError(404, 'העמוד לא נמצא בריפו');
+  const edits = await readEdits(gh, site);
+  if (edits.pages[file]) { edits.pages[next] = edits.pages[file]; delete edits.pages[file]; }
+  for (const pg of Object.values(edits.pages)) {                       // links (edited buttons / links) that pointed at the old address
+    for (const spec of Object.values(pg.els || {})) if (spec.href === file || spec.href === './' + file) spec.href = next;
+  }
+  const nav = edits.global && edits.global.nav;                        // menu settings follow the page
+  if (nav) {
+    if (nav.hide) nav.hide = nav.hide.map((x) => (x === file ? next : x));
+    if (nav.add) nav.add = nav.add.map((a) => (a.page === file ? { ...a, page: next } : a));
+    if (nav.rename && nav.rename[file] != null) { nav.rename[next] = nav.rename[file]; delete nav.rename[file]; }
+  }
+  await gh.commit(site.repo, site.branch, [
+    { path: p(site, next), text: src.text },
+    { path: p(site, file), delete: true },
+    { path: p(site, EDITS_PATH), text: JSON.stringify(edits, null, 2) + '\n' },
+  ], `שינוי כתובת עמוד: ${copy.title} (${file} ← ${next})`);
+  copy.file = next;
+  await putKV(env, 's:' + site.id, site);
+  return json({ ok: true, file: next, site: publicSite(site) });
+}
+
 async function deletePage(env, site, file) {
   const copy = (site.copies || []).find((c) => c.file === file);
   if (!copy) throw new HttpError(403, 'אפשר למחוק רק עמוד שנוצר בשכפול');   // original pages are never deleted
@@ -412,8 +448,10 @@ async function deletePage(env, site, file) {
   if (nav) {
     if (nav.hide) nav.hide = nav.hide.filter((x) => x !== file);
     if (nav.add) nav.add = nav.add.filter((a) => a.page !== file);
+    if (nav.rename) delete nav.rename[file];
     if (!(nav.hide || []).length) delete nav.hide;
     if (!(nav.add || []).length) delete nav.add;
+    if (nav.rename && !Object.keys(nav.rename).length) delete nav.rename;
     if (!Object.keys(nav).length) delete edits.global.nav;
   }
   await gh.commit(site.repo, site.branch, [

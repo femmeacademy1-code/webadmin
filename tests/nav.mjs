@@ -58,6 +58,13 @@ p = await open({ add: [{ page: 'about.html', label: 'כפילות' }] }); r = aw
 ok(r.added === 0, 'add: a page that is already in the menu is not added twice');
 await p.close();
 
+p = await open({ rename: { 'about.html': 'עלינו' } }); r = await read(p);
+ok(r.head.find((x) => x[1] === 'about.html')[0] === 'עלינו' && r.foot.find((x) => x[1] === undefined) === undefined, 'rename: the menu link shows the new name');
+ok(r.head.find((x) => x[1] === 'contact.html')[0] === 'צור קשר', 'rename: other links keep their names');
+await p.evaluate(() => { window.__t = [...document.querySelectorAll('a[href="about.html"]')].map((a) => a.textContent); });
+ok((await p.evaluate(() => window.__t)).every((t) => t === 'עלינו'), 'rename: applies to every menu of the site');
+await p.close();
+
 p = await open({ add: [{ page: 'javascript:alert(1)', label: 'x' }] }); r = await read(p);
 ok(r.added === 0 && !errs.length, 'add: an unsafe address is ignored');
 ok(!errs.length, 'no JS errors: ' + errs.join(' | '));

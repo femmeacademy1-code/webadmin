@@ -196,6 +196,16 @@ export function validateEdits(input) {
       }
       if (add.length) nav.add = add;
     }
+    if (n.rename != null) {
+      if (typeof n.rename !== 'object' || Array.isArray(n.rename) || Object.keys(n.rename).length > LIMITS.pages) bad('שמות בתפריט לא תקינים');
+      const rename = {};
+      for (const [pg, lab] of Object.entries(n.rename)) {
+        const label = str(lab, 40, 'שם בתפריט').trim();
+        if (!label || /[\u0000-\u001f<>]/.test(label)) bad('שם בתפריט לא תקין');
+        rename[file(pg)] = label;
+      }
+      if (Object.keys(rename).length) nav.rename = rename;
+    }
     if (Object.keys(nav).length) out.global.nav = nav;
   }
 

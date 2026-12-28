@@ -228,6 +228,8 @@ for (const [name, mutate] of Object.entries({
   'menu: html in label': (e) => { e.global.nav = { add: [{ page: 'about.html', label: '<img src=x onerror=alert(1)>' }] }; },
   'menu: empty label': (e) => { e.global.nav = { add: [{ page: 'about.html', label: '   ' }] }; },
   'menu: huge label': (e) => { e.global.nav = { add: [{ page: 'about.html', label: 'a'.repeat(41) }] }; },
+  'menu: html in renamed label': (e) => { e.global.nav = { rename: { 'about.html': '<b>x</b>' } }; },
+  'menu: rename of a non-page': (e) => { e.global.nav = { rename: { 'x.js': 'שם' } }; },
   'menu: too many added': (e) => { e.global.nav = { add: Array.from({ length: 13 }, (_, i) => ({ page: `p${i}.html`, label: 'x' })) }; },
 })) {
   test('rejects: ' + name, async () => {
@@ -718,6 +720,37 @@ test('pages: at most 10 copies; only registered pages can be copied; bad input i
   await call('POST', '/api/admin/users', { cookie: owner, body: { username: 'noa', name: 'נועה', password: 'password-2', sites: [] } });
   const noa = cookieOf(await call('POST', '/api/login', { body: { username: 'noa', password: 'password-2' } }));
   assert.equal((await call('POST', '/api/sites/demo/pages', { cookie: noa, body: { title: 'x', from: 'terms.html' } })).status, 404);
+});
+
+test('pages: a copy gets a new address; edits, links, menu settings and the file follow it; originals, bad and taken addresses are refused', async () => {
+  const { client } = await pagesSetup();
+  const c = await call('POST', '/api/sites/demo/pages', { cookie: client, body: { title: 'Pricing', from: 'terms.html' } });
+  assert.equal(c.data.file, 'pricing.html');
+  const key = 'body>h1:nth-of-type(1)';
+  const e = { v: 1, global: { nav: { add: [{ page: 'pricing.html', label: 'מחירים' }], hide: ['pricing.html'], rename: { 'pricing.html': 'מחירון', 'terms.html': 'תקנון' } } },
+    pages: { 'pricing.html': { els: { [key]: { t: 'מחירון' } } }, 'terms.html': { els: { 'body>p:nth-of-type(1)': { href: 'pricing.html' } } } } };
+  assert.equal((await putPage(client, e)).status, 200);
+  const bad = (body) => call('PATCH', '/api/sites/demo/pages', { cookie: client, body });
+  assert.equal((await bad({ file: 'terms.html', slug: 'new-terms' })).status, 403, 'an original page keeps its address');
+  assert.equal((await bad({ file: 'pricing.html', slug: 'Bad Name!' })).status, 400);
+  assert.equal((await bad({ file: 'pricing.html', slug: 'מחירון' })).status, 400);
+  assert.equal((await bad({ file: 'pricing.html', slug: 'terms' })).status, 409, 'taken by an existing page');
+  assert.equal((await bad({ file: '../x.html', slug: 'x' })).status, 403);
+  const before = commits.length;
+  const r = await bad({ file: 'pricing.html', slug: 'our-prices' });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.file, 'our-prices.html');
+  assert.ok(r.data.site.pages.includes('our-prices.html') && !r.data.site.pages.includes('pricing.html'));
+  assert.ok(repo.files['our-prices.html'] && !repo.files['pricing.html'], 'the file moved');
+  assert.equal(commits.length, before + 1, 'one commit');
+  const saved = JSON.parse(repo.files['cms/edits.json'].toString());
+  assert.equal(saved.pages['our-prices.html'].els[key].t, 'מחירון');
+  assert.equal(saved.pages['pricing.html'], undefined);
+  assert.equal(saved.pages['terms.html'].els['body>p:nth-of-type(1)'].href, 'our-prices.html', 'links to the page follow it');
+  assert.deepEqual(saved.global.nav, { add: [{ page: 'our-prices.html', label: 'מחירים' }], hide: ['our-prices.html'], rename: { 'our-prices.html': 'מחירון', 'terms.html': 'תקנון' } });
+  assert.equal((await call('DELETE', '/api/sites/demo/pages?file=our-prices.html', { cookie: client })).status, 200);
+  const after = JSON.parse(repo.files['cms/edits.json'].toString());
+  assert.deepEqual(after.global.nav, { rename: { 'terms.html': 'תקנון' } }, 'deleting the page cleans its menu settings only');
 });
 
 test('pages: only copies can be deleted (file and its edits); original pages never', async () => {

@@ -744,15 +744,31 @@
     });
     return out;
   }
+  // Sets the visible text of a menu link: the longest text node inside it (keeps icons and spans); the old value is remembered.
+  function setLinkText(a, label) {
+    var best = null, w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) if (n.nodeValue.trim() && (!best || n.nodeValue.trim().length > best.nodeValue.trim().length)) best = n;
+    if (!best) { a.textContent = label; return; }
+    if (!a.__cmsRen) a.__cmsRen = [best, best.nodeValue];
+    best.nodeValue = label;
+  }
+  function restoreLinkTexts() {
+    Array.prototype.forEach.call(document.querySelectorAll('a'), function (a) { if (a.__cmsRen) { a.__cmsRen[0].nodeValue = a.__cmsRen[1]; a.__cmsRen = null; } });
+  }
   function applyNav(nav) {
+    restoreLinkTexts();
     Array.prototype.forEach.call(document.querySelectorAll('[' + NAVATTR + '="added"]'), function (n) { n.parentNode && n.parentNode.removeChild(n); });
     Array.prototype.forEach.call(document.querySelectorAll('[' + NAVATTR + '="hidden"]'), function (n) { n.removeAttribute(NAVATTR); });
     var st = document.getElementById('cms-nav-css');
-    if (!nav || (!(nav.hide || []).length && !(nav.add || []).length)) { if (st) st.remove(); return; }
+    if (!nav || (!(nav.hide || []).length && !(nav.add || []).length && !Object.keys(nav.rename || {}).length)) { if (st) st.remove(); return; }
     if (!st) { st = document.createElement('style'); st.id = 'cms-nav-css'; st.textContent = '[' + NAVATTR + '="hidden"]{display:none!important}'; (document.head || document.documentElement).appendChild(st); }
-    var hide = nav.hide || [], add = nav.add || [];
+    var hide = nav.hide || [], add = nav.add || [], ren = nav.rename || {};
     navMenus().forEach(function (m) {
-      m.links.forEach(function (a) { if (hide.indexOf(pageOfHref(a.getAttribute('href'))) >= 0) navItemOf(a, m.el).setAttribute(NAVATTR, 'hidden'); });
+      m.links.forEach(function (a) {
+        var f = pageOfHref(a.getAttribute('href'));
+        if (hide.indexOf(f) >= 0) navItemOf(a, m.el).setAttribute(NAVATTR, 'hidden');
+        if (ren[f] && typeof ren[f] === 'string') setLinkText(a, ren[f].slice(0, 40));
+      });
       if (m.footer || !add.length) return;
       var have = {}; m.links.forEach(function (a) { have[pageOfHref(a.getAttribute('href'))] = 1; });
       var last = navItemOf(m.links[m.links.length - 1], m.el);
@@ -765,7 +781,7 @@
           if (n.className && typeof n.className === 'string') n.className = n.className.replace(/(^|\s)[\w-]*(active|current|selected)[\w-]*/gi, ' ').trim();
         });
         a.setAttribute('href', new URL(it.page, SITE_BASE).href);
-        a.textContent = it.label;
+        a.__cmsRen = null; setLinkText(a, it.label);
         c.setAttribute(NAVATTR, 'added');
         last.parentNode.insertBefore(c, last.nextSibling);
         last = c; have[it.page] = 1;

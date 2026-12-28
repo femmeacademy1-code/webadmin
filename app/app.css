@@ -299,9 +299,11 @@ body.dragging #frame { pointer-events: none; }
 .pg-txt b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pg-txt small{font-size:12px;color:var(--muted)}
 .pg-txt small[data-menu="0"]{color:#9a5a2c}
-.pg-eye,.pg-more{border:0;background:transparent;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink)}
-.pg-eye[aria-pressed=false]{color:#9a5a2c}
-.pg-eye:hover,.pg-more:hover{background:rgba(0,0,0,.07)}
+.pg-eye,.pg-more{border:1.5px solid var(--line);background:#fff;width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:16px;color:var(--ink);display:grid;place-items:center;flex:none;margin-inline-start:4px}
+.pg-eye[aria-pressed=true]{color:#1f6a4c;border-color:#1f6a4c;background:color-mix(in srgb,var(--mint) 55%,#fff)}
+.pg-eye[aria-pressed=false]{color:#9a5a2c;border-color:#9a5a2c;background:var(--peach)}
+.pg-eye[data-na="1"]{color:var(--muted);border-color:var(--line);background:#fff}
+.pg-eye:hover,.pg-more:hover{filter:brightness(.95)}
 .pg-actions{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 10px}
 .pg-actions .muted{flex-basis:100%;font-size:12px}
 .pg-new{margin:4px 14px 14px;align-self:flex-start}

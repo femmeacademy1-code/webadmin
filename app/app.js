@@ -536,7 +536,7 @@ async function viewEditor(siteId) {
   const E = {
     site, edits: null, loaded: '', baseSha: null, pending: new Map(), undo: [], redo: [], lastPush: 0,
     page: site.pages[0], palette: [], origFonts: {}, unit: null, tab: 'sel', ready: false, device: 'desktop', liveToken: 0,
-    sections: [], kitVersion: 0, optional: [], todo: 0, nav: [], titles: {}, pgMenu: null,
+    sections: [], kitVersion: 0, optional: [], todo: 0, nav: [], titles: {},
     chat: { msgs: [], busy: false, remaining: null, files: [] },
   };
 
@@ -1583,45 +1583,99 @@ async function viewEditor(siteId) {
     const n = navCfg();
     return E.nav.some((i) => i.file === f) ? !(n.hide || []).includes(f) : (n.add || []).some((a) => a.page === f);
   };
-  const isAddedItem = (f) => !E.nav.some((i) => i.file === f) && (navCfg().add || []).some((a) => a.page === f);
   function setNav(fn) {
     setGlobal((g) => {
-      const n = { hide: [...((g.nav || {}).hide || [])], add: (((g.nav || {}).add) || []).map((a) => ({ ...a })) };
+      const c = g.nav || {};
+      const n = { hide: [...(c.hide || [])], add: (c.add || []).map((a) => ({ ...a })), rename: { ...(c.rename || {}) } };
       fn(n);
       const out = {};
       if (n.hide.length) out.hide = n.hide;
       if (n.add.length) out.add = n.add;
+      if (Object.keys(n.rename).length) out.rename = n.rename;
       if (Object.keys(out).length) g.nav = out; else delete g.nav;
     });
   }
-  function toggleMenu(f) {
-    if (!navKitOk()) { toast('כדי לשלוט בתפריט צריך לעדכן את ערכת העריכה באתר.', true); return; }
-    if (!E.nav.length) { toast('לא זוהה תפריט באתר, אז אי אפשר להציג בו עמודים.', true); return; }
-    const on = inMenu(f), orig = E.nav.some((i) => i.file === f);
+  const labelOfMenu = (f) => (navCfg().rename || {})[f] || ((navCfg().add || []).find((x) => x.page === f) || {}).label || (E.nav.find((i) => i.file === f) || {}).label || '';
+  const defaultMenuLabel = (f) => pageLabel(f).replace(/\.html?$/i, '').slice(0, 40);
+  /* show / hide a page in the menu, and its name there (stored in edits.global.nav; one undo step) */
+  function setMenu(f, on, label) {
+    const orig = E.nav.find((i) => i.file === f), cur = inMenu(f);
     setNav((n) => {
-      if (orig) n.hide = on ? [...new Set([...n.hide, f])] : n.hide.filter((x) => x !== f);
-      else n.add = on ? n.add.filter((a) => a.page !== f) : [...n.add, { page: f, label: pageLabel(f).replace(/\.html?$/i, '').slice(0, 40) }];
+      if (orig) n.hide = on ? n.hide.filter((x) => x !== f) : [...new Set([...n.hide, f])];
+      else if (on && !cur) n.add.push({ page: f, label: (label || defaultMenuLabel(f)).slice(0, 40) });
+      else if (!on && cur) { n.add = n.add.filter((a) => a.page !== f); delete n.rename[f]; }
+      if (on && label) {
+        const add = n.add.find((a) => a.page === f);
+        if (add) add.label = label.slice(0, 40);
+        else if (orig && label !== orig.label) n.rename[f] = label.slice(0, 40);
+        else delete n.rename[f];
+      }
     });
-    toast(on ? 'העמוד הוסתר מהתפריט. הוא עדיין נגיש בקישור ישיר.' : 'העמוד נוסף לתפריט.');
   }
-  function renameMenuItem(f) {
-    const cur = (navCfg().add || []).find((a) => a.page === f);
-    if (!cur) return;
-    const input = h('input', { type: 'text', value: cur.label, maxlength: 40 });
+  function menuUnavailable() {
+    if (!navKitOk()) { toast(me.user.role === 'owner' ? 'כדי לשלוט בתפריט צריך קודם לעדכן את ערכת העריכה באתר (הכפתור בראש הפאנל).' : 'כדי לשלוט בתפריט, בקשו מהסוכנות לעדכן את ערכת העריכה באתר.', true); return true; }
+    if (!E.nav.length) { toast('לא זוהה תפריט באתר הזה, אז אי אפשר להציג בו עמודים או להסתיר אותם.', true); return true; }
+    return false;
+  }
+  function toggleMenu(f) {
+    if (menuUnavailable()) return;
+    const on = inMenu(f);
+    setMenu(f, !on);
+    toast(on ? 'העמוד הוסתר מהתפריט. הוא עדיין נגיש בקישור ישיר.' : 'העמוד מוצג עכשיו בתפריט.');
+  }
+  async function updateKitNow(btn) {
+    btn.disabled = true;
+    try { await api('POST', `/admin/sites/${siteId}/connect`); toast('הערכה עודכנה. האתר יתפרסם בעוד כדקה, ואז רעננו את העורך.'); }
+    catch (e) { toast(e.message, true); btn.disabled = false; }
+  }
+  /* page settings: name in the menu, address (URL), show in menu, duplicate / delete */
+  function pageSettings(f) {
+    const copies = site.copies || [], max = site.maxCopies || 10, isCopy = copies.some((c) => c.file === f), owner = me.user.role === 'owner';
+    const menuOk = navKitOk() && E.nav.length > 0;
+    const host = new URL(site.url).host, dir = f.includes('/') ? f.slice(0, f.lastIndexOf('/') + 1) : '';
+    const stem = f.slice(dir.length).replace(/\.html?$/i, '');
+    const show = h('input', { type: 'checkbox', id: 'ps-show', checked: menuOk && inMenu(f), disabled: !menuOk, style: 'width:auto' });
+    const label = h('input', { type: 'text', id: 'ps-label', maxlength: 40, value: menuOk ? (labelOfMenu(f) || defaultMenuLabel(f)) : '', disabled: !menuOk, placeholder: 'השם שיופיע בתפריט' });
+    const slug = h('input', { type: 'text', id: 'ps-slug', dir: 'ltr', value: stem, disabled: !isCopy, maxlength: 40, spellcheck: false, style: 'flex:1;min-width:0' });
+    const err = h('p', { class: 'error', hidden: true });
     const close = () => { dlg.close(); dlg.remove(); };
-    const ok = h('button', { class: 'btn primary', onclick: () => {
-      const v = input.value.trim().slice(0, 40);
-      if (!v || /[<>]/.test(v)) { input.focus(); return; }
-      setNav((n) => { const a = n.add.find((x) => x.page === f); if (a) a.label = v; });
-      close();
+    const fail = (m) => { err.textContent = m; err.hidden = false; };
+    const save = h('button', { class: 'btn primary', onclick: async () => {
+      err.hidden = true;
+      const want = slug.value.trim().toLowerCase(), lab = label.value.trim();
+      if (menuOk && show.checked && (!lab || /[<>]/.test(lab))) return fail('כתבו שם לתפריט (בלי סימנים מיוחדים).');
+      if (isCopy && want !== stem && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(want)) return fail('הכתובת יכולה להכיל רק אותיות באנגלית, ספרות ומקפים.');
+      let file = f;
+      if (isCopy && want !== stem) {
+        if (isDirty()) return fail('יש שינויים שלא פורסמו. פרסמו אותם קודם, ואז שנו כתובת.');
+        save.disabled = true; save.textContent = 'משנה כתובת…';
+        try {
+          const r = await api('PATCH', `/sites/${siteId}/pages`, { file: f, slug: want });
+          Object.assign(site, r.site); file = r.file;
+          await resyncEdits();
+          if (E.page === f) E.page = file;
+        } catch (e) { save.disabled = false; save.textContent = 'שמירה'; return fail(e.message); }
+      }
+      if (menuOk) setMenu(file, show.checked, lab);
+      close(); paintPages(); renderInsp();
+      if (file !== f) { toast('הכתובת שונתה ל-' + host + '/' + file + '. פרסמו כדי לעדכן את התפריט באתר.'); if (E.page === file) waitPageLive(file); }
+      else toast('נשמר. הוא יופיע באתר אחרי "פרסום באתר".');
     } }, 'שמירה');
-    const dlg = h('dialog', {}, h('h2', {}, 'שם בתפריט'),
-      h('p', { class: 'muted' }, 'כך העמוד ייקרא בתפריט האתר.'),
-      h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'שם'), input),
-      h('menu', {}, h('button', { class: 'btn ghost', onclick: close }, 'ביטול'), ok));
+    const dlg = h('dialog', {}, h('h2', {}, 'הגדרות העמוד'), h('p', { class: 'muted' }, pageLabel(f)),
+      !menuOk && h('p', { class: 'pg-note', style: 'margin:0 0 10px' }, !navKitOk() ? (owner ? 'כדי לשלוט בשם ובמצב של העמוד בתפריט צריך לעדכן את ערכת העריכה באתר.' : 'כדי לשלוט בתפריט, בקשו מהסוכנות לעדכן את ערכת העריכה.') : 'לא זוהה תפריט באתר הזה.'),
+      h('label', { class: 'field', style: 'flex-direction:row;align-items:center;gap:10px' }, show, h('span', { class: 'lbl', style: 'margin:0' }, 'מוצג בתפריט האתר')),
+      h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'השם בתפריט'), label),
+      h('div', { class: 'field' }, h('label', { class: 'lbl', for: 'ps-slug' }, 'כתובת העמוד'),
+        h('div', { style: 'display:flex;align-items:center;gap:6px;direction:ltr' }, h('span', { class: 'muted' }, host + '/' + dir), slug, h('span', { class: 'muted' }, '.html')),
+        h('small', { class: 'muted' }, isCopy ? 'אותיות באנגלית קטנות, ספרות ומקפים. הכתובת הישנה תפסיק לעבוד.' : 'העמוד הזה הוא חלק מהאתר המקורי ומקושר מהקוד שלו, ולכן את הכתובת שלו משנה הסוכנות.')),
+      err,
+      h('div', { class: 'pg-actions', style: 'padding:6px 0 0' },
+        copies.length < max && h('button', { class: 'btn small', onclick: () => { close(); E.page = f; paintPages(); newPageDialog(); } }, 'שכפול העמוד'),
+        isCopy && h('button', { class: 'btn small danger', onclick: () => { close(); E.page = f; paintPages(); deleteCurrentPage(); } }, 'מחיקת העמוד'),
+        h('a', { class: 'btn small ghost', href: new URL(f, site.url).href, target: '_blank', rel: 'noopener' }, 'פתיחה באתר ↗')),
+      h('menu', {}, h('button', { class: 'btn ghost', onclick: close }, 'ביטול'), save));
     dlg.addEventListener('cancel', close);
-    input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ok.click(); });
-    document.body.append(dlg); dlg.showModal(); input.select();
+    document.body.append(dlg); dlg.showModal(); (menuOk ? label : slug).focus();
   }
   function openPage(f) {
     if (f !== E.page) { E.page = f; E.unit = null; paintPages(); renderInsp(); loadFrame(); }
@@ -1629,32 +1683,38 @@ async function viewEditor(siteId) {
   }
   function paintPanel() {
     if (!panelOpen) return;
-    const copies = site.copies || [], max = site.maxCopies || 10, kitOk = navKitOk(), owner = me.user.role === 'owner';
+    const copies = site.copies || [], max = site.maxCopies || 10, kitOk = navKitOk(), owner = me.user.role === 'owner', menuKnown = kitOk && E.nav.length > 0;
     const rows = site.pages.map((f) => {
-      const isCopy = copies.some((c) => c.file === f), on = inMenu(f), added = isAddedItem(f), lock = (site.textOnly || []).includes(f) && !owner;
-      const status = !E.nav.length || !kitOk ? '' : on ? (added ? 'בתפריט (נוסף)' : 'בתפריט') : 'לא בתפריט';
-      const open = E.pgMenu === f;
-      return h('li', { class: 'pg-item' + (f === E.page ? ' on' : '') + (open ? ' open' : '') },
+      const on = inMenu(f), lock = (site.textOnly || []).includes(f) && !owner;
+      const lab = on ? labelOfMenu(f) : '';
+      const status = !menuKnown ? '' : on ? 'בתפריט' + (lab ? ': ' + lab : '') : 'מוסתר מהתפריט';
+      return h('li', { class: 'pg-item' + (f === E.page ? ' on' : '') },
         h('div', { class: 'pg-row' },
           h('button', { class: 'pg-main', 'aria-current': f === E.page ? 'page' : 'false', title: f, onclick: () => openPage(f) },
             h('span', { class: 'pg-ico', 'aria-hidden': 'true' }, f === site.pages[0] ? '⌂' : '▤'),
             h('span', { class: 'pg-txt' }, h('b', {}, (lock ? '🔒 ' : '') + pageLabel(f)), status && h('small', { 'data-menu': on ? '1' : '0' }, status))),
-          kitOk && E.nav.length ? h('button', { class: 'pg-eye', 'aria-pressed': String(on), title: on ? 'מוצג בתפריט. לחיצה מסתירה אותו מהתפריט' : 'לא מוצג בתפריט. לחיצה מוסיפה אותו לתפריט', 'aria-label': (on ? 'הסתרה מהתפריט: ' : 'הוספה לתפריט: ') + pageLabel(f), onclick: () => toggleMenu(f) }, on ? '👁' : '⊘') : null,
-          h('button', { class: 'pg-more', 'aria-expanded': String(open), title: 'עוד פעולות', 'aria-label': 'עוד פעולות: ' + pageLabel(f), onclick: () => { E.pgMenu = open ? null : f; paintPanel(); } }, '⋯')),
-        open && h('div', { class: 'pg-actions' },
-          added && h('button', { class: 'btn small', onclick: () => renameMenuItem(f) }, 'שינוי שם בתפריט'),
-          copies.length < max && h('button', { class: 'btn small', onclick: () => { E.page = f; E.pgMenu = null; paintPages(); newPageDialog(); } }, 'שכפול העמוד'),
-          isCopy && h('button', { class: 'btn small danger', onclick: () => { E.pgMenu = null; E.page = f; paintPages(); deleteCurrentPage(); } }, 'מחיקת העמוד'),
-          h('a', { class: 'btn small ghost', href: new URL(f, site.url).href, target: '_blank', rel: 'noopener' }, 'פתיחה באתר ↗'),
-          !added && E.nav.some((i) => i.file === f) && h('small', { class: 'muted' }, 'לשינוי שם הקישור: לחצו עליו בתפריט באתר.')));
+          h('button', { class: 'pg-eye', 'aria-pressed': String(menuKnown ? on : true), 'data-na': menuKnown ? '0' : '1',
+            title: !menuKnown ? 'הצגה והסתרה בתפריט' : on ? 'מוצג בתפריט. לחיצה מסתירה אותו' : 'מוסתר מהתפריט. לחיצה מחזירה אותו',
+            'aria-label': (on ? 'הסתרה מהתפריט: ' : 'הצגה בתפריט: ') + pageLabel(f), onclick: () => toggleMenu(f) }, svgEye(menuKnown ? on : true)),
+          h('button', { class: 'pg-more', title: 'הגדרות העמוד: שם בתפריט וכתובת', 'aria-label': 'הגדרות העמוד: ' + pageLabel(f), onclick: () => pageSettings(f) }, '⚙')));
     });
     panel.replaceChildren(...[
       h('div', { class: 'pg-head' }, h('h3', {}, 'עמודי האתר'), h('span', { class: 'muted' }, site.pages.length + ' עמודים'),
         h('button', { class: 'pg-close', 'aria-label': 'סגירת הפאנל', title: 'צמצום', onclick: () => setPanel(false) }, '‹')),
-      !kitOk && E.ready && h('p', { class: 'pg-note' }, owner ? 'כדי להציג ולהסתיר עמודים בתפריט צריך לעדכן את ערכת העריכה באתר.' : 'כדי להציג ולהסתיר עמודים בתפריט, בקשו מהסוכנות לעדכן את ערכת העריכה.'),
+      !kitOk && E.ready && h('div', { class: 'pg-note' }, owner ? 'כדי להציג ולהסתיר עמודים בתפריט ולשנות את שמם, צריך לעדכן את ערכת העריכה באתר.' : 'כדי להציג ולהסתיר עמודים בתפריט, בקשו מהסוכנות לעדכן את ערכת העריכה.',
+        owner && h('button', { class: 'btn primary small', style: 'margin-top:8px', onclick: (ev) => updateKitNow(ev.currentTarget) }, 'עדכון הערכה עכשיו')),
       kitOk && E.ready && !E.nav.length && h('p', { class: 'pg-note' }, 'לא זוהה תפריט באתר. אפשר להחליף בין עמודים, אבל לא להציג או להסתיר אותם בתפריט.'),
       h('ul', { class: 'pg-list' }, rows),
       copies.length < max && h('button', { class: 'btn small mint pg-new', onclick: newPageDialog }, '＋ עמוד חדש')].filter(Boolean));
+  }
+  function svgEye(open) {
+    const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '20'); s.setAttribute('height', '20'); s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    const add = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); s.append(e); };
+    add('path', { d: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z' });
+    if (open) add('circle', { cx: '12', cy: '12', r: '3' }); else add('path', { d: 'M3 3l18 18' });
+    return s;
   }
 
   shell([
