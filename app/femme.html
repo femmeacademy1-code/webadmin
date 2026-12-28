@@ -1289,6 +1289,10 @@ html body .xcard.x1 .xn,html body .xcard.x1 .xw,html body .xcard.x3 .xn,html bod
 @media (max-width:900px){html body section#s0 .fl.twinkle{display:none!important}}
 </style>
 <style>html body section#s0#s0#s0.scene:not(#_):not(#__) h1 em.hglow,html body section#s0#s0#s0.scene:not(#_):not(#__) h1 em.hglow span,html body section#s8#s8.scene:not(#_) .role{color:#af6563!important;-webkit-text-fill-color:#af6563!important;background-image:none!important}</style>
+<style>
+/* doodles on phones: a little bigger than before */
+@media (max-width:900px){html body .scene .fl.fl img{width:calc(var(--w,60px)*.62)!important}}
+</style>
 </head>
 <body>
 <style>
@@ -1746,11 +1750,27 @@ document.documentElement.classList.add('no-js');
   };
 
 
+  /* more moving doodles, spread along the whole page */
+  var more={
+    s0:[['dd/hearts.png','beat','50%','10%',54],['dd/flower-s.png','sway','46%','80%',56]],
+    n1:[['dd/star.png','spin','8%','14%',48],['dd/flower-s.png','sway','92%','72%',62],['dd/hearts.png','beat','6%','46%',54]],
+    n2:[['dd/sparkles.png','twinkle','3%','8%',60],['dd/bfly-s.png','sway','93%','44%',78],['dd/daisy.png','sway','2%','60%',58],['dd/diamond.png','sway','94%','86%',48]],
+    n3:[['dd/sparkles.png','twinkle','6%','10%',62],['dd/bfly-s.png','sway','90%','44%',82],['dd/star.png','spin','8%','56%',44],['dd/flower-s.png','sway','92%','80%',60],['dd/daisy.png','sway','6%','84%',56]],
+    n4:[['dd/sparkles.png','twinkle','6%','14%',62],['dd/hearts.png','beat','10%','70%',56],['dd/bfly-s.png','sway','86%','74%',80]],
+    svc:[['dd/sparkles.png','twinkle','4%','3%',62],['dd/star.png','spin','93%','6%',44],['dd/flower-s.png','sway','2%','38%',60],['dd/bfly-s.png','sway','95%','52%',76],['dd/diamond.png','sway','2%','74%',48],['dd/hearts.png','beat','94%','82%',56]],
+    n5:[['dd/star.png','spin','8%','20%',46],['dd/bfly-s.png','sway','90%','66%',80],['dd/hearts.png','beat','5%','48%',52]],
+    s6:[['dd/sparkles.png','twinkle','8%','56%',60],['dd/flower-s.png','sway','90%','42%',58],['dd/hearts.png','beat','6%','84%',54]],
+    s7:[['dd/star.png','spin','5%','8%',46],['dd/flower-s.png','sway','92%','46%',58],['dd/hearts.png','beat','4%','52%',54]],
+    s8:[['dd/star.png','spin','8%','44%',46],['dd/flower-s.png','sway','92%','46%',60],['dd/diamond.png','sway','48%','4%',46]],
+    s9:[['dd/bfly-s.png','sway','90%','34%',78],['dd/sparkles.png','twinkle','8%','52%',58],['dd/diamond.png','sway','88%','82%',46]]
+  };
+  Object.keys(more).forEach(function(k){plan[k]=(plan[k]||[]).concat(more[k])});
+
   scenes.forEach(function(s,k){
     if(k%2===0&&!s.classList.contains('hero')){var b=document.createElement('div');b.className='blob';b.setAttribute('aria-hidden','true');b.style.insetBlockStart=(k%4?'8%':'30%');b.style[k%4?'insetInlineStart':'insetInlineEnd']='-6%';s.appendChild(b)}
     (plan[s.id]||[]).forEach(function(d,n){
       var f=document.createElement('div');f.className='fl '+d[1];f.setAttribute('aria-hidden','true');
-      f.style.left=d[2];f.style.top=d[3];f.style.setProperty('--ft',d[3]);f.style.setProperty('--w',d[4]+'px');f.style.setProperty('--d',(n+1)*6*(k%2?1:-1));f.dataset.depth=(.05+n*.06)*(n%2?-1:1);
+      f.style.left=d[2];f.style.top=d[3];f.style.setProperty('--ft',d[3]);f.style.setProperty('--w',Math.round(d[4]*1.4)+'px');f.style.setProperty('--d',(n+1)*6*(k%2?1:-1));f.dataset.depth=(.05+n*.06)*(n%2?-1:1);
       var im=document.createElement('img');im.src='brand/'+d[0];im.alt='';im.loading='lazy';f.appendChild(im);s.appendChild(f)
     });
   });
