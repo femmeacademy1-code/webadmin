@@ -2,7 +2,7 @@
    One file: edit LINKS to change the menu everywhere. */
 (function(){
   var LINKS=[
-    {href:'new.html',label:'מתחילות',match:['new']},
+    {href:'femme.html',label:'מתחילות',match:['new','femme']},
     {href:'social.html',label:'ניהול סושיאל',short:'סושיאל',match:['social']},
     {href:'plans.html',label:'חבילות אחסון',short:'חבילות אחסון',match:['plans','terms','domains']},
     {href:'/#/login',label:'כניסה למערכת עריכה',short:'כניסה לעריכה',cls:'fd-login',match:[]}
@@ -40,7 +40,7 @@
 
   var st=d.createElement('style');st.textContent=css;d.head.appendChild(st);
   var nav=d.createElement('div');nav.className='fd-nav';nav.setAttribute('role','navigation');nav.setAttribute('aria-label','תפריט האתר');
-  var lg=d.createElement('a');lg.href='new.html';lg.className='fd-logo';lg.setAttribute('aria-label','Femme Digital – דף הבית');lg.innerHTML='<img alt="Femme Digital" height="40">';lg.firstChild.src=window.FD_LOGO||'brand/logo-new-sm.webp';nav.appendChild(lg);
+  var lg=d.createElement('a');lg.href='femme.html';lg.className='fd-logo';lg.setAttribute('aria-label','Femme Digital – דף הבית');lg.innerHTML='<img alt="Femme Digital" height="40">';lg.firstChild.src=window.FD_LOGO||'brand/logo-new-sm.webp';nav.appendChild(lg);
   var links=d.createElement('div');links.className='fd-links';
   var drawer=d.createElement('aside');drawer.className='fd-drawer';drawer.setAttribute('aria-label','תפריט האתר');drawer.setAttribute('aria-hidden','true');
   drawer.innerHTML='<button type="button" class="fd-x" aria-label="סגירה">×</button><div class="fd-t">תפריט האתר</div>';
