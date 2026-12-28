@@ -34,6 +34,9 @@ html.cms-editing body{padding-bottom:0!important}
 
 /* shared footer: logo, legal links, copyright */
 .fd-foot{background:#f2e7d1;text-align:center;padding:clamp(50px,7vw,90px) 16px 22px;font-family:"Ploni Text",Arial,sans-serif;direction:rtl}
+/* fade from the section above into the footer (no hard line) */
+.fd-foot{position:relative}
+.fd-foot::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:clamp(60px,9vw,120px);background:linear-gradient(rgba(242,231,209,0),#f2e7d1);pointer-events:none}
 .fd-foot-logo{display:block;width:min(300px,70vw);margin:0 auto 10px}
 .fd-foot-logo img{width:100%;height:auto;display:block}
 .fd-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:10px 0 14px}
