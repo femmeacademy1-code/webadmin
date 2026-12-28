@@ -1220,7 +1220,7 @@ html body section#s0#s0#s0>div:not(.hero-photo):not(.doodles):not(.fl){align-sel
 html body #n3 .mph.mph{width:min(84%,430px)!important;max-width:430px!important;margin:84px auto 24px!important;padding:0 0 26px!important}
 html body #n3 .mph .mph-art{width:118%;bottom:auto;top:50%;left:50%;transform:translate(-50%,-52%);filter:none}
 html body #n3 .mph .mph-img{filter:none;-webkit-mask-image:none;mask-image:none}
-html body #n3 .mph .mph-veil{position:absolute;z-index:3;left:-8%;width:116%;height:auto;bottom:-6px;overflow:visible;filter:drop-shadow(0 8px 12px rgba(120,95,55,.1));animation:veilDrift 7s ease-in-out infinite}
+html body #n3 .mph .mph-veil{position:absolute;z-index:3;left:-8%;width:116%;height:auto;bottom:-6px;overflow:visible;filter:none;animation:none}
 @keyframes veilDrift{50%{transform:translateY(-5px)}}
 #n3 .mph-art .fl1,#n3 .mph-art .fl2,#n3 .mph-art .fl3{transform-origin:200px 200px}
 #n3 .mph-art .fl1{stroke-dasharray:82 18;animation:fineTurn 38s linear infinite}
@@ -1258,6 +1258,13 @@ html body .gal .grow::-webkit-scrollbar{display:none}
 html body .gal .grow.dragging{cursor:grabbing;user-select:none}
 html body .gal .gtrack{animation:none!important;transform:none!important}
 .gal .gw,.gal .gw img{-webkit-user-drag:none}
+</style>
+<style>
+/* phones: no moving layers around the photo, iOS flickers on them */
+@media (hover:none),(max-width:900px){
+#n3 .mph-art,#n3 .mph-art *,#n3 .mph,#n3 .mph *{animation:none!important;transition:none!important;filter:none!important;will-change:auto!important}
+html body #n3 .mph.mph.rv{opacity:1!important;transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -1591,7 +1598,7 @@ document.documentElement.classList.add('no-js');
       var pos=null,hold=0,hover=false,last=0;
       row.addEventListener('mouseenter',function(){hover=true});row.addEventListener('mouseleave',function(){hover=false});
       ['pointerdown','touchstart','touchmove','wheel'].forEach(function(e){row.addEventListener(e,function(){hold=performance.now()+4000},{passive:true})});
-      function step(t){var dt=Math.min(64,t-(last||t));last=t;var h=row.scrollWidth/2;
+      function step(t){var dt=Math.min(64,t-(last||t));last=t;var h=row.scrollWidth/2;var bx=row.getBoundingClientRect();if(bx.bottom<0||bx.top>innerHeight){requestAnimationFrame(step);return}
         if(!calm&&!hover&&t>hold&&h>row.clientWidth){if(pos===null)pos=n?h-1:0;pos+=(n?-1:1)*dt*0.022;if(pos>=h)pos-=h;if(pos<0)pos+=h;row.scrollLeft=pos}
         else pos=row.scrollLeft%h;
         requestAnimationFrame(step)}
@@ -2571,7 +2578,7 @@ section.scene:not(#_) h2 em,section.scene:not(#_) h2 em *,section.scene:not(#_) 
     addEventListener('mousemove',function(e){if(!down)return;var dx=e.clientX-down.x;if(Math.abs(dx)>5){moved=true;row.classList.add('dragging')}if(moved)row.scrollLeft=wrap(down.s-dx)});
     addEventListener('mouseup',function(){if(!down)return;down=null;hold=performance.now()+4000;row.classList.remove('dragging')});
     row.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
-    function step(t){var dt=Math.min(64,t-(last||t));last=t;
+    function step(t){var dt=Math.min(64,t-(last||t));last=t;var bx=row.getBoundingClientRect();if(bx.bottom<0||bx.top>innerHeight){requestAnimationFrame(step);return}
       if(!calm&&!over&&!down&&t>hold){if(pos===null)pos=row.scrollLeft;pos=wrap(pos+dt*0.03);row.scrollLeft=pos}
       else pos=row.scrollLeft;
       requestAnimationFrame(step)}
