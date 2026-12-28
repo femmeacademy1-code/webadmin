@@ -1293,6 +1293,8 @@ html body .xcard.x1 .xn,html body .xcard.x1 .xw,html body .xcard.x3 .xn,html bod
 /* doodles on phones: a little bigger than before */
 @media (max-width:900px){html body .scene .fl.fl img{width:calc(var(--w,60px)*.62)!important}}
 </style>
+<style>/* the long flights crossed headlines */
+html body .scene .fl.fl.flyer{display:none!important}</style>
 </head>
 <body>
 <style>
@@ -2462,7 +2464,7 @@ html.wa-lead #s9 .panel::before,html.wa-lead #s9 .panel::after{display:none!impo
     var n,r=document.createRange();
     while((n=w.nextNode())){r.selectNodeContents(n);[].slice.call(r.getClientRects()).forEach(function(q){
       if(q.width<2||q.height<2)return;out.push([q.left-sr.left,q.top-sr.top,q.right-sr.left,q.bottom-sr.top])})}
-    [].slice.call(sec.querySelectorAll('.btn,button,input,label,.chips li')).forEach(function(e){
+    [].slice.call(sec.querySelectorAll('.btn,button,input,label,.chips li,.who-btn,.hbox,.nx-box,.svc,.xcard,.pstep,.quote,.who-box,article,.mph,.gal,.hero-photo,.logoband,#s8 .panel,.sp')).forEach(function(e){
       if(e.closest('.fl'))return;var q=e.getBoundingClientRect();if(q.width<2)return;
       out.push([q.left-sr.left,q.top-sr.top,q.right-sr.left,q.bottom-sr.top])});
     return out}
@@ -2505,7 +2507,7 @@ html.wa-lead #s9 .panel::before,html.wa-lead #s9 .panel::after{display:none!impo
   function place(){
     [].slice.call(document.querySelectorAll('.scene')).forEach(function(sec){
       var fls=[].slice.call(sec.querySelectorAll(':scope>.fl'));if(!fls.length)return;
-      var sr=sec.getBoundingClientRect(),SW=sr.width,SH=sr.height,raw=textRects(sec,sr),obs=raw.map(function(r){return grow(r,MARGIN)}),placed=[];
+      var sr=sec.getBoundingClientRect(),SW=sr.width,SH=sr.height,raw=textRects(sec,sr),obs=raw.map(function(r){return grow(r,SW<700?8:MARGIN)}),placed=[];
       fls.forEach(function(f){
         var fly=f.classList.contains('flyer'),img=f.querySelector('img');
         f.style.display='';
@@ -2533,12 +2535,24 @@ html.wa-lead #s9 .panel::before,html.wa-lead #s9 .panel::after{display:none!impo
         if(!best){f.style.display='none';return}
         f.style.left=best[0]+'px';f.style.top=best[1]+'px';
       })})}
+  /* last word: a doodle that still ends up over text or a card (late fonts, entrance animations) is not shown */
+  function guard(){
+    [].slice.call(document.querySelectorAll('.scene')).forEach(function(sec){
+      var sr=sec.getBoundingClientRect();if(sr.bottom<-200||sr.top>innerHeight+200)return;
+      var fls=sec.querySelectorAll(':scope>.fl:not(.flyer)');if(!fls.length)return;
+      var obs=textRects(sec,sr);
+      [].forEach.call(fls,function(f){var img=f.querySelector('img'),q=img.getBoundingClientRect();if(!q.width)return;
+        var box=[q.left-sr.left-14,q.top-sr.top-14,q.right-sr.left+14,q.bottom-sr.top+14];
+        f.style.visibility=obs.some(function(r){return hit(box,r)})?'hidden':''})})}
+  setInterval(guard,400);
+  var gt;addEventListener('scroll',function(){clearTimeout(gt);gt=setTimeout(guard,120)},{passive:true});
   var t;function later(ms){clearTimeout(t);t=setTimeout(place,ms)}
   [].slice.call(document.querySelectorAll('.fl')).forEach(function(f){
     f.dataset.l=parseFloat(f.style.left)||0;f.dataset.t=parseFloat(f.style.top)||0});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){later(500)});
   addEventListener('load',function(){later(300);setTimeout(place,2500);setTimeout(place,5000);setTimeout(place,8000)});
   addEventListener('resize',function(){later(300)});
+  if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){io.unobserve(x.target);later(1400)}})});[].slice.call(document.querySelectorAll('.scene')).forEach(function(s){io.observe(s)})}
   document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')later(700)},true);
   if(window.ResizeObserver){var ro=new ResizeObserver(function(){later(400)});[].slice.call(document.querySelectorAll('.scene')).forEach(function(s){ro.observe(s)})}
 })();
