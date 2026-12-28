@@ -1295,6 +1295,27 @@ html body .xcard.x1 .xn,html body .xcard.x1 .xw,html body .xcard.x3 .xn,html bod
 </style>
 <style>/* the long flights crossed headlines */
 html body .scene .fl.fl.flyer{display:none!important}</style>
+<style>
+/* doodles sitting on the corners of the boxes, in front of them */
+html body img.cd.cd.cd{position:absolute!important;margin:0!important;height:auto!important;max-width:none!important;min-width:0!important;flex:none!important;transform:none!important;box-shadow:none!important;border-radius:0!important;aspect-ratio:auto!important;object-fit:contain!important;-webkit-mask-image:none!important;mask-image:none!important}
+html body img.cd.cd.cd.tr{left:auto!important;bottom:auto!important}html body img.cd.cd.cd.tl{right:auto!important;bottom:auto!important}html body img.cd.cd.cd.br{left:auto!important;top:auto!important}html body img.cd.cd.cd.bl{right:auto!important;top:auto!important}
+.cd{position:absolute;z-index:6;width:74px;height:auto;pointer-events:none;animation:cdFloat 6s ease-in-out infinite;filter:none}
+html body img.cd.cd.cd{width:74px!important}
+.cd.tr{top:-36px;right:-24px}
+.cd.tl{top:-36px;left:-24px;animation-delay:-3s}
+.cd.br{bottom:-30px;right:-22px;animation-delay:-1.5s}
+.cd.bl{bottom:-30px;left:-22px;animation-delay:-4.5s}
+html body .has-cd{overflow:visible!important}
+html body .who-box.has-cd,html body .nx-box.has-cd{position:relative!important}
+@keyframes cdFloat{50%{translate:0 -7px;rotate:5deg}}
+@media (min-width:901px){html body .who-box>img.cd.cd.cd,html body .nx-box>img.cd.cd.cd{width:104px!important}.who-box>.cd.tr,.nx-box>.cd.tr{top:-48px;right:-40px}.who-box>.cd.tl,.nx-box>.cd.tl{top:-48px;left:-40px}.who-box>.cd.bl{bottom:-44px;left:-36px}.who-box>.cd.br{bottom:-44px;right:-36px}}
+@media (max-width:900px){html body img.cd.cd.cd{width:54px!important}.cd.tr{top:-28px;right:-10px}.cd.tl{top:-28px;left:-10px}.cd.br{bottom:-24px;right:-8px}.cd.bl{bottom:-24px;left:-8px}}
+@media (prefers-reduced-motion:reduce){.cd{animation:none}}
+</style>
+<style>@media (max-width:900px){html body section#n2 .xcard>img.cd.cd.cd.tr{top:4px!important;right:4px!important}}</style>
+<style>/* room above the boxes for their corner doodles */
+html body #n3 .nx-box.has-cd{margin-top:48px!important}
+html body #n5 .pstep.has-cd{margin-top:20px!important}</style>
 </head>
 <body>
 <style>
@@ -2646,5 +2667,17 @@ section.scene:not(#_) h2 em,section.scene:not(#_) h2 em *,section.scene:not(#_) 
   function go(){t.scrollIntoView({behavior:'smooth',block:'start'})}
   go();var iv=setInterval(function(){if(++n>6||Math.abs(t.getBoundingClientRect().top)<8){clearInterval(iv);return}go()},600);
   ['wheel','touchstart'].forEach(function(ev){addEventListener(ev,function(){clearInterval(iv)},{once:true,passive:true})})},true)})()</script>
+<script>(function(){
+  function put(sel,list){[].forEach.call(document.querySelectorAll(sel),function(box,i){
+    var set=list[i%list.length];box.classList.add('has-cd');
+    if(getComputedStyle(box).position==='static')box.style.position='relative';
+    set.forEach(function(d){var im=document.createElement('img');im.src='brand/dd/'+d[0]+'.png';im.alt='';im.setAttribute('aria-hidden','true');im.loading='lazy';im.className='cd '+d[1];box.appendChild(im)})})}
+  put('#n1 .who-box',[[['bfly-s','tr'],['sparkles','tl'],['flower-s','bl'],['hearts','br']]]);
+  put('#n3 .nx-box',[[['sparkles','tr'],['hearts','tl']]]);
+  put('#n2 .xcard',[[['flower-s','tr']],[['sparkles','tl']],[['bfly-s','tr']]]);
+  put('#svc .svc',[[['sparkles','tr']],[['hearts','tl']],[['flower-s','tr']],[['star','tl']],[['bfly-s','tr']]]);
+  put('#n5 .pstep',[[['star','tl']],[['flower-s','tl']],[['hearts','tl']],[['sparkles','tl']]]);
+  put('#s8 .panel, #s8 .member',[[['bfly-s','tr']],[['flower-s','tl']]]);
+})()</script>
 </body>
 </html>
