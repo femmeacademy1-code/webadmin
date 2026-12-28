@@ -33,16 +33,16 @@ html.cms-editing .a11y-btn,html.cms-editing .a11y-panel,html.cms-editing .cookie
 html.cms-editing body{padding-bottom:0!important}
 
 /* shared footer: logo, legal links, copyright */
-.fd-foot{background:#fbd9c8;text-align:center;padding:clamp(50px,7vw,90px) 16px 22px;font-family:"Ploni Text",Arial,sans-serif;direction:rtl}
+.fd-foot{background:#f2e7d1;text-align:center;padding:clamp(50px,7vw,90px) 16px 22px;font-family:"Ploni Text",Arial,sans-serif;direction:rtl}
 .fd-foot-logo{display:block;width:min(300px,70vw);margin:0 auto 10px}
 .fd-foot-logo img{width:100%;height:auto;display:block}
 .fd-foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:10px 0 14px}
-.fd-foot-links a{color:#6b4a45;font-size:16px;text-decoration:none;border-bottom:1px solid rgba(107,74,69,.35);padding-bottom:1px}
-.fd-foot-links a:hover{color:#c0504d;border-color:#c0504d}
-.fd-foot-c{margin:0;font-size:13px;color:#8a7a76}
+.fd-foot-links a{color:#6f5753;font-size:16px;text-decoration:none;border-bottom:1px solid rgba(111,87,83,.35);padding-bottom:1px}
+.fd-foot-links a:hover{color:#af6563;border-color:#af6563}
+.fd-foot-c{margin:0;font-size:13px;color:#8a807d}
 @media(max-width:700px){.fd-foot-logo{width:min(200px,54vw)}.fd-foot-links{gap:6px 16px}.fd-foot-links a{font-size:15px}}
 
 .fd-soc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 6px;font-family:"Ploni Text",Arial,sans-serif}
-.fd-soc a{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:999px;background:#fff;color:#c0504d;font-size:16px;text-decoration:none;border:1px solid rgba(192,80,77,.3);box-shadow:0 2px 8px rgba(192,80,77,.12);transition:transform .2s,background .2s,color .2s}
-.fd-soc a:hover{background:#c0504d;color:#fff;transform:translateY(-2px)}
+.fd-soc a{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:999px;background:#ffffff;color:#af6563;font-size:16px;text-decoration:none;border:1px solid rgba(175,101,99,.3);box-shadow:0 2px 8px rgba(175,101,99,.12);transition:transform .2s,background .2s,color .2s}
+.fd-soc a:hover{background:#af6563;color:#ffffff;transform:translateY(-2px)}
 .fd-soc svg{width:20px;height:20px;flex:none}
