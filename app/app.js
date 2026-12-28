@@ -124,7 +124,7 @@ function viewLogin() {
   h('button', { class: 'btn primary', type: 'submit' }, 'כניסה'));
 
   root.replaceChildren(h('main', { class: 'login' },
-    h('a', { class: 'back-site', href: 'new.html' }, 'בחזרה לאתר הראשי ←'),
+    h('a', { class: 'back-site', href: 'femme.html' }, 'בחזרה לאתר הראשי ←'),
     h('section', { class: 'login-form' }, form),
     h('section', { class: 'login-art' },
       h('div', { class: 'art-card' },
