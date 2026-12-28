@@ -1642,10 +1642,10 @@ document.documentElement.classList.add('no-js');
   var tr=document.getElementById('track');
   function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
   (function(){
-    function card(q){return '<figure class="quote qc" style="margin:0"><img class="qa" src="brand/people/'+q[1]+'.webp" alt="" width="64" height="64" loading="lazy"><cite>'+q[0]+'</cite><p class="qt">'+esc(q[2]).replace(/\n/g,'<br>')+'</p></figure>'}
+    function card(q){var lg=q[2].length>230;return '<figure class="quote qc" style="margin:0"><img class="qa" src="brand/people/'+q[1]+'.webp" alt="" width="64" height="64" loading="lazy"><cite>'+q[0]+'</cite><p class="qt'+(lg?' clamp':'')+'">'+esc(q[2]).replace(/\n/g,'<br>')+'</p>'+(lg?'<button type="button" class="more">קרא עוד</button>':'')+'</figure>'}
     /* short ones in the first row, long ones in the second, so each row keeps an even height */
     var byLen=Q.slice().sort(function(a,b){return a[2].length-b[2].length}),half=Math.ceil(byLen.length/2);
-    tr.innerHTML=[byLen.slice(0,half),byLen.slice(half)].map(function(set,n){var h=set.map(card).join('');return '<div class="qrow r'+n+'">'+h+h.replace(/class="quote qc"/g,'class="quote qc dup" aria-hidden="true"')+'</div>'}).join('');
+    tr.innerHTML=[Q.slice()].map(function(set,n){var h=set.map(card).join('');return '<div class="qrow r'+n+'">'+h+h.replace(/class="quote qc"/g,'class="quote qc dup" aria-hidden="true"')+'</div>'}).join('');
     var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
     [].forEach.call(tr.querySelectorAll('.qrow'),function(row,n){
       var pos=null,hold=0,hover=false,last=0;
@@ -2714,6 +2714,45 @@ html body #s7 .stack{justify-items:center!important;grid-template-columns:minmax
 html body #s7 .stack>.rv:first-child{width:auto!important;max-width:100%!important;margin-inline:auto!important;justify-self:center!important;text-align:center!important}
 html body #s7 .stack>.rv:first-child .tag,html body #s7 .stack>.rv:first-child h2{display:block;text-align:center!important;margin-inline:auto!important}
 html body #s7 .vwall,html body #s7 .vdots{margin-inline:auto!important;justify-self:center!important}
+/* צדדים ורודים וכחולים בהירים בכמה מהסקשנים (לא בכולם) */
+html body section#n2.scene:not(#_):not(#__){background-image:radial-gradient(34% 46% at 0% 40%,rgba(246,189,176,.5),transparent 72%),radial-gradient(34% 46% at 100% 60%,rgba(148,214,201,.46),transparent 72%),radial-gradient(60% 42% at 82% 40%,rgba(233,218,188,.34),transparent 70%),radial-gradient(55% 40% at 15% 65%,rgba(222,226,205,.2),transparent 70%)!important}
+html body section#s6.scene:not(#_):not(#__){background-image:radial-gradient(34% 46% at 0% 55%,rgba(148,214,201,.46),transparent 72%),radial-gradient(34% 46% at 100% 40%,rgba(246,189,176,.5),transparent 72%),radial-gradient(60% 42% at 82% 40%,rgba(233,218,188,.34),transparent 70%),radial-gradient(55% 40% at 15% 65%,rgba(222,226,205,.2),transparent 70%)!important}
+html body section#s8.scene:not(#_):not(#__){background-image:radial-gradient(34% 46% at 0% 45%,rgba(246,189,176,.5),transparent 72%),radial-gradient(34% 46% at 100% 62%,rgba(148,214,201,.46),transparent 72%),radial-gradient(60% 42% at 82% 40%,rgba(233,218,188,.34),transparent 70%),radial-gradient(55% 40% at 15% 65%,rgba(222,226,205,.2),transparent 70%)!important}
+html body section#n5.scene:not(#_):not(#__){background-image:radial-gradient(34% 46% at 0% 50%,rgba(148,214,201,.46),transparent 72%),radial-gradient(34% 46% at 100% 45%,rgba(246,189,176,.5),transparent 72%),radial-gradient(60% 42% at 82% 40%,rgba(233,218,188,.34),transparent 70%),radial-gradient(55% 40% at 15% 65%,rgba(222,226,205,.2),transparent 70%)!important}
+@media (max-width:700px){html body section#n2.scene:not(#_):not(#__),html body section#s6.scene:not(#_):not(#__),html body section#s8.scene:not(#_):not(#__),html body section#n5.scene:not(#_):not(#__){background-size:auto}}
+/* 9. סטריפ המלצות אחד */
+html body #track .qrow .quote.qc{width:min(420px,84vw)!important}
 </style>
+<script>
+/* שרביט קסמים לעכבר, בצבעי הדף */
+(function(){
+  var H=document.documentElement;
+  if(H.classList.contains('ed')||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var cur=document.createElement('div');cur.className='cur';cur.setAttribute('aria-hidden','true');
+  cur.innerHTML='<img src="brand/dd/wand-femme.png" alt="" draggable="false">';document.body.appendChild(cur);H.classList.add('wandon');
+  addEventListener('pointermove',function(e){cur.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)';cur.classList.add('on');
+    cur.classList.toggle('big',!!(e.target&&e.target.closest&&e.target.closest('a,button,.xcard,.svc,.quote,input,label,.gw,.vt')))},{passive:true});
+  document.addEventListener('mouseleave',function(){cur.classList.remove('on')});
+  if(calm)return;
+  var cv=document.createElement('canvas');cv.className='wandfx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+  var g=cv.getContext('2d'),dpr=Math.min(1.5,devicePixelRatio||1),SP=[],run=0,lx=-99,ly=-99,last=0;
+  function fit(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';g.setTransform(dpr,0,0,dpr,0,0)}fit();addEventListener('resize',fit);
+  var COL=['#af6563','#61a092','#d9b66f','#ffffff','#e3aaa0'];
+  function star(x,y,r,rot,c,a){g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=a;g.fillStyle=c;g.beginPath();for(var i=0;i<8;i++){var rr=i%2?r*.28:r,an=i*Math.PI/4;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.closePath();g.fill();g.restore()}
+  function kick(){if(!run){run=1;last=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(40,now-last);last=now;g.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=SP.length-1;i>=0;i--){var q=SP[i];q.t+=dt;if(q.t>q.life){SP.splice(i,1);continue}q.x+=q.vx*dt*.06;q.y+=q.vy*dt*.06+dt*.006;q.vy+=dt*.0008;q.rot+=q.vr;var k=1-q.t/q.life;
+      if(q.dot){g.globalAlpha=Math.min(1,k*1.4);g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,q.r*(.4+k*.6),0,6.283);g.fill()}else star(q.x,q.y,q.r*(.35+k*.85),q.rot,q.c,Math.min(1,k*1.5))}
+    if(SP.length)requestAnimationFrame(loop);else{run=0;g.clearRect(0,0,innerWidth,innerHeight)}}
+  function spawn(x,y,n,sp){for(var i=0;i<n;i++){var a=Math.random()*6.283,v=(Math.random()*.6+.2)*sp;SP.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.2,r:Math.random()*5+3,rot:Math.random()*3,vr:(Math.random()-.5)*.2,c:COL[Math.random()*COL.length|0],t:0,life:620+Math.random()*420})}kick()}
+  addEventListener('pointermove',function(e){var x=e.clientX,y=e.clientY;if(lx<-50){lx=x;ly=y}var dx=x-lx,dy=y-ly,d=Math.sqrt(dx*dx+dy*dy);if(d<7)return;var n=Math.min(14,Math.floor(d/7));if(SP.length>150){lx=x;ly=y;return}
+    for(var i=1;i<=n;i++){var px=lx+dx*i/n+(Math.random()-.5)*6,py=ly+dy*i/n+(Math.random()-.5)*6,dot=Math.random()<.35;
+      SP.push({x:px,y:py,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35-.05,r:dot?Math.random()*2+1.4:Math.random()*5+3.5,rot:Math.random()*3,vr:(Math.random()-.5)*.12,c:COL[Math.random()*COL.length|0],t:0,life:900+Math.random()*800,dot:dot})}
+    lx=x;ly=y;kick()},{passive:true});
+  document.addEventListener('mouseleave',function(){lx=-99});
+  addEventListener('pointerdown',function(e){spawn(e.clientX,e.clientY,16,3.2)});
+})();
+</script>
 </body>
 </html>
