@@ -111,7 +111,8 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   ok(/תוספות/.test(await pg.innerText('.card')) && /1,480/.test(await pg.innerText('.card')) && /400/.test(await pg.innerText('.card')), `${tag}: card shows extras total 1,480 and their profit 400`);
   ok(/אספקה ב/.test(await pg.innerText('.card')) && /A-4411/.test(await pg.innerText('.card')), `${tag}: card shows the supply date and receipt number`);
   await money();
-  ok(/3,400/.test(await pg.innerText(".kpi.big")), `${tag}: net profit after delivery: ${(await pg.innerText('.kpi.big')).replace(/\n/g, ' ')}`);
+  ok(/סכום העסקאות ברוטו/.test(await pg.innerText('#kpis')) && /\d/.test(await pg.innerText('.kpi.big:has-text("ברוטו")')), `${tag}: the gross total of all deals is shown before the profit`);
+  ok(/3,400/.test(await pg.innerText('.kpi.big:has-text("רווח נקי")')), `${tag}: net profit after delivery: ${(await pg.innerText('.kpi.big:has-text("רווח נקי")')).replace(/\n/g, ' ')}`);
   ok(/תשלומים פתוחים/.test(await pg.innerText('#payBox')) && (await pg.locator('#payBox .drow').count()) >= 2, `${tag}: open payments section at the top of the finance view lists the closed deal's customer and supplier amounts`);
   await pg.click('[data-payf="supp"]');
   ok((await pg.locator('#payBox .drow .pill').allInnerTexts()).every((t) => t === 'מספק') && (await pg.locator('#payBox .drow').count()) === 1, `${tag}: the suppliers filter shows only what suppliers owe`);
@@ -249,17 +250,17 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   const opts = await pg.locator('#period option').allInnerTexts();
   ok(opts.some((t) => /יולי 2026 \(1\)/.test(t)) && opts.some((t) => /אוקטובר 2026 \(1\)/.test(t)), `${tag}: months with deals are listed (${opts.join(' | ')})`);
   await pg.selectOption('#period', 'm:2026-07');
-  ok(/1,800/.test(await pg.innerText('.kpi.big')) && /משה/.test(await pg.textContent('#dealList')), `${tag}: July shows only July's profit and its deals`);
+  ok(/1,800/.test(await pg.innerText('.kpi.big:has-text("רווח נקי")')) && /משה/.test(await pg.textContent('#dealList')), `${tag}: July shows only July's profit and its deals`);
   // marketing expenses lower the month's profit
   await pg.selectOption('#period', 'm:2026-07');
   await pg.click('#expAdd'); await pg.waitForSelector('#e_amount'); await pg.waitForTimeout(150);
   ok(await pg.inputValue('#e_date') === '2026-07-31', `${tag}: a new expense is dated in the month being viewed`);
   await pg.fill('#e_amount', '₪1,000'); await pg.fill('#e_label', 'פייסבוק'); await pg.click('#expForm button[type=submit]'); await pg.waitForSelector('#veil', { state: 'detached' });
-  ok(/אחרי שיווק/.test(await pg.innerText('#kpis')) && /1,000/.test(await pg.innerText('#kpis')) && /800/.test(await pg.innerText('.kpi.big')), `${tag}: July profit 1,800 - marketing 1,000 = 800 (${(await pg.innerText('.kpi.big')).replace(/\n/g, ' ')})`);
+  ok(/אחרי שיווק/.test(await pg.innerText('#kpis')) && /1,000/.test(await pg.innerText('#kpis')) && /800/.test(await pg.innerText('.kpi.big:has-text("רווח נקי")')), `${tag}: July profit 1,800 - marketing 1,000 = 800 (${(await pg.innerText('.kpi.big:has-text("רווח נקי")')).replace(/\n/g, ' ')})`);
   ok(/פייסבוק/.test(await pg.textContent('#expList')), `${tag}: the expense is listed`);
   await pg.click('#expList summary'); await pg.click('#expList [data-exp]'); await pg.waitForSelector('#expDel'); await pg.waitForTimeout(150);
   await pg.fill('#e_date', '2026-08-02'); await pg.click('#expForm button[type=submit]'); await pg.waitForSelector('#veil', { state: 'detached' });
-  ok(!/אחרי שיווק/.test(await pg.innerText('#kpis')) && /1,800/.test(await pg.innerText('.kpi.big')), `${tag}: moving it to August removes it from July`);
+  ok(!/אחרי שיווק/.test(await pg.innerText('#kpis')) && /1,800/.test(await pg.innerText('.kpi.big:has-text("רווח נקי")')), `${tag}: moving it to August removes it from July`);
   await pg.selectOption('#period', 'all');
   // the manager: see everything, select, move to another date, delete
   await pg.selectOption('#period', 'all');
@@ -352,7 +353,7 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   const pjProfitText = (await pg.innerText('#pjSum'));
   await pg.click('#projForm button[type=submit]'); await pg.waitForSelector('#veil', { state: 'detached' });
   await pg.click('#backBtn'); await money(); await pg.selectOption('#period', 'month');
-  ok(/פרויקטים שהסתיימו/.test(await pg.innerText('.kpi.big')) && /בית עץ/.test(await pg.locator('#dealList').textContent()), `${tag}: a finished project enters the month's profit and is listed`);
+  ok(/פרויקטים שהסתיימו/.test(await pg.innerText('.kpi.big:has-text("רווח נקי")')) && /בית עץ/.test(await pg.locator('#dealList').textContent()), `${tag}: a finished project enters the month's profit and is listed`);
   await leadsV(); await pg.click('#projBtn'); await pg.waitForSelector('#pjAdd'); await pg.click('#projBox [data-pjopen]'); await pg.waitForSelector('#projForm'); await pg.waitForTimeout(150);
   await pg.click('#pjDelProject'); await pg.click('#pjDelProject'); await pg.waitForSelector('#veil', { state: 'detached' });
   ok(/עוד אין פרויקטים/.test(await pg.innerText('#projBox')), `${tag}: deleted`);

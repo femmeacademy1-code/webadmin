@@ -366,13 +366,17 @@ function renderKpis(){
   var all=allLeads().filter(function(l){return DEAL.indexOf(l.stage)>-1&&inPeriod(l)});
   var t={rev:0,vat:0,cost:0,sup:0,profit:0};
   var mkList=expenses.filter(function(x){return inPeriodStr(x.date)}),mk=mkList.reduce(function(s,x){return s+n(x.amount)},0);
+  var gross=0;
+  all.forEach(function(l){gross+=calc(l).gross+extrasTotal(l)});
   all.forEach(function(l){var c=calc(l);t.rev+=c.net;t.vat+=c.vat;t.cost+=c.cost;t.sup+=c.sup;t.profit+=c.profit});
   var pjs=projects.filter(function(q){return q.status==='done'&&q.date&&inPeriodStr(q.date)&&!pjPulled(q)}),pjP=0;
   pjs.forEach(function(q){pjP+=pjRealized(q)});
   t.profit+=pjP;
+  pjs.forEach(function(q){gross+=n(q.price)});
   var exp=0,expN=0;
   allLeads().forEach(function(l){if(l.stage==='closing'){var c=calc(l);if(c.has){exp+=c.profit;expN++}}});
   $('kpis').innerHTML=
+    '<div class="kpi big"><span>סכום העסקאות ברוטו (כולל מע״מ)</span><b class="num">'+fmt(gross)+'</b><small>הסכום המלא שהלקוחות שילמו או ישלמו'+(pjs.length?', כולל '+pjs.length+' פרויקטים':'')+'</small></div>'+
     '<div class="kpi big"><span>רווח נקי'+(mk?' אחרי שיווק':'')+'</span><b class="num">'+fmt(t.profit-mk)+'</b><small>'+all.length+' עסקאות שנסגרו'+(pjs.length?' + '+pjs.length+' פרויקטים שהסתיימו ('+fmt(pjP)+')':'')+'</small></div>'+
     (mk?'<div class="kpi"><span>רווח לפני שיווק</span><b class="num">'+fmt(t.profit)+'</b></div><div class="kpi"><span>הוצאות שיווק</span><b class="num">'+fmt(mk)+'</b><small>'+mkList.length+' הוצאות</small></div>':'')+
     '<div class="kpi"><span>הכנסה לפני מע״מ</span><b class="num">'+fmt(t.rev)+'</b></div>'+
