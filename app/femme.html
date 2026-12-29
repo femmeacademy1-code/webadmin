@@ -1303,7 +1303,6 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     <div class="hero-photo" aria-hidden="false">
       <div class="disc" aria-hidden="true"></div>
       <img class="duo" src="brand/duo-cut.webp" alt="רוני ואורין קורצות למצלמה" width="1100" height="869" fetchpriority="high">
-      <img class="hp crown" src="brand/dd/crown.png" alt="" aria-hidden="true">
       <img class="hp twinkle" src="brand/dd/sparkles.png" alt="" aria-hidden="true">
       <img class="hp swoosh" src="brand/dd/swoosh.png" alt="" aria-hidden="true">
     </div>
@@ -2610,7 +2609,7 @@ section.scene:not(#_) h2 em,section.scene:not(#_) h2 em *,section.scene:not(#_) 
     set.forEach(function(d){var im=document.createElement('img');im.src='brand/dd/'+d[0]+'.png';im.alt='';im.setAttribute('aria-hidden','true');im.loading='lazy';im.className='cd '+d[1];box.appendChild(im)})})}
   put('#n1 .who-box',[[['bfly-s','tr'],['sparkles','tl'],['flower-s','bl'],['hearts','br']]]);
   put('#n3 .nx-box',[[['sparkles','tr'],['hearts','tl']]]);
-  put('#n2 .xcard',[[['flower-s','tr']],[['sparkles','tl']],[['bfly-s','tr']]]);
+  put('#n2 .xcard',[[['flower-s','tr']],[],[['bfly-s','tr']]]);
   put('#svc .svc',[[['sparkles','tr']],[['hearts','tl']],[['flower-s','tr']],[['star','tl']],[['bfly-s','tr']]]);
   put('#n5 .pstep',[[['star','tl']],[['flower-s','tl']],[['hearts','tl']],[['sparkles','tl']]]);
   put('#s8 .panel, #s8 .member',[[['bfly-s','tr']],[['flower-s','tl']]]);
@@ -2661,9 +2660,9 @@ html body #track .qrow .quote.qc{width:min(420px,84vw)!important}
 html body #s0 .fl{display:none!important}
 html body #s0 .hero-bf{position:absolute;width:clamp(56px,5vw,78px);height:auto;left:clamp(-60px,-3.4vw,-30px);top:22%;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(71,69,77,.15))}
 @media (min-width:901px){
-  html body section#s0.scene.hero{display:grid!important;flex-direction:row!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"logo logo" "text photo"!important;column-gap:clamp(24px,4vw,72px)!important;row-gap:0!important;align-items:center!important;justify-items:stretch!important;padding:clamp(80px,7vw,104px) clamp(32px,6vw,96px) 0!important;min-height:min(100svh,900px)!important;text-align:start!important}
+  html body section#s0.scene.hero{display:grid!important;flex-direction:row!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"logo photo" "text photo"!important;grid-template-rows:auto auto!important;align-content:center!important;column-gap:clamp(24px,4vw,72px)!important;row-gap:0!important;align-items:center!important;justify-items:stretch!important;padding:clamp(80px,7vw,104px) clamp(32px,6vw,96px) 0!important;min-height:min(100svh,900px)!important;text-align:start!important}
   html body #s0>img.hero-logo.top{max-width:none!important;flex:none!important}
-  html body #s0>img.hero-logo.top{grid-area:logo;position:static!important;transform:none!important;justify-self:center;align-self:start;width:clamp(260px,22vw,340px)!important;margin:0 0 6px!important;animation:fxLogo 5s ease-in-out infinite!important;left:auto!important;top:auto!important}
+  html body #s0>img.hero-logo.top{grid-area:logo;position:static!important;transform:none!important;justify-self:stretch;align-self:end;width:100%!important;max-width:620px!important;margin:0 0 6px!important;animation:fxLogo 5s ease-in-out infinite!important;left:auto!important;top:auto!important}
   html body #s0>div:not(.doodles):not(.hero-photo):not(.fl){grid-area:text;display:block!important;max-width:none!important;margin:0!important;position:relative;text-align:start!important;align-self:center}
   html body #s0>div:not(.doodles):not(.hero-photo):not(.fl)>:not(.btn){flex:none}
   html body #s0 .hero-photo{grid-area:photo;justify-self:center;align-self:end;width:min(100%,620px)!important;margin:0!important}
@@ -2673,6 +2672,7 @@ html body #s0 .hero-bf{position:absolute;width:clamp(56px,5vw,78px);height:auto;
   html body #s0 h1{font-size:clamp(44px,4.4vw,66px)!important;line-height:1.08!important}
 }
 @media (max-width:900px){html body #s0 .hero-bf{display:none}}
+html body #n4 .fl.twinkle{display:none!important}
 /* נייד: כותרת "זה הרבה יותר מדיגיטל" לא נחתכת ולא דורסת את הטקסט, ושמות האתרים קטנים יותר */
 @media (max-width:700px){
   html body #n2 .nx-head h2{font-size:clamp(30px,8.6vw,38px)!important;line-height:1.18!important;margin-bottom:14px!important}
@@ -2725,16 +2725,18 @@ html body #n3 h2 .bd{font-weight:800!important;font-family:"Ploni Yad","Ploni",v
   function run(){
     var mob=innerWidth<=700,gap=mob?210:320;
     [].forEach.call(document.querySelectorAll('.dx-off'),function(e){e.classList.remove('dx-off')});
+    var lastStar=false;
     [].forEach.call(document.querySelectorAll('section.scene'),function(sec){
       if(sec.id==='s0')return;
-      var keep=[];
-      [['.fl',mob?1:2],['.cd',mob?1:2]].forEach(function(g){
+      var keep=[],hasStar=false;
+      [['.fl',sec.id==='n4'?1:(mob?1:2)],['.cd',mob?1:2]].forEach(function(g){
         var n=0;
         [].forEach.call(sec.querySelectorAll(g[0]),function(e){
+          if(e.classList.contains('twinkle')){if(lastStar||n>=g[1]){e.classList.add('dx-off');return}hasStar=true}
           var r=e.getBoundingClientRect();if(!r.width||!r.height)return;
           var cx=r.left+r.width/2,cy=r.top+r.height/2;
           var far=keep.every(function(k){return Math.hypot(k[0]-cx,k[1]-cy)>gap});
-          if(n<g[1]&&far){n++;keep.push([cx,cy])}else e.classList.add('dx-off')})})});
+          if(n<g[1]&&far){n++;keep.push([cx,cy])}else{e.classList.add('dx-off');if(e.classList.contains('twinkle'))hasStar=false}})});lastStar=hasStar});
   }
   var t;function later(){clearTimeout(t);t=setTimeout(run,250)}
   addEventListener('load',function(){setTimeout(run,1200)});addEventListener('resize',later);
