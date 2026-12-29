@@ -1293,8 +1293,9 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
       <svg class="dd d4" viewBox="0 0 60 60" fill="none" stroke="#47454d" stroke-width="2.2" stroke-linejoin="round"><path d="M30 8 C38 -2 52 6 46 16 C58 14 60 30 48 32 C56 42 44 54 34 46 C30 58 14 54 16 42 C4 40 4 24 16 22 C8 12 20 0 30 8Z" fill="#fcfaf6"/><circle cx="30" cy="30" r="5" fill="#47454d"/></svg>
       <svg class="dd d5" viewBox="0 0 40 36" fill="none" stroke="#47454d" stroke-width="2" stroke-linejoin="round"><path d="M20 33 C4 22 2 10 11 6 C16 4 19 8 20 11 C21 8 24 4 29 6 C38 10 36 22 20 33Z" fill="#f5eddc"/></svg>
     </div>
+    <img class="hero-logo top reveal" src="brand/logo-new.webp" alt="Femme Digital – נוכחות דיגיטלית מלאה ברגש וסטייל" width="1200" height="488" fetchpriority="high">
     <div>
-      <img class="hero-logo top reveal" src="brand/logo-new.webp" alt="Femme Digital – נוכחות דיגיטלית מלאה ברגש וסטייל" width="1200" height="488" fetchpriority="high">
+      <img class="hero-bf" src="brand/dd/butterfly.png" alt="" aria-hidden="true" width="120" height="120">
       <h1 aria-label="בעולם מלא בבינה מלאכותית, תבחרי להיות ייחודית!"><span class="h1a"><span style="--i:0">בעולם</span> <span style="--i:1">מלא</span> <span style="--i:2">בבינה</span> <span style="--i:3">מלאכותית</span></span><br><em class="hglow"><span style="--i:4">תבחרי</span> <span style="--i:5">להיות</span> <span style="--i:6">ייחודית!</span></em></h1>
       <p class="reveal hero-sub" aria-label="אנחנו מחברות חשיבה יצירתית וטכנולוגיה, ללב ולסיפור מרגש. כדי ליצור יחד אתר, דף נחיתה, מותג או תוכן בלתי נשכח!">אנחנו מחברות חשיבה יצירתית וטכנולוגיה, <br class="mbr">ללב ולסיפור מרגש<br><b>כדי ליצור יחד <span class="rw" aria-hidden="true"><span class="rwi"><b>אתר</b><b>דף נחיתה</b><b>מותג</b><b>תוכן</b><b>אתר</b></span></span> בלתי נשכח!</b></p>
       <a class="btn reveal" href="#lead-top">בול בשבילי <span>←</span></a> <a class="btn alt reveal" href="#n2">מה אנחנו עושות <span>←</span></a>
@@ -2655,6 +2656,23 @@ html body section#n5.scene:not(#_):not(#__){background-image:radial-gradient(34%
 @media (max-width:700px){html body section#n2.scene:not(#_):not(#__),html body section#s6.scene:not(#_):not(#__),html body section#s8.scene:not(#_):not(#__),html body section#n5.scene:not(#_):not(#__){background-size:auto}}
 /* 9. סטריפ המלצות אחד */
 html body #track .qrow .quote.qc{width:min(420px,84vw)!important}
+/* ===== פתיחה: כמו בעיצוב שנבחר – לוגו גדול באמצע למעלה, תמונה במעגל מלא משמאל, טקסט מימין ===== */
+@keyframes fxLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+html body #s0 .fl{display:none!important}
+html body #s0 .hero-bf{position:absolute;width:clamp(56px,5vw,78px);height:auto;left:clamp(-60px,-3.4vw,-30px);top:22%;pointer-events:none;z-index:3;filter:drop-shadow(0 3px 6px rgba(71,69,77,.15))}
+@media (min-width:901px){
+  html body section#s0.scene.hero{display:grid!important;flex-direction:row!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"logo logo" "text photo"!important;column-gap:clamp(24px,4vw,72px)!important;row-gap:0!important;align-items:center!important;justify-items:stretch!important;padding:clamp(80px,7vw,104px) clamp(32px,6vw,96px) 0!important;min-height:min(100svh,900px)!important;text-align:start!important}
+  html body #s0>img.hero-logo.top{max-width:none!important;flex:none!important}
+  html body #s0>img.hero-logo.top{grid-area:logo;position:static!important;transform:none!important;justify-self:center;align-self:start;width:clamp(260px,22vw,340px)!important;margin:0 0 6px!important;animation:fxLogo 5s ease-in-out infinite!important;left:auto!important;top:auto!important}
+  html body #s0>div:not(.doodles):not(.hero-photo):not(.fl){grid-area:text;display:block!important;max-width:none!important;margin:0!important;position:relative;text-align:start!important;align-self:center}
+  html body #s0>div:not(.doodles):not(.hero-photo):not(.fl)>:not(.btn){flex:none}
+  html body #s0 .hero-photo{grid-area:photo;justify-self:center;align-self:end;width:min(100%,620px)!important;margin:0!important}
+  html body #s0 .dd.d4{left:3%!important;top:26%!important;right:auto!important;bottom:auto!important;width:92px!important;height:92px!important}
+  html body #s0 .dd.d5{left:4%!important;top:auto!important;bottom:14%!important;right:auto!important;width:56px!important;height:50px!important}
+  html body #s0 .dd.d1{display:none!important}
+  html body #s0 h1{font-size:clamp(44px,4.4vw,66px)!important;line-height:1.08!important}
+}
+@media (max-width:900px){html body #s0 .hero-bf{display:none}}
 /* נייד: כותרת "זה הרבה יותר מדיגיטל" לא נחתכת ולא דורסת את הטקסט, ושמות האתרים קטנים יותר */
 @media (max-width:700px){
   html body #n2 .nx-head h2{font-size:clamp(30px,8.6vw,38px)!important;line-height:1.18!important;margin-bottom:14px!important}
@@ -2697,6 +2715,29 @@ html body #n3 h2 .bd{font-weight:800!important;font-family:"Ploni Yad","Ploni",v
     lx=x;ly=y;kick()},{passive:true});
   document.addEventListener('mouseleave',function(){lx=-99});
   addEventListener('pointerdown',function(e){spawn(e.clientX,e.clientY,16,3.2)});
+})();
+</script>
+<script>
+/* פחות עומס: בכל סקשן נשארים לכל היותר 2 דודלים מרחפים ו-2 דודלים על קופסאות (1+1 בנייד), במרחק נעים זה מזה */
+(function(){
+  var H=document.documentElement;if(H.classList.contains('ed'))return;
+  var st=document.createElement('style');st.textContent='.dx-off{display:none!important}';document.head.appendChild(st);
+  function run(){
+    var mob=innerWidth<=700,gap=mob?210:320;
+    [].forEach.call(document.querySelectorAll('.dx-off'),function(e){e.classList.remove('dx-off')});
+    [].forEach.call(document.querySelectorAll('section.scene'),function(sec){
+      if(sec.id==='s0')return;
+      var keep=[];
+      [['.fl',mob?1:2],['.cd',mob?1:2]].forEach(function(g){
+        var n=0;
+        [].forEach.call(sec.querySelectorAll(g[0]),function(e){
+          var r=e.getBoundingClientRect();if(!r.width||!r.height)return;
+          var cx=r.left+r.width/2,cy=r.top+r.height/2;
+          var far=keep.every(function(k){return Math.hypot(k[0]-cx,k[1]-cy)>gap});
+          if(n<g[1]&&far){n++;keep.push([cx,cy])}else e.classList.add('dx-off')})})});
+  }
+  var t;function later(){clearTimeout(t);t=setTimeout(run,250)}
+  addEventListener('load',function(){setTimeout(run,1200)});addEventListener('resize',later);
 })();
 </script>
 </body>
