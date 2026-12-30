@@ -3,6 +3,7 @@
   "global": {
     "nav": {
       "hide": [
+        "femme-v2.html",
         "new.html"
       ]
     }
