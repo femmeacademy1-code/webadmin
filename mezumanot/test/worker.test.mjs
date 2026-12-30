@@ -9,7 +9,7 @@ export class KV {
   async delete(k) { this.m.delete(k); }
   async list({ prefix = '' } = {}) { return { keys: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; }
 }
-const env = () => ({ MZ: new KV(), ADMIN_PASSWORD: 'agency-password', SESSION_SECRET: 'x'.repeat(40) });
+const env = () => ({ MZ: new KV(), ADMIN_PASSWORD: 'agency-password', SESSION_SECRET: 'x'.repeat(40), DATA_KEY: 'd'.repeat(64) });
 const call = (e, method, path, { body, cookie, type } = {}) => worker.fetch(new Request('https://t.test' + path, {
   method, headers: { ...(body !== undefined ? { 'content-type': type || 'application/json' } : {}), ...(cookie ? { cookie } : {}) },
   body: body === undefined ? undefined : type ? body : JSON.stringify(body),
@@ -65,4 +65,59 @@ test('ten wrong passwords lock the address', async () => {
   const { e } = await world();
   for (let i = 0; i < 10; i++) await call(e, 'POST', '/api/login', { body: { username: 'noa', password: 'nope' } });
   assert.equal((await call(e, 'POST', '/api/login', { body: { username: 'noa', password: 'student-pass' } })).status, 429);
+});
+
+import { totals, empty } from '../public/calc.js';
+/* a student who has chosen her own password and agreed to the terms */
+async function ready() {
+  const w = await world();
+  w.noa = jar(await call(w.e, 'PUT', '/api/password', { cookie: w.noa, body: { current: 'student-pass', password: 'only-noa-knows' } }));
+  await call(w.e, 'PUT', '/api/consent', { cookie: w.noa, body: {} });
+  return w;
+}
+const record = { money: { incomes: [{ name: 'SECRET-SALARY', amount: 9800 }], extra: 'x' } };
+
+test('money is closed until she sets her own password and agrees', async () => {
+  const { e, noa } = await world();
+  assert.equal((await call(e, 'GET', '/api/money', { cookie: noa })).status, 403);
+  const own = jar(await call(e, 'PUT', '/api/password', { cookie: noa, body: { current: 'student-pass', password: 'only-noa-knows' } }));
+  assert.equal((await call(e, 'PUT', '/api/money', { cookie: own, body: record })).status, 403);
+  assert.equal((await call(e, 'GET', '/api/me', { cookie: noa })).status, 200);
+  assert.equal((await (await call(e, 'GET', '/api/me', { cookie: noa })).json()).user, null, 'the old session is over');
+});
+test('money is stored encrypted, cleaned, and returned only to its owner', async () => {
+  const { e, admin, noa } = await ready();
+  assert.equal((await call(e, 'PUT', '/api/money', { cookie: noa, body: record })).status, 200);
+  const raw = e.MZ.m.get('money:noa');
+  assert.ok(!raw.includes('SECRET') && !raw.includes('9800'));
+  const { money } = await (await call(e, 'GET', '/api/money', { cookie: noa })).json();
+  assert.equal(money.incomes[0].name, 'SECRET-SALARY');
+  assert.ok(!('extra' in money));
+  assert.equal((await call(e, 'GET', '/api/money', { cookie: admin })).status, 403);
+  assert.equal((await call(e, 'GET', '/api/money')).status, 401);
+  e.MZ.m.set('money:maya', raw);          // moved under another name: cannot be opened
+  let maya = jar(await call(e, 'POST', '/api/login', { body: { username: 'maya', password: 'student-pass' } }));
+  maya = jar(await call(e, 'PUT', '/api/password', { cookie: maya, body: { current: 'student-pass', password: 'only-maya-knows' } }));
+  assert.equal((await call(e, 'GET', '/api/money', { cookie: maya })).status, 500);
+});
+test('a reset by an admin is shown to her; removal deletes her money', async () => {
+  const { e, admin, noa } = await ready();
+  await call(e, 'PUT', '/api/money', { cookie: noa, body: record });
+  await call(e, 'POST', '/api/admin/students', { cookie: admin, body: { username: 'noa', name: 'noa', password: 'temporary-1', reset: true } });
+  const again = jar(await call(e, 'POST', '/api/login', { body: { username: 'noa', password: 'temporary-1' } }));
+  const { user } = await (await call(e, 'GET', '/api/me', { cookie: again })).json();
+  assert.ok(user.resetAt && !user.own);
+  assert.equal((await call(e, 'GET', '/api/money', { cookie: again })).status, 403);
+  await call(e, 'DELETE', '/api/admin/students/noa', { cookie: admin });
+  assert.equal(e.MZ.m.has('money:noa'), false);
+});
+test('the calculations', () => {
+  const d = { ...empty(), kind: 'self', tax: 2800, months: 6, incomes: [{ amount: 12000 }],
+    expenses: [{ amount: 5000, type: 'fixed', essential: true }, { amount: 2000, type: 'variable' }, { amount: 2400, type: 'annual', essential: true }],
+    debts: [{ balance: 3000, monthly: 300 }], goals: [{ saved: 1000, monthly: 500 }], assets: { cash: 6000, emergency: 9000, invest: 0, study: 0, pension: 21000 } };
+  const t = totals(d);
+  assert.equal(t.free, 12000 - 7200 - 300 - 500 - 2800);
+  assert.equal(t.emergencyGoal, (5200 + 300) * 6);
+  assert.equal(t.net, 6000 + 9000 + 1000 - 3000);
+  assert.equal(t.netPension, t.net + 21000);
 });

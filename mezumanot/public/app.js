@@ -1,3 +1,4 @@
+import { moneyView, moneyEvents, summary, passwordView, unsaved, reset } from './money.js';
 const app = document.getElementById('app'), nav = document.getElementById('nav');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -39,7 +40,7 @@ function home() {
   const n = all().filter((l) => done[l.id]).length, next = all().find((l) => !done[l.id]);
   return `<h1>היי ${esc(me.name)} 👑</h1><h2>ההתקדמות שלך</h2><div class="card">${n} מתוך ${all().length} שיעורים<div class="bar"><i style="width:${all().length ? (n / all().length) * 100 : 0}%"></i></div>${next ? `<a class="btn" href="${link(next.id)}">לשיעור הבא: ${esc(next.name)}</a>` : ''}</div>
 ${tasks.length ? `<h2>משימות מהמורות</h2><div class="card">${tasks.map((t) => `<div class="row">${esc(t)}</div>`).join('')}</div>` : ''}
-<p class="note">כלי הכסף האישיים יתווספו בשלב הבא.</p>`;
+<div id="summary"></div>`;
 }
 const lessons = () => `<h1>השיעורים והמצגות</h1>${course.modules.map((m) => `<h2>${esc(m.title)}</h2><div class="card">${m.lessons.map((l) => `<div class="row"><a href="${link(l.id)}">${done[l.id] ? '✓ ' : ''}${esc(l.id)} ${esc(l.name)}</a><span class="tag">${l.draft ? 'טיוטה' : esc(l.where)}</span></div>`).join('')}${admin() ? `<a class="btn lite" href="#guide-${esc(m.m)}">מדריך המרצה</a>` : ''}</div>`).join('') || '<p class="note">עוד אין שיעורים.</p>'}`;
 function lesson(id) {
@@ -72,17 +73,20 @@ async function manage() {
 }
 async function render() {
   let [page, a, b] = (location.hash.slice(1) || 'home').split('-');
-  const items = !me ? [] : admin() ? [['home', 'ניהול'], ['lessons', 'שיעורים ומצגות']] : [['home', 'ראשי'], ['lessons', 'שיעורים ומצגות']];
+  const items = !me ? [] : admin() ? [['home', 'ניהול'], ['lessons', 'שיעורים ומצגות']] : [['home', 'ראשי'], ['money', 'הכסף שלי'], ['lessons', 'שיעורים ומצגות'], ['account', 'סיסמה']];
   nav.innerHTML = items.map(([k, l]) => `<a href="#${k}" class="${page === k ? 'on' : ''}">${l}</a>`).join('') + (me ? '<a href="#home" data-logout>יציאה</a>' : '');
   try {
     let html;
     if (!me) html = page === 'setup' ? setup() : login();
+    else if (!admin() && (!me.own || page === 'account')) html = passwordView(me);
+    else if (page === 'money' && !admin()) html = await moneyView(api, me);
     else if (page === 'lessons') html = lessons();
     else if (page === 'lesson') html = lesson(a + '.' + b);
     else if (page === 'edit' && admin()) html = edit(a ? a + '.' + b : '');
     else if (page === 'guide' && admin()) html = `<p><a href="#lessons">לכל השיעורים</a></p><div class="card">${md((await api('GET', '/api/admin/guide/' + encodeURIComponent(a))).guide || 'אין מדריך.')}</div>`;
     else html = admin() ? await manage() : home();
     app.innerHTML = html;
+    if (me && !admin() && me.own && page === 'home') summary(api, document.getElementById('summary'));
   } catch (e) { app.innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   scrollTo(0, 0);
 }
@@ -101,11 +105,14 @@ async function importCourse(file, say) {
 
 app.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = e.target, kind = f.dataset.form, button = f.querySelector('button'), err = f.querySelector('.err');
+  const f = e.target, kind = f.dataset.form;
+  if (!kind) return;
+  const button = f.querySelector('button'), err = f.querySelector('.err');
   const v = Object.fromEntries(new FormData(f));
   button.disabled = true; err.textContent = '';
   try {
-    if (kind === 'login' || kind === 'setup') { await api('POST', '/api/' + kind, v); await load(); location.hash = 'home'; }
+    if (kind === 'password') { await api('PUT', '/api/password', v); await load(); location.hash = 'home'; await render(); }
+    else if (kind === 'login' || kind === 'setup') { await api('POST', '/api/' + kind, v); await load(); location.hash = 'home'; }
     else if (kind === 'student') { await api('POST', '/api/admin/students', { ...v, reset: !!v.reset }); }
     else if (kind === 'tasks') { tasks = (await api('PUT', '/api/admin/tasks', { tasks: v.tasks.split('\n') })).tasks; }
     else if (kind === 'lesson') {
@@ -129,7 +136,9 @@ app.addEventListener('change', async (e) => {
   if (id) try { done = (await api('PUT', '/api/done', { lesson: id, done: e.target.checked })).done; } catch { e.target.checked = !e.target.checked; }
 });
 nav.addEventListener('click', async (e) => {
-  if (e.target.matches('[data-logout]')) { e.preventDefault(); await api('POST', '/api/logout', {}); me = null; location.hash = 'home'; render(); }
+  if (e.target.matches('[data-logout]')) { e.preventDefault(); await api('POST', '/api/logout', {}); me = null; reset(); location.hash = 'home'; render(); }
 });
 addEventListener('hashchange', render);
+addEventListener('beforeunload', (e) => { if (unsaved()) e.preventDefault(); });
+moneyEvents(app, api, () => me, render);
 load().then(render, () => { app.innerHTML = '<p class="note">אין חיבור לשרת. נסי לרענן.</p>'; });

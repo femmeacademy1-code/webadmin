@@ -28,3 +28,12 @@ jobs:
           # A different signing key from the live site, so a login there is worthless here and the reverse.
           SESSION=$(printf 'mezumanot:%s' "$BASE" | sha256sum | cut -d' ' -f1)
           jq -n --arg a "$ADMIN" --arg s "$SESSION" '{ADMIN_PASSWORD:$a, SESSION_SECRET:$s}' | npx --yes wrangler@4 secret bulk
+      # The key that encrypts students' money records. Made once, kept only in Cloudflare, never replaced:
+      # replacing it would make every saved record unreadable.
+      - name: Create the data key once
+        working-directory: mezumanot
+        shell: bash
+        run: |
+          set -euo pipefail
+          names=$(npx --yes wrangler@4 secret list --format json | jq -r '.[].name')
+          if ! grep -qx DATA_KEY <<< "$names"; then openssl rand -hex 32 | npx --yes wrangler@4 secret put DATA_KEY; fi

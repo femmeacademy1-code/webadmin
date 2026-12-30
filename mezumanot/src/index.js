@@ -1,6 +1,7 @@
 /* מזומנות: course system. A separate Worker from the live CMS, with its own storage.
  * Course content lives only in KV (imported by an admin), never in this repository. */
 import { hashPassword, verifyPassword, signToken, verifyToken, secretEquals } from '../../worker/src/auth.js';
+import { cleanMoney, seal, open } from './money.js';
 
 const ADMINS = { roni: 'רוני', orin: 'אורין' };
 const DAYS = 14;
@@ -74,7 +75,7 @@ async function api(req, env, path) {
     const name = str(username, 20).toLowerCase();
     if (!Object.hasOwn(ADMINS, name) || !env.ADMIN_PASSWORD || !(await secretEquals(String(agencyPassword), env.ADMIN_PASSWORD))) { await countFail(env, req); throw new Err(401, 'הפרטים לא מתאימים'); }
     const old = await get(env, 'u:' + name);
-    const u = { username: name, name: ADMINS[name], role: 'admin', v: (old?.v || 0) + 1, pass: await hashPassword(checkPassword(password)) };
+    const u = { username: name, name: ADMINS[name], role: 'admin', own: true, v: (old?.v || 0) + 1, pass: await hashPassword(checkPassword(password)) };
     await put(env, 'u:' + name, u);
     return start(env, req, u);
   }
@@ -90,9 +91,35 @@ async function api(req, env, path) {
   const u = await session(req, env);
   if (path === '/api/me' && method === 'GET') {
     if (!u) return json({ user: null });
-    return json({ user: { username: u.username, name: u.name, role: u.role }, course: visible(await getCourse(env), u), tasks: (await get(env, 'tasks')) || [], done: (await get(env, 'prog:' + u.username)) || {} });
+    return json({ user: { username: u.username, name: u.name, role: u.role, own: !!u.own, resetAt: u.resetAt || '', consent: u.consent || '' }, course: visible(await getCourse(env), u), tasks: (await get(env, 'tasks')) || [], done: (await get(env, 'prog:' + u.username)) || {} });
   }
   if (!u) throw new Err(401, 'צריך להתחבר');
+
+  if (path === '/api/password' && method === 'PUT') {   // her own password, proven with the current one
+    await checkRate(env, req);
+    const { current, password } = await body(req);
+    if (!(await verifyPassword(String(current), u.pass))) { await countFail(env, req); throw new Err(401, 'הסיסמה הנוכחית לא נכונה'); }
+    if (current === password) throw new Err(400, 'הסיסמה החדשה צריכה להיות שונה');
+    const next = { ...u, own: true, resetAt: '', v: u.v + 1, pass: await hashPassword(checkPassword(password)) };
+    await put(env, 'u:' + u.username, next);
+    return start(env, req, next);
+  }
+
+  if (path === '/api/money' || path === '/api/consent') {   // the signed-in student's own record, never anyone else's
+    if (u.role !== 'student') throw new Err(403, 'הנתונים הכספיים שייכים לתלמידה בלבד');
+    if (!u.own) throw new Err(403, 'קודם קובעים סיסמה אישית');
+    if (path === '/api/consent' && method === 'PUT') { const consent = new Date().toISOString(); await put(env, 'u:' + u.username, { ...u, consent }); return json({ consent }); }
+    if (!env.DATA_KEY || env.DATA_KEY.length < 24) throw new Err(503, 'שמירת הנתונים עוד לא הוגדרה');
+    const k = 'money:' + u.username;
+    if (method === 'GET') { const stored = await env.MZ.get(k); return json({ money: stored ? await open(env.DATA_KEY, u.username, stored) : null }); }
+    if (method === 'PUT') {
+      if (!u.consent) throw new Err(403, 'צריך לאשר את תנאי הפרטיות');
+      const money = cleanMoney((await body(req, 200_000)).money);
+      await env.MZ.put(k, await seal(env.DATA_KEY, u.username, money));
+      return json({ money });
+    }
+    if (method === 'DELETE') { await env.MZ.delete(k); return json({ ok: true }); }
+  }
 
   let m;
   if ((m = path.match(/^\/api\/deck\/(\d{1,2}\.\d{1,2})$/)) && method === 'GET') {
@@ -123,14 +150,15 @@ async function api(req, env, path) {
     const username = str(b.username, 40).toLowerCase(), name = str(b.name, 80);
     if (!/^[a-z0-9._-]{3,40}$/.test(username) || !name) throw new Err(400, 'שם, ושם משתמשת באנגלית (3 תווים לפחות)');
     const old = await get(env, 'u:' + username);
+    if (!old) await env.MZ.delete('money:' + username);
     if (old && (old.role !== 'student' || !b.reset)) throw new Err(409, 'שם המשתמשת תפוס');
-    await put(env, 'u:' + username, { username, name, role: 'student', v: (old?.v || 0) + 1, pass: await hashPassword(checkPassword(b.password)) });
+    await put(env, 'u:' + username, { username, name, role: 'student', own: false, resetAt: old ? new Date().toISOString() : '', consent: old?.consent || '', v: (old?.v || 0) + 1, pass: await hashPassword(checkPassword(b.password)) });
     return json({ ok: true });
   }
   if ((m = path.match(/^\/api\/admin\/students\/([a-z0-9._-]+)$/)) && method === 'DELETE') {
     const s = await get(env, 'u:' + m[1]);
     if (s?.role !== 'student') throw new Err(404, 'לא נמצאה');
-    await env.MZ.delete('u:' + m[1]); await env.MZ.delete('prog:' + m[1]);
+    await env.MZ.delete('u:' + m[1]); await env.MZ.delete('prog:' + m[1]); await env.MZ.delete('money:' + m[1]);
     return json({ ok: true });
   }
   if (path === '/api/admin/course' && method === 'PUT') {
