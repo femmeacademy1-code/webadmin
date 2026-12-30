@@ -1,0 +1,33 @@
+@font-face{font-family:Yad;font-weight:700;src:url(ploni-yad-bold.woff)}
+@font-face{font-family:Yad;font-weight:400;src:url(ploni-yad.woff2)}
+@font-face{font-family:Ploni;font-weight:400;src:url(ploni-regular.woff)}
+@font-face{font-family:Ploni;font-weight:700;src:url(ploni-bold.woff)}
+*{box-sizing:border-box;margin:0;padding:0;font-kerning:none}
+body{font-family:Ploni,sans-serif;color:#47454d;font-size:18px;line-height:1.55;min-height:100vh;
+background:radial-gradient(460px 520px at 100% 12%,#d9bf9a66,transparent 72%),radial-gradient(500px 540px at 0 88%,#b5dde680,transparent 72%),radial-gradient(380px 380px at 4% -4%,#c6e5ea66,transparent 72%),#fbf6ec;background-attachment:fixed}
+.demo{background:#47454d;color:#fbf6ec;text-align:center;font-size:14px;padding:5px}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 5vw}
+.logo img{width:150px;display:block}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:#47454d;text-decoration:none;padding:6px 14px;border-radius:999px}
+nav a.on{background:#c0e3dd;font-weight:700}
+main{max-width:1060px;margin:0 auto;padding:10px 20px 70px}
+h1,h2,h3{font-family:Yad;line-height:1.2} h1{color:#af6563;font-size:44px;margin:8px 0} h2{color:#af6563;font-size:30px;margin:28px 0 12px} h3{font-size:24px;color:#30726b;margin:14px 0 6px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:#fffaf2;border:2px solid #f0e4cb;border-radius:24px;padding:18px 20px;box-shadow:0 6px 0 #f0e4cb;min-width:0}
+.big{font:700 34px Yad;color:#30726b} .mut{color:#75727c;font-size:15px}
+.btn{display:inline-block;font:700 18px Ploni,sans-serif;background:#af6563;color:#fff;border:0;border-radius:999px;padding:10px 24px;cursor:pointer;text-decoration:none;margin:8px 0 0 8px}
+.btn.alt{background:#30726b} .btn.lite{background:#d9ede8;color:#30726b}
+.bar{height:12px;background:#f0e4cb;border-radius:9px;overflow:hidden;margin:8px 0} .bar i{display:block;height:100%;background:#30726b}
+input,textarea,select{font:inherit;color:inherit;background:#fff;border:2px solid #f0e4cb;border-radius:12px;padding:7px 12px;width:100%}
+label{display:block;margin:8px 0;font-size:16px}
+input[type=checkbox]{width:auto;margin-left:8px}
+.tw{overflow-x:auto;margin:10px 0} table{width:100%;border-collapse:collapse;background:#fffaf2;border-radius:16px;overflow:hidden} th{background:#af6563;color:#fff} td,th{padding:9px 14px;text-align:right;border-bottom:1px solid #f0e4cb}
+a{color:#30726b} ul,ol{padding-right:24px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #f0e4cb}
+.tag{background:#f0e4cb;border-radius:999px;padding:2px 12px;font-size:14px;white-space:nowrap}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;border-radius:18px} .slides .sl{aspect-ratio:16/9;flex:0 0 100%;min-width:0;width:100%;scroll-snap-align:center;border-radius:18px;border:2px solid #f0e4cb}
+.note{background:#d9ede8;color:#30726b;border-radius:18px;padding:12px 18px;margin:14px 0}
+.hero{text-align:center;padding:30px 0} .hero img{width:90px}
+@media(max-width:600px){h1{font-size:34px}}
+form.card{max-width:520px} .err{color:#af6563;font-weight:700;margin-top:8px} textarea{min-height:220px} textarea.short{min-height:90px} .card{margin-bottom:14px} .btn:disabled{opacity:.5;cursor:default}

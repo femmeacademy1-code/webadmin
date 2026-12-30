@@ -1,0 +1,30 @@
+# Test environment for the course system. Never touches the live CMS Worker.
+name: Deploy mezumanot (staging)
+on:
+  push:
+    branches: [claude/mezumanot-staging]
+    paths: ['mezumanot/**', '.github/workflows/deploy-mezumanot.yml']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test mezumanot/test/worker.test.mjs
+      - name: Deploy
+        working-directory: mezumanot
+        run: npx --yes wrangler@4 deploy
+      - name: Set secrets
+        working-directory: mezumanot
+        env:
+          ADMIN: ${{ secrets.CMS_ADMIN_PASSWORD }}
+          BASE: ${{ secrets.CMS_SESSION_SECRET }}
+        run: |
+          # A different signing key from the live site, so a login there is worthless here and the reverse.
+          SESSION=$(printf 'mezumanot:%s' "$BASE" | sha256sum | cut -d' ' -f1)
+          jq -n --arg a "$ADMIN" --arg s "$SESSION" '{ADMIN_PASSWORD:$a, SESSION_SECRET:$s}' | npx --yes wrangler@4 secret bulk
