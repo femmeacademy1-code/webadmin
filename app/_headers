@@ -8,3 +8,11 @@
   Cache-Control: no-cache
 /kit/*
   Cache-Control: no-cache
+/new
+  X-Robots-Tag: noindex, nofollow, noarchive
+/new.html
+  X-Robots-Tag: noindex, nofollow, noarchive
+/femme-v2
+  X-Robots-Tag: noindex, nofollow, noarchive
+/femme-v2.html
+  X-Robots-Tag: noindex, nofollow, noarchive
