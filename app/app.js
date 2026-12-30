@@ -1056,7 +1056,7 @@ async function viewEditor(siteId) {
   let chatList, chatInput, chatSend, chatSel, chatFiles, chatAttach;
   function chatBuild() {
     chatList = h('div', { class: 'chat-list', 'aria-live': 'polite' });
-    chatInput = h('textarea', { rows: 2, placeholder: 'מה לשנות באתר? למשל: הגדילי את הכותרת הראשית', 'aria-label': 'הודעה לעוזר' });
+    chatInput = h('textarea', { rows: 2, placeholder: 'כתבי כאן חופשי מה לשנות, או שאלי שאלה. למשל: הגדילי את הכותרת הראשית', 'aria-label': 'הודעה לעוזר' });
     chatSend = h('button', { class: 'btn primary', type: 'button', onclick: () => chatSubmit() }, 'שליחה');
     chatSel = h('div', { class: 'chat-sel' });
     chatFiles = h('div', { class: 'chat-files' });

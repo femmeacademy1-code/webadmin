@@ -250,6 +250,11 @@ try {
   await pg.locator('.chat-msg.bot button.link').last().click();
   await pg.waitForTimeout(500);
   ok(await fr.locator('[data-cms-add="video"]').count() === 0 && await fr.locator('h2').evaluateAll((l) => l.every((e) => getComputedStyle(e).display !== 'none')), 'chat: undo brings back the deleted element and removes the inserted media');
+  // a short window: the message box must stay on screen (it used to sit below the fold, so the chat looked like it had no input)
+  await pg.setViewportSize({ width: 1200, height: 520 }); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => { const t = document.querySelector('.chat-box textarea').getBoundingClientRect(), p = document.querySelector('.insp-body').getBoundingClientRect(); return t.top >= p.top - 1 && t.bottom <= p.bottom + 1 && t.bottom <= innerHeight + 1; }), 'chat (short window): the message box is visible without scrolling');
+  await shot('05c-chat-short-window');
+  await pg.setViewportSize({ width: 1440, height: 900 }); await pg.waitForTimeout(300);
   await pg.click('.insp-tabs button:has-text("עריכה")');
 
   /* drag & drop: pull a tile from the add block onto the page; it lands before/after the block under the pointer */
@@ -309,7 +314,11 @@ try {
   ok(true, 'shortcut: Escape clears the selection');
 
   /* picture slot (round avatar) beside a text */
-  await fr.locator('.hero h2').first().click({ force: true });
+  for (let i = 0; i < 4; i++) {                                    // selecting can be missed while the page is still re-laying out
+    await fr.locator('.hero h2').first().scrollIntoViewIfNeeded();
+    await fr.locator('.hero h2').first().click({ force: true });
+    try { await pg.waitForSelector('.insp-body textarea', { timeout: 2500 }); break; } catch { /* try again */ }
+  }
   await pg.waitForSelector('.insp-body textarea', { timeout: 8000 });
   await pg.click('button:has-text("עיגול תמונה ליד הטקסט")');
   await fr.locator('.hero h2 > img[data-cms-add="avatar"]').waitFor({ timeout: 8000 });
@@ -870,6 +879,15 @@ try {
   ok(await mp.evaluate(() => { const r = document.querySelector('#pg-panel').getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1 && document.documentElement.scrollWidth <= innerWidth; }), 'pages panel (phone): opens as an overlay inside the screen with no sideways scroll');
   await mp.screenshot({ path: path.join(OUT, '09b-pages-panel-mobile.png') });
   await mp.click('#pg-panel .pg-main >> nth=0');
+  if (await mp.locator('.insp-tabs button:has-text("צ\'אט")').count()) {
+    await mp.click('.insp-tabs button:has-text("צ\'אט")');
+    await mp.waitForSelector('.chat-box textarea');
+    await mp.waitForTimeout(300);
+    ok(await mp.evaluate(() => { const t = document.querySelector('.chat-box textarea').getBoundingClientRect(), p = document.querySelector('.insp-body').getBoundingClientRect(); return t.top >= p.top - 1 && t.bottom <= p.bottom + 1 && t.bottom <= innerHeight + 1; }), 'chat (phone): the message box is visible without scrolling');
+    await mp.screenshot({ path: path.join(OUT, '09c-chat-mobile.png') });
+    await mp.click('.insp-tabs button:has-text("עריכה")');
+  }
+
   ok(!(await mp.locator('#pg-panel').isVisible()), 'pages panel (phone): choosing a page closes the panel');
   await mfr.locator('.hero h1').evaluate((e) => { e.scrollIntoView(); e.click(); });
   await mp.waitForTimeout(500);
