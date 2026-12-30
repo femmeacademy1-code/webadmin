@@ -335,13 +335,76 @@ async function putEdits(req, env, s, site) {
   const files = [{ path, text: JSON.stringify(edits, null, 2) + '\n' }];
   images.forEach((im) => files.push({ path: p(site, im.path), base64: im.base64 }));
 
-  // Defence in depth: whatever happens above, only these two locations may ever be written.
+  // Pages whose search / sharing settings changed get them written into their <head>.
+  let beforeEdits = EMPTY_EDITS;
+  try { beforeEdits = cur ? validateEdits(JSON.parse(cur.text)) : EMPTY_EDITS; } catch { /* treat as empty */ }
+  const seoFiles = new Set();
+  for (const page of new Set([...Object.keys(edits.pages), ...Object.keys(beforeEdits.pages)])) {
+    if (!allPages(site).includes(page)) continue;
+    const a = JSON.stringify((edits.pages[page] || {}).seo || null), b0 = JSON.stringify((beforeEdits.pages[page] || {}).seo || null);
+    if (a === b0) continue;
+    const f = await gh.getFile(site.repo, p(site, page), site.branch);
+    if (!f) continue;
+    const html = applySeoHtml(f.text, (edits.pages[page] || {}).seo, site.url);
+    if (html !== f.text) { files.push({ path: p(site, page), text: html }); seoFiles.add(page); }
+  }
+
+  // Defence in depth: whatever happens above, only the edits file, the uploads and the <head> of a page whose search settings changed may be written.
   for (const f of files) {
     const rel = site.root ? f.path.slice(site.root.length + 1) : f.path;
-    if (rel !== EDITS_PATH && !rel.startsWith('cms/uploads/')) throw new HttpError(403, 'כתיבה לנתיב זה אסורה');
+    if (rel !== EDITS_PATH && !rel.startsWith('cms/uploads/') && !seoFiles.has(rel)) throw new HttpError(403, 'כתיבה לנתיב זה אסורה');
   }
   const res = await gh.commit(site.repo, site.branch, files, `עדכון תוכן מהמערכת – ${s.name} (${s.username})`);
   return json({ ok: true, sha: res.blobs[path], edits });   // the normalised document, so the editor can verify the live site against it
+}
+
+
+/* ---------------- search & sharing settings written into the page file ---------------- */
+const escAttr = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SEO_BLOCK = /<!-- cms-seo:start ([^>]*?) -->[\s\S]*?<!-- cms-seo:end -->\n?/;
+/** Removes our block and puts back what it replaced (the original title and tags), so the file returns exactly as it was. */
+export function stripSeo(html) {
+  const m = html.match(SEO_BLOCK);
+  if (!m) return html;
+  let orig = {};
+  try { orig = JSON.parse(decodeURIComponent(m[1])); } catch { /* damaged block: just remove it */ }
+  let out = html.replace(m[0], '');
+  if (typeof orig.title === 'string') out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${orig.title}</title>`);
+  for (const [k, tag] of Object.entries(orig.r || {})) out = out.replace(new RegExp(`<meta data-cms-seo="${k.replace(/[^\w-]/g, '')}"[^>]*>`), () => tag);
+  return out;
+}
+/** Writes a page's search / sharing settings into its <head> (title, description, share image, noindex), reversibly:
+ *  a tag the page already has is replaced where it stands, a new one goes into a marked block before </head>. */
+export function applySeoHtml(html, seo, siteUrl) {
+  let out = stripSeo(html);
+  if (!seo || !Object.keys(seo).length) return out;
+  const tags = [], saved = { title: null, r: {} };
+  const meta = (key, attrName, attrVal, content) => {
+    const re = new RegExp(`<meta\\s+${attrName}=["']${attrVal}["'][^>]*>`, 'i');
+    const m = out.match(re);
+    if (m) { saved.r[key] = m[0]; out = out.replace(re, () => `<meta data-cms-seo="${key}" ${attrName}="${attrVal}" content="${escAttr(content)}">`); }
+    else tags.push(`<meta ${attrName}="${attrVal}" content="${escAttr(content)}">`);
+  };
+  if (seo.title) {
+    const t = out.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (t) { saved.title = t[1]; out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${escAttr(seo.title)}</title>`); }
+    else tags.push(`<title>${escAttr(seo.title)}</title>`);
+    meta('ogt', 'property', 'og:title', seo.title);
+  }
+  if (seo.desc) { meta('desc', 'name', 'description', seo.desc); meta('ogd', 'property', 'og:description', seo.desc); }
+  if (seo.image) {
+    let img = seo.image;
+    try { img = new URL(seo.image, siteUrl.endsWith('/') ? siteUrl : siteUrl + '/').href; } catch { /* keep as given */ }
+    meta('ogi', 'property', 'og:image', img); meta('twc', 'name', 'twitter:card', 'summary_large_image');
+  }
+  if (seo.noindex) meta('rob', 'name', 'robots', 'noindex, nofollow');
+  if (!tags.length && saved.title == null && !Object.keys(saved.r).length) return out;
+  const block = tags.length ? `<!-- cms-seo:start ${encodeURIComponent(JSON.stringify(saved))} -->\n${tags.join('\n')}\n<!-- cms-seo:end -->\n` : '';
+  if (!tags.length) {                // everything was replaced in place: keep the restore data in a one-line marker
+    const mark = `<!-- cms-seo:start ${encodeURIComponent(JSON.stringify(saved))} -->\n<!-- cms-seo:end -->\n`;
+    return /<\/head>/i.test(out) ? out.replace(/<\/head>/i, () => mark + '</head>') : out;
+  }
+  return /<\/head>/i.test(out) ? out.replace(/<\/head>/i, () => block + '</head>') : out;
 }
 
 /** Locked page: keep everything that is already stored, accept only text changes (t / n) from the client. */
@@ -349,6 +412,7 @@ function textOnlyMerge(old, neu) {
   const o = old || { els: {} }, n = neu || { els: {} };
   const out = { els: {} };
   if (o.layout && o.layout.length) out.layout = o.layout;
+  if (o.seo) out.seo = o.seo;                 // search settings are not a client's to change on a locked page
   for (const key of new Set([...Object.keys(o.els || {}), ...Object.keys(n.els || {})])) {
     const os = (o.els || {})[key] || {}, ns = (n.els || {})[key] || {};
     const m = {};
@@ -391,9 +455,9 @@ async function createPage(req, env, site) {
   }
   if (!file || !PAGE_KEY.test(file) || file.includes('..')) throw new HttpError(500, 'לא ניתן ליצור שם קובץ לעמוד');
 
-  const html = src.text.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${escHtml(title)}</title>`);
+  const html = stripSeo(src.text).replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${escHtml(title)}</title>`);
   const edits = await readEdits(gh, site);
-  if (edits.pages[from]) edits.pages[file] = JSON.parse(JSON.stringify(edits.pages[from]));   // the copy starts with the same edits
+  if (edits.pages[from]) { edits.pages[file] = JSON.parse(JSON.stringify(edits.pages[from])); delete edits.pages[file].seo; }   // the copy starts with the same edits, but its own search settings
   await gh.commit(site.repo, site.branch, [
     { path: p(site, file), text: html },
     { path: p(site, EDITS_PATH), text: JSON.stringify(edits, null, 2) + '\n' },
@@ -425,6 +489,7 @@ async function renamePage(req, env, site) {
   const nav = edits.global && edits.global.nav;                        // menu settings follow the page
   if (nav) {
     if (nav.hide) nav.hide = nav.hide.map((x) => (x === file ? next : x));
+    if (nav.order) nav.order = nav.order.map((x) => (x === file ? next : x));
     if (nav.add) nav.add = nav.add.map((a) => (a.page === file ? { ...a, page: next } : a));
     if (nav.rename && nav.rename[file] != null) { nav.rename[next] = nav.rename[file]; delete nav.rename[file]; }
   }
@@ -447,9 +512,11 @@ async function deletePage(env, site, file) {
   const nav = edits.global && edits.global.nav;      // the deleted page must not stay in the site menu
   if (nav) {
     if (nav.hide) nav.hide = nav.hide.filter((x) => x !== file);
+    if (nav.order) nav.order = nav.order.filter((x) => x !== file);
     if (nav.add) nav.add = nav.add.filter((a) => a.page !== file);
     if (nav.rename) delete nav.rename[file];
     if (!(nav.hide || []).length) delete nav.hide;
+    if (!(nav.order || []).length) delete nav.order;
     if (!(nav.add || []).length) delete nav.add;
     if (nav.rename && !Object.keys(nav.rename).length) delete nav.rename;
     if (!Object.keys(nav).length) delete edits.global.nav;

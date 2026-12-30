@@ -47,7 +47,7 @@
   var editingEl = null;       // element currently being typed in (never re-applied)
   var applying = false;
   var palette = [];
-  var KIT_VERSION = 18;   // 2: formatting + structure edits · 3: copies of scroll-reveal elements stay visible · 4: add elements · 5: boxes, corner radius, borders, shadows, image shapes + crop · 6: columns, gap, padding, size · 7: text spacing (line height, letter spacing, margin above) · 8: exact font sizes (desktop + separate phone size), font weight · 9: html sections (chat), optional sections, outline for the chat  · 10: Enter adds a line break in inline editing · 11: same, from phone keyboards · 12: drag & drop of new elements onto the page · 13: picture slot beside text (avatar) · 14: drag an added element to move it · 15: the page scrolls while dragging near its edge · 16: keyboard shortcuts · 17: delete an element for good, uploaded video files · 18: site menu (hide pages from it, add pages to it)
+  var KIT_VERSION = 19;   // 2: formatting + structure edits · 3: copies of scroll-reveal elements stay visible · 4: add elements · 5: boxes, corner radius, borders, shadows, image shapes + crop · 6: columns, gap, padding, size · 7: text spacing (line height, letter spacing, margin above) · 8: exact font sizes (desktop + separate phone size), font weight · 9: html sections (chat), optional sections, outline for the chat  · 10: Enter adds a line break in inline editing · 11: same, from phone keyboards · 12: drag & drop of new elements onto the page · 13: picture slot beside text (avatar) · 14: drag an added element to move it · 15: the page scrolls while dragging near its edge · 16: keyboard shortcuts · 17: delete an element for good, uploaded video files · 18: site menu (hide pages from it, add pages to it) · 19: menu items of any kind (anchors too) renamed / hidden / reordered, drag any element to another place, floating toolbar on the selected element, search & sharing settings per page
   var STAMP = 'data-cms-p', CID = 'data-cms-id';   // original-path stamp / id of a duplicated block
   var stamped = false;
   var layoutDone = {};                              // op index -> applied
@@ -328,7 +328,7 @@
     origOrder.forEach(function (nodes, p) {
       var known = new Set(nodes);
       var extras = Array.prototype.filter.call(p.childNodes, function (n) { return !known.has(n); });   // added later by the page's own JS
-      nodes.forEach(function (n) { if (n.parentNode === p) p.appendChild(n); });
+      nodes.forEach(function (n) { if (n.parentNode) p.appendChild(n); });    // also puts back elements that were dragged to another parent
       extras.forEach(function (n) { p.appendChild(n); });
     });
     origOrder.clear();
@@ -671,6 +671,13 @@
     if (op.op === 'remove' && (!el || !el.parentNode)) return true;   // already gone
     if (!el || !el.parentNode) return false;
     if (op.op === 'show') return true;                        // handled by applyOptional(): the section is simply not hidden
+    if (op.op === 'place') {
+      var ref = resolve(op.ref);
+      if (!ref || !ref.parentNode || ref === el || el.contains(ref)) return true;
+      remember(el.parentNode); remember(ref.parentNode);
+      ref.parentNode.insertBefore(el, op.before ? ref : ref.nextSibling);
+      return true;
+    }
     if (op.op === 'move') {
       var sib = visibleSibling(el, op.dir);
       if (!sib) return true;
@@ -703,9 +710,10 @@
   }
 
 
-  /* ---------- site menu: hide pages from it / add pages to it (edits.global.nav) ----------
-   * A "menu" is any <nav> (or role=navigation, or the header when the page has no nav) with 2+ links to site pages.
-   * Hiding sets an attribute (display:none); adding clones the last menu item. Both are rebuilt on every apply. */
+  /* ---------- site menu (edits.global.nav): hide / rename / reorder its items, add pages to it ----------
+   * A "menu" is a <nav> (or role=navigation, or the header when the page has no nav) with 2+ text links, footers excluded.
+   * Every link is an item with a stable key: the page file ("about.html"), an anchor ("#team") or the full address.
+   * Everything is rebuilt on each apply, so removing a setting restores the original menu. */
   var NAVATTR = 'data-cms-nav';
   function pageOfHref(href) {
     if (!href || href.charAt(0) === '#') return null;
@@ -718,28 +726,47 @@
       return /\.html?$/i.test(rel) ? rel : null;
     } catch (e) { return null; }
   }
+  function linkKey(a) {
+    var raw = (a.getAttribute('href') || '').trim();
+    if (!raw || /^\s*(javascript|data|vbscript):/i.test(raw)) return null;
+    return pageOfHref(raw) || raw.slice(0, 300);
+  }
+  var linkText = function (a) { return (a.textContent || '').replace(/\s+/g, ' ').trim(); };
   function navMenus() {
     var found = [], cands = Array.prototype.slice.call(document.querySelectorAll('nav,[role="navigation"]'));
     if (!cands.length) cands = Array.prototype.slice.call(document.querySelectorAll('header'));
     cands.forEach(function (c) {
-      if (c.closest('[data-cms-ui]') || c.hasAttribute(NAVATTR)) return;
-      var links = Array.prototype.filter.call(c.querySelectorAll('a[href]'), function (a) { return !a.closest('[' + NAVATTR + '="added"]') && pageOfHref(a.getAttribute('href')); });
-      if (links.length >= 2) found.push({ el: c, links: links, footer: !!c.closest('footer') });
+      if (c.closest('[data-cms-ui]') || c.closest('footer') || c.tagName === 'FOOTER') return;
+      var links = Array.prototype.filter.call(c.querySelectorAll('a[href]'), function (a) { return !a.closest('[' + NAVATTR + '="added"]') && linkKey(a) && linkText(a); });
+      if (links.length >= 2) found.push({ el: c, links: links });
     });
     return found;
+  }
+  // Other copies of menu links (a mobile drawer, a duplicate list in the header): same hide / rename / order, grouped by their list.
+  function navMirrors(menus) {
+    var keys = {}, groups = [];
+    menus.forEach(function (m) { m.links.forEach(function (a) { keys[linkKey(a)] = 1; }); });
+    Array.prototype.forEach.call(document.querySelectorAll('header a[href],[class*="menu"] a[href],[id*="menu"] a[href],[class*="drawer"] a[href],[class*="mobile"] a[href]'), function (a) {
+      if (!linkText(a) || a.closest('footer') || a.closest('[data-cms-ui]') || a.closest('[' + NAVATTR + '="added"]')) return;
+      if (menus.some(function (m) { return m.el.contains(a); })) return;
+      var k = linkKey(a); if (!k || !keys[k]) return;
+      var box = a.closest('ul,ol') || a.parentNode, g = groups.filter(function (x) { return x.el === box; })[0];
+      if (!g) groups.push(g = { el: box, links: [], mirror: true });
+      if (g.links.indexOf(a) < 0) g.links.push(a);
+    });
+    return groups;
   }
   function navItemOf(a, menu) {
     var li = a.closest('li');
     return li && menu.contains(li) && li.querySelectorAll('a[href]').length === 1 ? li : a;
   }
-  // The menu as the site has it (before our changes): [{file,label}], for the editor's pages panel.
+  // The menu as the site has it (before our changes), for the editor's pages panel: [{key,label,file}]
   function navItems() {
     var seen = {}, out = [];
     navMenus().forEach(function (m) {
-      if (m.footer) return;
       m.links.forEach(function (a) {
-        var f = pageOfHref(a.getAttribute('href'));
-        if (!seen[f]) { seen[f] = 1; out.push({ file: f, label: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) }); }
+        var k = linkKey(a);
+        if (!seen[k]) { seen[k] = 1; out.push({ key: k, label: linkText(a).slice(0, 40), file: pageOfHref(a.getAttribute('href')) }); }
       });
     });
     return out;
@@ -755,38 +782,102 @@
   function restoreLinkTexts() {
     Array.prototype.forEach.call(document.querySelectorAll('a'), function (a) { if (a.__cmsRen) { a.__cmsRen[0].nodeValue = a.__cmsRen[1]; a.__cmsRen = null; } });
   }
+  // Puts the items of one group (same parent) into the wanted order, keeping every other sibling where it is.
+  function permute(items, wanted) {
+    var marks = items.map(function (it) { var c = document.createComment(''); it.parentNode.insertBefore(c, it); return c; });
+    wanted.forEach(function (it, i) { marks[i].parentNode.insertBefore(it, marks[i]); });
+    marks.forEach(function (c) { c.parentNode && c.parentNode.removeChild(c); });
+  }
+  var navOrig = [];                         // [parent, items in their original order] for groups we reordered
+  function restoreNavOrder() {
+    navOrig.forEach(function (g) {
+      var cur = g[1].filter(function (it) { return it.parentNode === g[0]; });
+      var inDom = Array.prototype.filter.call(g[0].children, function (c) { return cur.indexOf(c) >= 0; });
+      if (inDom.length === cur.length) permute(inDom, cur);
+    });
+    navOrig = [];
+  }
   function applyNav(nav) {
+    restoreNavOrder();
     restoreLinkTexts();
     Array.prototype.forEach.call(document.querySelectorAll('[' + NAVATTR + '="added"]'), function (n) { n.parentNode && n.parentNode.removeChild(n); });
     Array.prototype.forEach.call(document.querySelectorAll('[' + NAVATTR + '="hidden"]'), function (n) { n.removeAttribute(NAVATTR); });
     var st = document.getElementById('cms-nav-css');
-    if (!nav || (!(nav.hide || []).length && !(nav.add || []).length && !Object.keys(nav.rename || {}).length)) { if (st) st.remove(); return; }
+    nav = nav || {};
+    var hide = nav.hide || [], add = nav.add || [], ren = nav.rename || {}, order = nav.order || [];
+    if (!hide.length && !add.length && !Object.keys(ren).length && !order.length) { if (st) st.remove(); return; }
     if (!st) { st = document.createElement('style'); st.id = 'cms-nav-css'; st.textContent = '[' + NAVATTR + '="hidden"]{display:none!important}'; (document.head || document.documentElement).appendChild(st); }
-    var hide = nav.hide || [], add = nav.add || [], ren = nav.rename || {};
-    navMenus().forEach(function (m) {
+    function reorder(m) {                             // items that share a parent follow the saved order; every other sibling stays put
+      if (!order.length) return;
+      var groups = [];
+      Array.prototype.forEach.call(m.mirror ? m.links : m.el.querySelectorAll('a[href]'), function (a) {
+        var k = linkKey(a);
+        if (!k || !linkText(a)) return;
+        var it = navItemOf(a, m.el);
+        var g = groups.filter(function (x) { return x.p === it.parentNode; })[0];
+        if (!g) groups.push(g = { p: it.parentNode, items: [], keys: [] });
+        if (g.items.indexOf(it) < 0) { g.items.push(it); g.keys.push(k); }
+      });
+      groups.forEach(function (g) {
+        if (g.items.length < 2) return;
+        var idx = g.keys.map(function (k, i) { var o = order.indexOf(k); return { it: g.items[i], o: o < 0 ? 1e6 + i : o }; });
+        var wanted = idx.slice().sort(function (x, y) { return x.o - y.o; }).map(function (x) { return x.it; });
+        if (wanted.some(function (it, i) { return it !== g.items[i]; })) { navOrig.push([g.p, g.items.slice()]); permute(g.items, wanted); }
+      });
+    }
+    var menus = navMenus(), all = menus.concat(navMirrors(menus));
+    all.forEach(function (m) {
       m.links.forEach(function (a) {
-        var f = pageOfHref(a.getAttribute('href'));
-        if (hide.indexOf(f) >= 0) navItemOf(a, m.el).setAttribute(NAVATTR, 'hidden');
-        if (ren[f] && typeof ren[f] === 'string') setLinkText(a, ren[f].slice(0, 40));
+        var k = linkKey(a);
+        if (hide.indexOf(k) >= 0) navItemOf(a, m.el).setAttribute(NAVATTR, 'hidden');
+        if (ren[k] && typeof ren[k] === 'string') setLinkText(a, ren[k].slice(0, 40));
       });
-      if (m.footer || !add.length) return;
-      var have = {}; m.links.forEach(function (a) { have[pageOfHref(a.getAttribute('href'))] = 1; });
-      var last = navItemOf(m.links[m.links.length - 1], m.el);
-      add.forEach(function (it) {
-        if (have[it.page] || !it.label || !safeHref(it.page)) return;
-        var c = last.cloneNode(true), a = c.tagName === 'A' ? c : c.querySelector('a[href]');
-        if (!a) return;
-        [c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (n) {
-          n.removeAttribute(STAMP); n.removeAttribute(CID); n.removeAttribute(NAVATTR); n.removeAttribute('id'); n.removeAttribute('aria-current');
-          if (n.className && typeof n.className === 'string') n.className = n.className.replace(/(^|\s)[\w-]*(active|current|selected)[\w-]*/gi, ' ').trim();
+      if (!m.mirror) {
+        var have = {}; m.links.forEach(function (a) { have[linkKey(a)] = 1; });
+        var plain = m.links.filter(function (a) { return !/(^|[\s_-])(btn|button|cta)([\s_-]|$)/i.test(a.className || ''); });      // a new item looks like a menu link, never like the call-to-action button
+        var last = navItemOf((plain.length ? plain : m.links)[(plain.length ? plain : m.links).length - 1], m.el);
+        add.forEach(function (it) {
+          if (have[it.page] || !it.label || !safeHref(it.page)) return;
+          var c = last.cloneNode(true), a = c.tagName === 'A' ? c : c.querySelector('a[href]');
+          if (!a) return;
+          [c].concat(Array.prototype.slice.call(c.querySelectorAll('*'))).forEach(function (n) {
+            n.removeAttribute(STAMP); n.removeAttribute(CID); n.removeAttribute(NAVATTR); n.removeAttribute('id'); n.removeAttribute('aria-current');
+            if (n.className && typeof n.className === 'string') n.className = n.className.replace(/(^|\s)[\w-]*(active|current|selected)[\w-]*/gi, ' ').trim();
+          });
+          a.setAttribute('href', new URL(it.page, SITE_BASE).href);
+          a.__cmsRen = null; setLinkText(a, it.label);
+          c.setAttribute(NAVATTR, 'added');
+          last.parentNode.insertBefore(c, last.nextSibling);
+          last = c; have[it.page] = 1;
         });
-        a.setAttribute('href', new URL(it.page, SITE_BASE).href);
-        a.__cmsRen = null; setLinkText(a, it.label);
-        c.setAttribute(NAVATTR, 'added');
-        last.parentNode.insertBefore(c, last.nextSibling);
-        last = c; have[it.page] = 1;
-      });
+      }
+      reorder(m);
     });
+  }
+
+  /* ---------- search / sharing settings of the page (edits.pages[page].seo): title, description, share image, noindex ----------
+   * The editor's server also writes these into the page file on publish (so crawlers that do not run scripts see them);
+   * the kit keeps the live page and the editor preview in step. */
+  var origTitle = null;
+  function seoMeta(attr, name, content) {
+    var m = document.head.querySelector('meta[' + attr + '="' + name + '"]');
+    if (!content) { if (m && m.hasAttribute('data-cms-seo')) m.remove(); else if (m && m.__cmsSeoOrig != null) { m.setAttribute('content', m.__cmsSeoOrig); m.__cmsSeoOrig = null; } return; }
+    if (!m) { m = document.createElement('meta'); m.setAttribute(attr, name); m.setAttribute('data-cms-seo', ''); document.head.appendChild(m); }
+    else if (!m.hasAttribute('data-cms-seo') && m.__cmsSeoOrig == null) m.__cmsSeoOrig = m.getAttribute('content') || '';
+    m.setAttribute('content', content);
+  }
+  function applySeo(seo) {
+    if (!document.head) return;
+    seo = seo || {};
+    if (origTitle == null) origTitle = document.title;
+    document.title = seo.title || origTitle;
+    var img = seo.image ? resolveSrc(seo.image) : '';
+    seoMeta('name', 'description', seo.desc);
+    seoMeta('property', 'og:title', seo.title);
+    seoMeta('property', 'og:description', seo.desc);
+    seoMeta('property', 'og:image', img);
+    seoMeta('name', 'twitter:card', img ? 'summary_large_image' : '');
+    seoMeta('name', 'robots', seo.noindex ? 'noindex, nofollow' : '');
   }
 
   function applyAll(revert) {
@@ -806,6 +897,7 @@
       applyColors((edits.global || {}).colors);
       applyFonts((edits.global || {}).fonts);
       applyNav((edits.global || {}).nav);
+      applySeo(pg.seo);
     } finally {
       szFlush();
       applying = false;
@@ -1072,6 +1164,7 @@
   /* Moving an element that was added in the editor: press on it while it is selected and drag it to another place; it lands before/after the block under the pointer. */
   var mv = null, swallowClick = false;
   document.addEventListener('pointerdown', function (e) {
+    if (e.button === 0 && selEl && e.target.closest && e.target.closest('[data-cms-drag]')) { mv = { x: e.clientX, y: e.clientY, on: false, any: true }; e.preventDefault(); return; }
     if (e.button !== 0 || editingEl || !selEl || !selEl.hasAttribute(CID) || !selEl.contains(e.target)) return;
     mv = { x: e.clientX, y: e.clientY, on: false };
   }, true);
@@ -1092,7 +1185,7 @@
     if (!m.on) return;
     var t2 = dropTarget(e.clientX, e.clientY); m.t = t2 && !selEl.contains(t2.el) ? t2 : null;      // re-evaluated: the page may have scrolled meanwhile
     swallowClick = true; setTimeout(function () { swallowClick = false; }, 0);
-    if (m.t && selEl) send({ type: 'cms-move-added', id: selEl.getAttribute(CID), key: m.t.key, before: m.t.before });
+    if (m.t && selEl) send(m.any ? { type: 'cms-move-el', key: pathOf(selEl), ref: m.t.key, before: m.t.before } : { type: 'cms-move-added', id: selEl.getAttribute(CID), key: m.t.key, before: m.t.before });
   }, true);
   document.addEventListener('click', function (e) { if (swallowClick) { e.preventDefault(); e.stopPropagation(); } }, true);
   var lastUnit = null;
@@ -1166,6 +1259,41 @@
   }
   var origSelect = select;
   select = function (u, programmatic) { lastUnit = u; origSelect(u, programmatic); };
+
+  /* ---------- floating toolbar on the selected element: drag handle, duplicate, up, down, delete ---------- */
+  var tb = null;
+  function toolbar() {
+    if (tb) return tb;
+    tb = document.createElement('div');
+    tb.setAttribute('data-cms-ui', '');
+    tb.style.cssText = 'position:fixed;z-index:2147483645;display:none;gap:2px;padding:3px;background:#2b2b2b;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:600 14px/1 system-ui,Arial;direction:rtl;user-select:none';
+    [['drag', '✥', 'גרירה למיקום אחר'], ['dup', '⎘', 'שכפול האלמנט'], ['up', '↑', 'הזזה למעלה'], ['down', '↓', 'הזזה למטה'], ['del', '🗑', 'מחיקה']].forEach(function (b) {
+      var x = document.createElement('button');
+      x.type = 'button'; x.textContent = b[1]; x.title = b[2]; x.setAttribute('aria-label', b[2]); x.setAttribute('data-act', b[0]);
+      x.style.cssText = 'all:unset;box-sizing:border-box;width:30px;height:28px;display:grid;place-items:center;color:#fff;border-radius:6px;cursor:' + (b[0] === 'drag' ? 'grab' : 'pointer');
+      if (b[0] === 'drag') x.setAttribute('data-cms-drag', '');
+      x.addEventListener('mouseenter', function () { x.style.background = '#B85150'; });
+      x.addEventListener('mouseleave', function () { x.style.background = ''; });
+      x.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      if (b[0] !== 'drag') x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); send({ type: 'cms-action', action: b[0] }); });
+      tb.appendChild(x);
+    });
+    document.documentElement.appendChild(tb);
+    return tb;
+  }
+  function placeToolbar() {
+    var t = toolbar();
+    if (!selEl || editingEl || !selEl.isConnected || !(selEl.offsetWidth || selEl.offsetHeight)) { t.style.display = 'none'; return; }
+    var r = selEl.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { t.style.display = 'none'; return; }
+    t.style.display = 'flex';
+    var w = t.offsetWidth || 160, top = r.top - 38 >= 4 ? r.top - 38 : Math.min(innerHeight - 36, r.bottom + 6);
+    t.style.top = top + 'px';
+    t.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.right - w)) + 'px';
+  }
+  setInterval(placeToolbar, 100);
+  var origSelect2 = select;
+  select = function (u, programmatic) { origSelect2(u, programmatic); placeToolbar(); };      // hide / move it at once, not at the next tick
 
   domReady().then(function () {
     stampAll();

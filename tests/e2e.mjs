@@ -213,7 +213,7 @@ try {
   const fs61 = await fr.locator('.hero h1').evaluate((e) => [Math.round(parseFloat(getComputedStyle(e).fontSize)), e.getAttribute('data-cms-p'), e.id]);
   ok(fs61[0] === 61, 'chat: edit_element action applied live (font size 61) got ' + fs61.join(','));
   ok(await pg.locator('#chip').getAttribute('data-s') === 'dirty', 'chat: change is unsaved until published');
-  ok(aiSeen.length === 1 && aiSeen[0].model && aiSeen[0].tools.length === 13, 'chat: model call carries the tools');
+  ok(aiSeen.length === 1 && aiSeen[0].model && aiSeen[0].tools.length === 16, 'chat: model call carries the tools');
   aiMode = 'section';
   await pg.fill('.chat-box textarea', 'תוסיפי קטע המלצות');
   await pg.click('.chat-box button.primary');
@@ -255,9 +255,11 @@ try {
   /* drag & drop: pull a tile from the add block onto the page; it lands before/after the block under the pointer */
   if (await pg.locator('#deselect').count()) await pg.click('#deselect');
   await pg.waitForSelector('button.addtile:has-text("מפריד")');
-  const tileBox = await pg.locator('button.addtile:has-text("מפריד")').boundingBox();
-  await fr.locator('.hero h2').scrollIntoViewIfNeeded();
-  const h2Box = await fr.locator('.hero h2').boundingBox();
+  await pg.waitForTimeout(1500);                                  // the chat steps above finish uploads / re-render asynchronously
+  const waitBox = async (loc) => { for (let i = 0; i < 40; i++) { const b = await loc.boundingBox(); if (b) return b; await pg.waitForTimeout(250); } throw new Error('no box for ' + loc); };
+  await fr.locator('.hero h2').first().scrollIntoViewIfNeeded();
+  const tileBox = await waitBox(pg.locator('button.addtile:has-text("מפריד")'));
+  const h2Box = await waitBox(fr.locator('.hero h2').first());
   await pg.mouse.move(tileBox.x + tileBox.width / 2, tileBox.y + tileBox.height / 2);
   await pg.mouse.down();
   await pg.mouse.move(tileBox.x + 40, tileBox.y + 40, { steps: 3 });
@@ -716,10 +718,10 @@ try {
   ok(!/false|null|undefined/.test(await pg.locator('#pg-panel').innerText()), 'pages panel: no stray "false" text');
   ok((await pg.locator('#pg-panel .pg-item.on').innerText()).includes('בית') || (await pg.locator('#pg-panel .pg-item.on .pg-main').getAttribute('aria-current')) === 'page', 'pages panel: the open page is highlighted');
   const menuRow = pg.locator('#pg-panel .pg-item', { hasText: 'Terms two' });
-  ok(/מוסתר מהתפריט/.test(await menuRow.innerText()), 'pages panel: a page that is not in the menu says so');
+  ok(/לא בתפריט/.test(await menuRow.innerText()), 'pages panel: a page that is not in the menu says so');
   await menuRow.locator('.pg-eye').click();
-  await fr.locator('[data-cms-nav="added"]').waitFor({ timeout: 8000 });
-  ok(/Terms two/.test(await fr.locator('[data-cms-nav="added"]').innerText()) && (await fr.locator('[data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-two.html'), 'pages panel: adding a page to the menu shows a link to it in the live site');
+  await fr.locator('.site-menu [data-cms-nav="added"]').waitFor({ timeout: 8000 });
+  ok(/Terms two/.test(await fr.locator('.site-menu [data-cms-nav="added"]').innerText()) && (await fr.locator('.site-menu [data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-two.html'), 'pages panel: adding a page to the menu shows a link to it in the live site');
   await pg.locator('#pg-panel .pg-item', { hasText: 'בית' }).locator('.pg-eye').click();
   await pg.waitForTimeout(400);
   ok(await fr.locator('.site-menu a[href="index.html"]').isHidden(), 'pages panel: hiding a page removes its link from the live menu');
@@ -747,9 +749,9 @@ try {
   await pg.fill('#ps-label', 'תקנון חדש'); await pg.fill('#ps-slug', 'terms-new');
   await pg.click('dialog[open] button:has-text("שמירה")');
   await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 20000 });
-  await fr.locator('[data-cms-nav="added"]').waitFor({ timeout: 8000 });
-  await fr.locator('[data-cms-nav="added"]').filter({ hasText: 'תקנון חדש' }).waitFor({ timeout: 8000 });
-  ok((await fr.locator('[data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-new.html'), 'page settings: the menu shows the new name and points at the new address');
+  await fr.locator('.site-menu [data-cms-nav="added"]').waitFor({ timeout: 8000 });
+  await fr.locator('.site-menu [data-cms-nav="added"]').filter({ hasText: 'תקנון חדש' }).waitFor({ timeout: 8000 });
+  ok((await fr.locator('.site-menu [data-cms-nav="added"] a').getAttribute('href')).endsWith('/terms-new.html'), 'page settings: the menu shows the new name and points at the new address');
   ok(fs.existsSync(path.join(SITE, 'terms-new.html')) && !fs.existsSync(path.join(SITE, 'terms-two.html')), 'page settings: the page file moved to the new address');
   await pubWait();
   const navNow = JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav;
@@ -768,7 +770,76 @@ try {
   await pubWait();
   ok(fs.existsSync(path.join(SITE, 'terms-two.html')) && !fs.existsSync(path.join(SITE, 'terms-new.html')), 'page settings: the address can be changed back');
 
+  /* menu tab: the site's own menu (in-page links too) can be renamed, hidden and reordered */
+  await pg.click('#pg-panel .pg-tabs button:has-text("תפריט האתר")');
+  await pg.waitForSelector('#pg-panel .mn-item');
+  const mnames = await pg.locator('#pg-panel .mn-item b').allInnerTexts();
+  ok(mnames.includes('למה אנחנו') && mnames.includes('אוהלי לוטוס'), 'menu tab: lists the real menu items of the site, in-page links included: ' + mnames.join(' | '));
+  await pg.locator('#pg-panel .mn-item', { hasText: 'למה אנחנו' }).locator('.pg-more').click();
+  await pg.fill('dialog[open] input', 'למה אנחנו?'); await pg.click('dialog[open] button:has-text("שמירה")');
+  await fr.locator('.nav-links a', { hasText: 'למה אנחנו?' }).waitFor({ state: 'attached', timeout: 8000 });
+  ok(true, 'menu tab: renaming an in-page menu item shows in the live menu');
+  await shot('13-menu-tab');
+  await pg.locator('#pg-panel .mn-item', { hasText: 'אוהלי פעמון' }).locator('.pg-eye').click();
+  await pg.waitForTimeout(400);
+  ok((await fr.locator('[data-cms-nav="hidden"]').evaluateAll((els) => els.map((e) => (e.tagName === 'A' ? e : e.querySelector('a')).getAttribute('href')))).includes('#bell'), 'menu tab: the eye hides an in-page menu item');
+  await pg.locator('#pg-panel .mn-item', { hasText: 'למה אנחנו?' }).locator('.mn-arrows button >> nth=1').click();
+  await pg.waitForTimeout(500);
+  ok((await fr.locator('.nav-links a').first().getAttribute('href')) === '#lotus', 'menu tab: the arrow moves an item and the live menu follows');
+  const dragSrc = pg.locator('#pg-panel .mn-item', { hasText: 'אוהלי לוטוס' }), dragDst = pg.locator('#pg-panel .mn-item').first();
+  await pg.locator('#pg-panel .mn-item', { hasText: 'צרו קשר' }).dragTo(dragDst, { targetPosition: { x: 40, y: 2 } });
+  await pg.waitForTimeout(500);
+  ok((await fr.locator('.nav-links a').first().getAttribute('href')) === '#contact', 'menu tab: dragging an item to the top of the list reorders the live menu');
+  void dragSrc;
+  await pubWait();
+  const nv = JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).global.nav;
+  ok(nv.order && nv.order[0] === '#contact' && nv.hide.includes('#bell') && nv.rename['#why'] === 'למה אנחנו?', 'menu tab: order, hidden items and names are saved: ' + JSON.stringify(nv).slice(0, 160));
+  // restore: no leftovers for later steps
+  await pg.click('#undo'); await pg.waitForTimeout(100);
+  await pg.click('#pg-panel .pg-tabs button:has-text("עמודים")');
+
+  /* search & sharing (SEO) of a page */
+  const indexHtml0 = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  await pg.locator('#pg-panel .pg-item', { hasText: 'בית' }).locator('.pg-more').click();
+  await pg.waitForSelector('dialog[open] #ps-seo-title');
+  await shot('14-page-settings-seo');
+  await pg.fill('#ps-seo-title', 'אוהלי גלמפינג בטבע | אלטרנטיב'); await pg.fill('#ps-seo-desc', 'אוהלי פעמון ולוטוס לאירוח ומגורים בטבע, עם אחריות ושירות.');
+  ok(/אוהלי גלמפינג בטבע/.test(await pg.locator('dialog[open] .serp-t').innerText()), 'seo: the Google preview follows what is typed');
+  await pg.click('dialog[open] button:has-text("שמירה")');
+  await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 8000 });
+  await pubWait();
+  const htmlSeo = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  ok(/<title>אוהלי גלמפינג בטבע \| אלטרנטיב<\/title>/.test(htmlSeo) && /<meta[^>]*name="description" content="אוהלי פעמון ולוטוס/.test(htmlSeo) && /cms-seo:start/.test(htmlSeo), 'seo: publishing writes the title and description into the page head');
+  ok(JSON.parse(fs.readFileSync(path.join(SITE, 'cms/edits.json'), 'utf8')).pages['index.html'].seo.title === 'אוהלי גלמפינג בטבע | אלטרנטיב', 'seo: the settings are saved with the edits');
+  await pg.locator('#pg-panel .pg-item', { hasText: 'בית' }).locator('.pg-more').click();
+  await pg.fill('#ps-seo-title', ''); await pg.fill('#ps-seo-desc', ''); await pg.click('dialog[open] button:has-text("שמירה")');
+  await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 8000 });
+  await pubWait();
+  ok(fs.readFileSync(path.join(SITE, 'index.html'), 'utf8') === indexHtml0, 'seo: clearing the settings puts the page file back exactly as it was');
+
   await pg.click('#pg-toggle');   // closed again so the later steps run with the full preview width
+
+  /* on-canvas toolbar and dragging an element to another place */
+  await pg.selectOption('.pagebar select', 'index.html').catch(() => {});
+  await fr.locator('.hero h2').first().scrollIntoViewIfNeeded();
+  await fr.locator('.hero h2').first().click();
+  await fr.locator('[data-act="dup"]').waitFor({ timeout: 5000 });
+  ok(await fr.locator('[data-act="dup"]').isVisible() && await fr.locator('[data-cms-drag]').isVisible(), 'toolbar: duplicate, move and drag buttons appear on the selected element');
+  const nH2 = await fr.locator('.hero h2').count();
+  await fr.locator('[data-act="dup"]').click();
+  await pg.waitForFunction(() => true); await pg.waitForTimeout(500);
+  ok(await fr.locator('.hero h2').count() === nH2 + 1, 'toolbar: the duplicate button duplicates the selected element');
+  await fr.locator('[data-act="del"]').waitFor({ timeout: 5000 });
+  await fr.locator('[data-act="del"]').click(); await pg.waitForTimeout(600);
+  ok(await fr.locator('.hero h2').count() === nH2, 'toolbar: the delete button removes the selected copy');
+  await fr.locator('.hero h2').first().click();
+  const hb = await fr.locator('[data-cms-drag]').boundingBox(), h1b = await fr.locator('.hero h1').first().boundingBox();
+  await pg.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await pg.mouse.down();
+  await pg.mouse.move(h1b.x + h1b.width / 2, h1b.y + 4, { steps: 8 }); await pg.mouse.up();
+  await pg.waitForTimeout(700);
+  ok(await fr.locator('.hero').first().evaluate((e) => { const x = [...e.querySelectorAll('h1,h2')]; return x[0].tagName === 'H2'; }), 'drag: the handle drags an existing element above another one');
+  await pg.click('#undo'); await pg.waitForTimeout(500);
+  ok(await fr.locator('.hero').first().evaluate((e) => { const x = [...e.querySelectorAll('h1,h2')]; return x[0].tagName === 'H1'; }), 'drag: undo puts it back');
 
   // delete the copy
   await pg.selectOption('.pagebar select', 'terms-two.html');

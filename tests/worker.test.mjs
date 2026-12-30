@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import worker from '../worker/src/index.js';
+import { toAction as toActionForTest } from '../worker/src/chat.js';
 
 /* ---------- mocks ---------- */
 class KV {
@@ -753,6 +754,62 @@ test('pages: a copy gets a new address; edits, links, menu settings and the file
   assert.deepEqual(after.global.nav, { rename: { 'terms.html': 'תקנון' } }, 'deleting the page cleans its menu settings only');
 });
 
+test('seo: title, description, share image and noindex are written into the page head, reversibly; the copy starts clean; a locked page keeps them', async () => {
+  const { client, owner } = await pagesSetup({ textOnly: ['terms.html'] });
+  const orig = repo.files['terms.html'].toString();
+  const seo = { title: 'תקנון האתר | דמו', desc: 'כך משתמשים באתר "דמו" <script>', image: 'cms/uploads/share.png', noindex: true };
+  const r = await putPage(owner, { v: 1, global: {}, pages: { 'terms.html': { els: {}, seo } } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  let html = repo.files['terms.html'].toString();
+  assert.match(html, /<title>תקנון האתר \| דמו<\/title>/);
+  assert.match(html, /<meta name="description" content="כך משתמשים באתר &quot;דמו&quot; &lt;script&gt;">/, 'text is escaped');
+  assert.match(html, /<meta property="og:image" content="https:\/\/demo\.example\.com\/cms\/uploads\/share\.png">/, 'the share image is an absolute address');
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.equal((html.match(/cms-seo:start/g) || []).length, 1);
+  // saving again with the same settings changes nothing
+  const before = commits.length;
+  await putPage(owner, { v: 1, global: {}, pages: { 'terms.html': { els: {}, seo } } });
+  assert.equal(repo.files['terms.html'].toString(), html);
+  // a client of a locked page cannot change them
+  await putPage(client, { v: 1, global: {}, pages: { 'terms.html': { els: {}, seo: { title: 'פריצה' } } } });
+  assert.match(repo.files['terms.html'].toString(), /<title>תקנון האתר \| דמו<\/title>/);
+  assert.equal(JSON.parse(repo.files['cms/edits.json'].toString()).pages['terms.html'].seo.title, 'תקנון האתר | דמו');
+  // the copy of this page starts without them
+  const c = await call('POST', '/api/sites/demo/pages', { cookie: owner, body: { title: 'Copy', from: 'terms.html' } });
+  assert.doesNotMatch(repo.files[c.data.file].toString(), /cms-seo|noindex/);
+  assert.equal(JSON.parse(repo.files['cms/edits.json'].toString()).pages[c.data.file].seo, undefined);
+  // removing the settings restores the page exactly
+  await putPage(owner, { v: 1, global: {}, pages: { 'terms.html': { els: {} } } });
+  assert.equal(repo.files['terms.html'].toString(), orig);
+});
+
+test('chat: new tools (move to a place, page search settings, menu) are cleaned like the editor operations', async () => {
+  const a = (name, input, o = {}) => toActionForTest({ name, input }, o);
+  assert.deepEqual(a('move_element_to', { key: '#a', ref: '#b', position: 'before' }), { tool: 'move_element_to', key: '#a', ref: '#b', before: true });
+  assert.ok(a('move_element_to', { key: '#a', ref: '#a', position: 'after' }).error);
+  assert.ok(a('move_element_to', { key: '#a', ref: '#b', position: 'sideways' }).error);
+  assert.ok(a('move_element_to', { key: '#a', ref: '#b', position: 'after' }, { locked: true }).error);
+  assert.deepEqual(a('set_page_seo', { title: ' שלום ', description: 'תיאור' }).seo, { title: 'שלום', desc: 'תיאור' });
+  assert.ok(a('set_page_seo', {}).error);
+  assert.deepEqual(a('edit_menu', { key: '#team', action: 'rename', label: 'הצוות' }), { tool: 'edit_menu', key: '#team', action: 'rename', label: 'הצוות' });
+  assert.ok(a('edit_menu', { key: 'javascript:alert(1)', action: 'hide' }).error);
+  assert.ok(a('edit_menu', { key: '#team', action: 'rename', label: '<b>' }).error);
+  assert.ok(a('edit_menu', { key: '#team', action: 'move', position: -1 }).error);
+});
+
+test('seo: bad values are refused; layout "place" is validated like the other structure operations', async () => {
+  const { client } = await pagesSetup();
+  const put = (page) => putPage(client, { v: 1, global: {}, pages: { 'index.html': page } });
+  assert.equal((await put({ els: {}, seo: { image: 'javascript:alert(1)' } })).status, 400);
+  assert.equal((await put({ els: {}, seo: { image: '../../x.png' } })).status, 400);
+  assert.equal((await put({ els: {}, seo: { title: 'a'.repeat(121) } })).status, 400);
+  assert.equal((await put({ els: {}, seo: { noindex: 'yes' } })).status, 400);
+  assert.equal((await put({ els: {}, layout: [{ op: 'place', key: '#a', ref: 'a{}</style>' }] })).status, 400);
+  const ok = await put({ els: {}, layout: [{ op: 'place', key: 'body>p:nth-of-type(2)', ref: 'body>p:nth-of-type(1)', before: true, evil: 1 }] });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.deepEqual(JSON.parse(repo.files['cms/edits.json'].toString()).pages['index.html'].layout, [{ op: 'place', key: 'body>p:nth-of-type(2)', ref: 'body>p:nth-of-type(1)', before: true }]);
+});
+
 test('pages: only copies can be deleted (file and its edits); original pages never', async () => {
   const { client } = await pagesSetup();
   const r = await call('POST', '/api/sites/demo/pages', { cookie: client, body: { title: 'Temp', from: 'terms.html' } });
@@ -1035,7 +1092,7 @@ test('chat: Claude is called with the tools, a cached system prompt and the page
   assert.equal(sent.headers['x-api-key'], 'ak-test');
   assert.equal(sent.body.model, 'claude-sonnet-5-5');
   assert.equal(sent.body.system[0].cache_control.type, 'ephemeral');
-  assert.deepEqual(sent.body.tools.map((x) => x.name), ['edit_element', 'add_element', 'add_image_beside_text', 'duplicate_element', 'move_element', 'hide_element', 'delete_element', 'insert_image', 'insert_video', 'replace_image', 'show_optional_section', 'add_section_html', 'ask_agency']);
+  assert.deepEqual(sent.body.tools.map((x) => x.name), ['edit_element', 'add_element', 'add_image_beside_text', 'duplicate_element', 'move_element', 'move_element_to', 'set_page_seo', 'edit_menu', 'hide_element', 'delete_element', 'insert_image', 'insert_video', 'replace_image', 'show_optional_section', 'add_section_html', 'ask_agency']);
   assert.deepEqual(sent.body.messages.map((m) => m.role), ['user', 'assistant', 'user']);
   assert.match(sent.body.messages[2].content, /<page_data>[\s\S]*"selected":"#a>h2:nth-of-type\(1\)"[\s\S]*<\/page_data>[\s\S]*הגדילי את הכותרת$/);
   env.CHAT_MODEL = 'claude-haiku-4-5-20251001';

@@ -11,6 +11,7 @@ const bad = (m) => { throw new HttpError(400, m); };
 
 const PATH_KEY = /^[A-Za-z0-9_#:>().@\- ]{1,400}$/;          // DOM path used as the edit key (@id… = inside a duplicated block)
 const OP_ID = /^[a-z0-9]{3,8}$/;
+const NAV_KEY = /^(#[^\s<>"'`\\]{1,80}|[\w./-]{1,120}\.html?|(https?:\/\/|mailto:|tel:)[^\s<>"'`\\]{1,300})$/;   // a menu item: "#anchor", a page file or an address
 const ALIGN = new Set(['right', 'center', 'left', 'justify']);
 const HEX = /^#[0-9a-f]{6}$/;
 const FAMILY = /^[A-Za-z0-9 ]{1,60}$/;
@@ -25,7 +26,7 @@ const SHAPES = new Set(['none', 'circle', 'rounded', 'arch', 'blob', 'triangle',
 const RATIOS = new Set(['1:1', '4:3', '3:4', '16:9', '9:16']);
 const VIDEO_ID = { youtube: /^[A-Za-z0-9_-]{6,20}$/, vimeo: /^\d{5,12}$/ };
 
-export const LIMITS = { json: 400_000, els: 3000, pages: 30, text: 8000, image: 4_000_000, file: 10_000_000, video: 12_000_000, images: 12, ops: 300, navAdd: 12 };
+export const LIMITS = { json: 400_000, els: 3000, pages: 30, text: 8000, image: 4_000_000, file: 10_000_000, video: 12_000_000, images: 12, ops: 300, navAdd: 12, navItems: 40 };
 
 function str(v, max, what) {
   if (typeof v !== 'string') bad(`${what}: ערך לא תקין`);
@@ -100,6 +101,12 @@ export function element(spec, key) {
   return out;
 }
 
+/** A menu item key (page file, "#anchor" or address), checked like in the edits document. */
+export function navKey(k) {
+  if (typeof k !== 'string' || !NAV_KEY.test(k) || /^\s*(javascript|data|vbscript):/i.test(k) || (/\.html?$/i.test(k) && !/^(https?:|mailto:|tel:)/i.test(k) && (k.includes('..') || k.startsWith('/') || k.includes(':')))) bad('פריט תפריט לא תקין');
+  return k;
+}
+
 export function key(k) {
   if (typeof k !== 'string' || !PATH_KEY.test(k)) bad('מפתח אלמנט לא תקין');
   return k;
@@ -148,11 +155,28 @@ function layout(ops) {
       if (op.dir !== 1 && op.dir !== -1) bad('כיוון הזזה לא תקין');
       return { op: 'move', key: key(op.key), dir: op.dir };
     }
+    if (op.op === 'place') {      // drag an element to another place: before / after another block (one after another, never free-floating)
+      const o = { op: 'place', key: key(op.key), ref: key(op.ref) };
+      if (op.before === true) o.before = true;
+      return o;
+    }
     if (op.op === 'hide') return { op: 'hide', key: key(op.key) };
     if (op.op === 'show') return { op: 'show', key: key(op.key) };
     if (op.op === 'remove') return { op: 'remove', key: key(op.key) };
     return bad('פעולת מבנה לא מוכרת');
   });
+}
+
+/** Search / sharing settings of one page: title, description, share image, noindex. Plain text only; the server writes them into the page's head. */
+export function seoOf(v) {
+  if (v == null) return null;
+  if (typeof v !== 'object' || Array.isArray(v)) bad('הגדרות SEO לא תקינות');
+  const out = {}, text = (x, max, what) => { const t = str(x, max, what).replace(/\s+/g, ' ').trim(); if (/[\u0000-\u001f]/.test(t)) bad(what + ': תו לא מותר'); return t; };
+  if (v.title != null) { const t = text(v.title, 120, 'כותרת לגוגל'); if (t) out.title = t; }
+  if (v.desc != null) { const t = text(v.desc, 320, 'תיאור לגוגל'); if (t) out.desc = t; }
+  if (v.image != null && v.image !== '') out.image = imageRef(v.image, 'תמונת שיתוף');
+  if (v.noindex != null) { if (typeof v.noindex !== 'boolean') bad('הגדרת אינדוקס לא תקינה'); if (v.noindex) out.noindex = true; }
+  return Object.keys(out).length ? out : null;
 }
 
 /** Rebuilds an edits document from an allow-list; throws HttpError(400) on anything unexpected. */
@@ -174,36 +198,37 @@ export function validateEdits(input) {
     for (const role of ['heading', 'body']) if (g.fonts[role]) out.global.fonts[role] = font(g.fonts[role], 'פונט');
   }
   if (g.nav != null) {
-    // Site menu: pages hidden from it, and pages added to it (label = plain text, the kit sets it with textContent).
+    // Site menu: items hidden / renamed / reordered (keys: a page file, "#anchor" or an address) and pages added to it. Labels are plain text (the kit sets them with textContent).
     const n = g.nav;
     if (typeof n !== 'object' || Array.isArray(n)) bad('הגדרת תפריט לא תקינה');
     const file = (p) => { if (typeof p !== 'string' || !PAGE_KEY.test(p) || p.includes('..') || p.startsWith('/')) bad('שם עמוד לא תקין'); return p; };
+    const nk = (k) => { if (typeof k !== 'string' || !NAV_KEY.test(k) || /^\s*(javascript|data|vbscript):/i.test(k) || (/\.html?$/i.test(k) && (k.includes('..') || k.startsWith('/') || /^(https?:|mailto:|tel:)/i.test(k) === false && k.includes(':')))) bad('פריט תפריט לא תקין'); return k; };
+    const lab = (v) => { const label = str(v, 40, 'שם בתפריט').trim(); if (!label || /[\u0000-\u001f<>]/.test(label)) bad('שם בתפריט לא תקין'); return label; };
     const nav = {};
     if (n.hide != null) {
-      if (!Array.isArray(n.hide) || n.hide.length > LIMITS.pages) bad('רשימת הסתרה לא תקינה');
-      const hide = [...new Set(n.hide.map(file))];
+      if (!Array.isArray(n.hide) || n.hide.length > LIMITS.navItems) bad('רשימת הסתרה לא תקינה');
+      const hide = [...new Set(n.hide.map(nk))];
       if (hide.length) nav.hide = hide;
+    }
+    if (n.order != null) {
+      if (!Array.isArray(n.order) || n.order.length > LIMITS.navItems) bad('סדר התפריט לא תקין');
+      const order = [...new Set(n.order.map(nk))];
+      if (order.length) nav.order = order;
     }
     if (n.add != null) {
       if (!Array.isArray(n.add) || n.add.length > LIMITS.navAdd) bad('יותר מדי עמודים בתפריט');
       const seen = new Set(), add = [];
       for (const a of n.add) {
         if (!a || typeof a !== 'object') bad('פריט תפריט לא תקין');
-        const page = file(a.page);
-        const label = str(a.label, 40, 'שם בתפריט').trim();
-        if (!label || /[\u0000-\u001f<>]/.test(label)) bad('שם בתפריט לא תקין');
+        const page = file(a.page), label = lab(a.label);
         if (!seen.has(page)) { seen.add(page); add.push({ page, label }); }
       }
       if (add.length) nav.add = add;
     }
     if (n.rename != null) {
-      if (typeof n.rename !== 'object' || Array.isArray(n.rename) || Object.keys(n.rename).length > LIMITS.pages) bad('שמות בתפריט לא תקינים');
+      if (typeof n.rename !== 'object' || Array.isArray(n.rename) || Object.keys(n.rename).length > LIMITS.navItems) bad('שמות בתפריט לא תקינים');
       const rename = {};
-      for (const [pg, lab] of Object.entries(n.rename)) {
-        const label = str(lab, 40, 'שם בתפריט').trim();
-        if (!label || /[\u0000-\u001f<>]/.test(label)) bad('שם בתפריט לא תקין');
-        rename[file(pg)] = label;
-      }
+      for (const [k, v] of Object.entries(n.rename)) rename[nk(k)] = lab(v);
       if (Object.keys(rename).length) nav.rename = rename;
     }
     if (Object.keys(nav).length) out.global.nav = nav;
@@ -218,6 +243,8 @@ export function validateEdits(input) {
     out.pages[page] = { els: {} };
     const ops = layout(p && p.layout);
     if (ops.length) out.pages[page].layout = ops;
+    const seo = seoOf(p && p.seo);
+    if (seo) out.pages[page].seo = seo;
     for (const [key, spec] of Object.entries(els)) {
       if (!PATH_KEY.test(key)) bad('מפתח אלמנט לא תקין');
       const clean = element(spec, key);

@@ -3,7 +3,7 @@
  * from the same allow-lists as a normal edit (validate.js), and HTML sections are sanitised (sanitize.js).
  * The editor shows the result live and the client still has to press "publish".
  * Secrets / settings: ANTHROPIC_API_KEY, CHAT_MODEL (default claude-sonnet-5-5), CHAT_MONTHLY_LIMIT (default 30 per user per calendar month). */
-import { HttpError, element, key as checkKey, PATHS } from './validate.js';
+import { HttpError, element, key as checkKey, navKey, seoOf, PATHS } from './validate.js';
 import { sanitizeHtml } from './sanitize.js';
 
 export const DEFAULT_MODEL = 'claude-sonnet-5-5';
@@ -23,6 +23,9 @@ Guidelines:
 - To add a new section (testimonials, FAQ, pricing, a feature list...): first check "optional_sections" in the data; if one matches, call show_optional_section. Otherwise call add_section_html and write ONE root <section> or <div> using ONLY these tags: section div span p h2 h3 h4 h5 ul ol li strong b em i u br hr blockquote figure figcaption small a q cite time; attributes class, style, href (on a), dir, lang, title, aria-label, role. No images, no scripts, no iframes. Reuse the classes and inline styles from "sample_sections" so the new section looks like the rest of the site (same colours, fonts, spacing, border-radius). Keep it responsive: use flex-wrap or grid with auto-fit minmax, not fixed widths. Write real, plausible Hebrew placeholder content ONLY if she did not give content, and mark each placeholder text element with the attribute data-cms-todo so the editor reminds her to replace it. Place it with "after" = the key of the section it should follow (default: the last section).
 - For profile photos / small pictures next to text (team members, names, sentences) call add_image_beside_text with the keys of those text elements; it creates empty picture slots that she fills by clicking each one. Never say you cannot do this.
 - "Delete" / "remove" means delete_element (gone completely). "Hide" means hide_element. If it is unclear which she wants for an important section, ask once.
+- You are also her design partner: you can answer questions, suggest ideas and critique the design in plain language, with no tool call, when that is what she asks. When she asks you to change the look ("make it more elegant", "bigger", "warmer colours") decide the concrete values yourself from the site's palette and fonts, apply them with the tools, and say in one sentence what you did.
+- To reorder an element anywhere on the page (not just one step) use move_element_to with another element as the reference. Elements always sit one after another, never free-floating.
+- The site menu is in "menu" (items with key, label, hidden). Rename, hide, show or move items with edit_menu. Search / sharing settings (the title and description shown on Google) of the current page: set_page_seo, in natural Hebrew that fits the page; keep titles under 60 characters and descriptions under 160.
 - Prefer the smallest change that does what she asked. Do several tool calls in one turn when she asked for several things.
 - Never claim you did something you did not call a tool for.`;
 
@@ -36,6 +39,9 @@ const TOOLS = [
     input_schema: { type: 'object', properties: { keys: { type: 'array', items: { type: 'string' }, description: 'keys of the text elements to put a picture beside' }, size: num('picture size in px', 24, 200), shape: { type: 'string', enum: ['circle', 'rounded', 'square'] } }, required: ['keys'] } },
   { name: 'duplicate_element', description: 'Duplicate an element (or a whole section) right after itself, e.g. to add one more card.', input_schema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] } },
   { name: 'move_element', description: 'Move an element one step up or down among its siblings.', input_schema: { type: 'object', properties: { key: { type: 'string' }, direction: { type: 'string', enum: ['up', 'down'] } }, required: ['key', 'direction'] } },
+  { name: 'move_element_to', description: 'Move an element (or section) to a new place: right before or after another element, anywhere on the page.', input_schema: { type: 'object', properties: { key: { type: 'string' }, ref: { type: 'string', description: 'key of the element to place it next to' }, position: { type: 'string', enum: ['before', 'after'] } }, required: ['key', 'ref', 'position'] } },
+  { name: 'set_page_seo', description: 'Set what Google and link previews show for the current page: title (under 60 chars), description (under 160 chars), and whether to hide the page from Google. Pass only what changes.', input_schema: { type: 'object', properties: { title: { type: 'string' }, description: { type: 'string' }, noindex: { type: 'boolean' } } } },
+  { name: 'edit_menu', description: 'Change one item of the site menu (see "menu" in the page data): hide it, show it again, rename it, or move it to a position (0 = first).', input_schema: { type: 'object', properties: { key: { type: 'string', description: 'menu item key exactly as in menu' }, action: { type: 'string', enum: ['hide', 'show', 'rename', 'move'] }, label: { type: 'string', description: 'new name, for rename' }, position: num('new index, for move', 0, 39) }, required: ['key', 'action'] } },
   { name: 'hide_element', description: 'Hide an element or section from the site (it can be shown again later).', input_schema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] } },
   { name: 'delete_element', description: 'Delete an element or section completely from the site (removed for good, unlike hide_element which only hides it). Use when she says delete / remove / get rid of / מחקי / תמחקי / הסירי. Use hide_element only when she explicitly says hide.', input_schema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] } },
   { name: 'insert_image', description: 'Insert a picture she attached in the chat (see <attachments>, kind "image") as a new image element right after an existing element. path must be exactly an attached path.',
@@ -64,6 +70,8 @@ export function cleanContext(c) {
     sections: list(c.sections, 40).map((e) => ({ key: clip(e && e.key, 400), label: clip(e && e.label, 60) })),
     optional_sections: list(c.optional, 20).map((e) => ({ key: clip(e && e.key, 400), label: clip(e && e.label, 60), shown: !!(e && e.shown) })),
     sample_sections: list(c.samples, 2).map((x) => clip(x, 3500)),
+    menu: list(c.menu, 40).map((e) => ({ key: clip(e && e.key, 300), label: clip(e && e.label, 40), hidden: !!(e && e.hidden) })),
+    page_seo: c.seo && typeof c.seo === 'object' ? { title: clip(c.seo.title, 120), description: clip(c.seo.desc, 320), noindex: !!c.seo.noindex } : null,
   };
 }
 
@@ -136,6 +144,31 @@ export function toAction(tc, { locked, attached }) {
       case 'add_section_html': {
         if (locked) throw new HttpError(400, 'בעמוד הזה אפשר לשנות טקסט בלבד');
         return { tool: 'add_section_html', after: inp.after ? checkKey(inp.after) : undefined, label: clip(inp.label, 60), html: sanitizeHtml(inp.html) };
+      }
+      case 'move_element_to': {
+        if (locked) throw new HttpError(400, 'בעמוד הזה אפשר לשנות טקסט בלבד');
+        if (inp.position !== 'before' && inp.position !== 'after') throw new HttpError(400, 'מיקום לא תקין');
+        const k = checkKey(inp.key), ref = checkKey(inp.ref);
+        if (k === ref || ref.startsWith(k + '>')) throw new HttpError(400, 'אי אפשר להזיז אלמנט לתוך עצמו');
+        return { tool: 'move_element_to', key: k, ref, before: inp.position === 'before' };
+      }
+      case 'set_page_seo': {
+        if (locked) throw new HttpError(400, 'בעמוד הזה אפשר לשנות טקסט בלבד');
+        const raw = {};
+        if (inp.title != null) raw.title = inp.title;
+        if (inp.description != null) raw.desc = inp.description;
+        if (inp.noindex != null) raw.noindex = !!inp.noindex;
+        const seo = seoOf(raw);
+        if (!seo && inp.noindex !== false) throw new HttpError(400, 'אין מה לשנות');
+        return { tool: 'set_page_seo', seo: seo || {}, noindex: inp.noindex };
+      }
+      case 'edit_menu': {
+        if (locked) throw new HttpError(400, 'בעמוד הזה אפשר לשנות טקסט בלבד');
+        if (!['hide', 'show', 'rename', 'move'].includes(inp.action)) throw new HttpError(400, 'פעולה לא מוכרת');
+        const a = { tool: 'edit_menu', key: navKey(inp.key), action: inp.action };
+        if (inp.action === 'rename') { const l = clip(inp.label, 40).trim(); if (!l || /[<>]/.test(l)) throw new HttpError(400, 'שם לא תקין'); a.label = l; }
+        if (inp.action === 'move') { if (!Number.isInteger(inp.position) || inp.position < 0 || inp.position > 39) throw new HttpError(400, 'מיקום לא תקין'); a.position = inp.position; }
+        return a;
       }
       case 'ask_agency': return { tool: 'ask_agency', summary: clip(inp.summary, 300) };
       default: throw new HttpError(400, 'פעולה לא מוכרת');
