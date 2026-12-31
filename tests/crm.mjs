@@ -390,6 +390,14 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   await pg.waitForFunction(() => /שרה מהאנשי קשר/.test(document.querySelector('#list').innerText), null, { timeout: 15000 });
   ok(/שרה מהאנשי קשר/.test(await pg.innerText('#list')) && /0507778888/.test(await pg.innerText('#list')), `${tag}: a .vcf contacts file uploaded from the page adds its contacts at once`);
   await pg.fill('#q', '');
+  await pg.click('#newBtn'); await pg.waitForSelector('#f_name'); await pg.waitForTimeout(150);
+  await pg.fill('#f_name', 'מתעניינת ביורט'); await pg.fill('#f_phone', '0587771111'); await pg.fill('#f_product', 'יורט 6 מטר'); await pg.click('#sheet button[type=submit]'); await pg.waitForSelector('#veil', { state: 'detached' });
+  await pg.click('#newBtn'); await pg.waitForSelector('#f_name'); await pg.waitForTimeout(150);
+  await pg.fill('#f_name', 'מתעניין בכיפה'); await pg.fill('#f_phone', '0587772222'); await pg.fill('#f_notes', 'רוצה כיפה גאודזית לגלמפינג'); await pg.click('#sheet button[type=submit]'); await pg.waitForSelector('#veil', { state: 'detached' });
+  await pg.click('[data-f="yd"]');
+  const ydNames = await pg.locator('#list .card h3').allInnerTexts();
+  ok(ydNames.length === 2 && ydNames.some((n) => /ביורט/.test(n)) && ydNames.some((n) => /בכיפה/.test(n)) && /2/.test(await pg.innerText('[data-f="yd"]')), `${tag}: the "יורט / דום" tab lists only the open leads interested in a yurt or a dome`);
+  await pg.click('[data-f="open"]');
   ok(errs.length === 0, `${tag}: no page errors ${errs.join(';')}`);
   await pg.close();
 }

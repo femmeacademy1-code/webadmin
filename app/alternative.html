@@ -256,6 +256,9 @@ function calc(l){
 }
 
 /* ---------- list ---------- */
+/* the "interested in a yurt / dome" category: open leads that mention it in the product, notes, source or name */
+var YD_RE=/יורט|yurt|dome|גאודז|כיפה|כיפות|כיפת|(^|[^א-ת])דומ(ים)?([^א-ת]|$)/i;
+function ydMatch(l){return l.stage!=='done'&&l.stage!=='lost'&&YD_RE.test([l.product,l.notes,l.source,l.name].join(' '))}
 var q='';
 function qMatch(l,t){var h=[l.name,l.phone,l.product,l.notes,l.source,l.suppName,l.receiptNo,l.firstBy].join(' ').toLowerCase(),d=String(l.phone||'').replace(/\D/g,''),td=t.replace(/\D/g,'');return t.split(/\s+/).every(function(w){return h.indexOf(w)>-1})||(td.length>=3&&d.indexOf(td)>-1)}
 function allLeads(){return Object.keys(leads).map(function(k){return Object.assign({id:k},leads[k])})}
@@ -395,6 +398,7 @@ function renderTabs(){
   var ls=allLeads(),cnt={};STAGES.forEach(function(s){cnt[s.id]=0});ls.forEach(function(l){if(cnt[l.stage]==null)return;if(DEAL.indexOf(l.stage)>-1&&period!=='all'&&!inPeriod(l))return;cnt[l.stage]++});      // closed tabs count only the chosen month
   var open=ls.filter(function(l){return l.stage!=='done'&&l.stage!=='lost'}).length;
   var h='<button class="tab" type="button" data-f="open" aria-pressed="'+(filter==='open')+'">פתוחים <em>'+open+'</em></button>';
+  h+='<button class="tab" type="button" data-f="yd" aria-pressed="'+(filter==='yd')+'" title="לידים פתוחים שכתוב בהם יורט או כיפה (דום)">🛖 יורט / דום <em>'+ls.filter(ydMatch).length+'</em></button>';
   STAGES.forEach(function(s){h+='<button class="tab" type="button" data-f="'+s.id+'" style="--c:'+stageColor(s.id)+'" aria-pressed="'+(filter===s.id)+'"><i></i>'+s.name+' <em>'+cnt[s.id]+'</em></button>'});
   h+='<button class="tab" type="button" data-f="all" aria-pressed="'+(filter==='all')+'">הכל <em>'+ls.length+'</em></button>';
   $('tabs').innerHTML=h;
@@ -434,12 +438,13 @@ function renderList(){
     if(qt)return qMatch(l,qt);      // searching looks in every stage
     if(byMonth)return l.stage===filter&&inPeriod(l);
     if(filter==='all')return true;
+    if(filter==='yd')return ydMatch(l);
     if(filter==='open')return l.stage!=='done'&&l.stage!=='lost';
     return l.stage===filter;
   });
   ls.sort(function(a,b){
     var fa=a.follow||'9999',fb=b.follow||'9999';
-    if(filter!=='all'&&filter!=='open')return (b.updatedAt||'').localeCompare(a.updatedAt||'');
+    if(filter!=='all'&&filter!=='open'&&filter!=='yd')return (b.updatedAt||'').localeCompare(a.updatedAt||'');
     return rankOf(a.stage)-rankOf(b.stage)||fa.localeCompare(fb)||(b.updatedAt||'').localeCompare(a.updatedAt||'');     // hot first, then received the catalog, talked, next season
   });
   var qn=$('qNote');if(qn)qn.textContent=qt?(ls.length?'נמצאו '+ls.length+' לידים בכל השלבים':'לא נמצא'):'';
@@ -556,7 +561,7 @@ var SEL={on:false,ids:{}};
 var recent={},gone={};
 /* after an update the lead must stay visible: if its new stage is not in the current tab, switch to the tab it moved to */
 function reveal(l){
-  var st=l.stage,inTab=filter==='all'||(filter==='open'?(st!=='done'&&st!=='lost'):filter===st);
+  var st=l.stage,inTab=filter==='all'||(filter==='yd'?ydMatch(l):filter==='open'?(st!=='done'&&st!=='lost'):filter===st);
   if(!inTab){filter=st;try{localStorage.setItem('crmFilter',filter)}catch(x){}render()}
 }
 function save(id,body){return guard(api('PUT','/alt/leads/'+id,body)).then(function(d){leads[id]=d.lead;recent[id]={lead:d.lead,at:Date.now()};delete gone[id];render();return d.lead})}
