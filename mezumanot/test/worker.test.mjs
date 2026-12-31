@@ -121,3 +121,26 @@ test('the calculations', () => {
   assert.equal(t.net, 6000 + 9000 + 1000 - 3000);
   assert.equal(t.netPension, t.net + 21000);
 });
+import { salariedDeposit, selfDeposit, pensionValue, studyDeduction, RATES } from '../public/calc.js';
+test('the pension tools give the same numbers as the lessons', () => {
+  assert.equal(salariedDeposit(12000, RATES).total, 2220);
+  assert.equal(Math.round(selfDeposit(144000, RATES)), 11380);
+  assert.deepEqual([[0, 0], [1, 0.22], [6, 0.5]].map(([a, b]) => Math.round(pensionValue(2000, 30, 4, a, b) / 1000)), [1371, 1305, 1179]);
+  assert.equal(studyDeduction(144000, RATES), 6480);
+});
+test('the new fields survive saving, and only an admin changes the yearly figures', async () => {
+  const { e, admin, noa } = await ready();
+  const money = { pensions: [{ kind: 'gemel', name: 'x', balance: 8000, active: 'no' }], holdings: [{ kind: 'stocks', region: 'us', currency: 'usd', amount: 5 }], risk: ['1', '2', '3', '9'], check: { double: true, evil: true }, study: { since: '2024-01-15' }, planStart: 'bad' };
+  const saved = (await (await call(e, 'PUT', '/api/money', { cookie: noa, body: { money } })).json()).money;
+  assert.equal(saved.pensions[0].balance, 8000);
+  assert.equal(saved.holdings[0].currency, 'usd');
+  assert.deepEqual(saved.risk, ['1', '2', '3', '']);
+  assert.ok(saved.check.double && !('evil' in saved.check));
+  assert.equal(saved.study.since, '2024-01-15');
+  assert.equal(saved.planStart, '');
+  assert.equal((await call(e, 'PUT', '/api/admin/rates', { cookie: noa, body: { rates: {} } })).status, 403);
+  await call(e, 'PUT', '/api/admin/rates', { cookie: admin, body: { rates: { gemelCap: 90000, year: 2027 } } });
+  const { rates } = await (await call(e, 'GET', '/api/me', { cookie: noa })).json();
+  assert.equal(rates.gemelCap, 90000);
+  assert.equal(rates.selfLow, 4.45);
+});

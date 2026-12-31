@@ -2,6 +2,7 @@
  * Course content lives only in KV (imported by an admin), never in this repository. */
 import { hashPassword, verifyPassword, signToken, verifyToken, secretEquals } from '../../worker/src/auth.js';
 import { cleanMoney, seal, open } from './money.js';
+import { RATES } from '../public/calc.js';
 
 const ADMINS = { roni: 'רוני', orin: 'אורין' };
 const DAYS = 14;
@@ -91,7 +92,7 @@ async function api(req, env, path) {
   const u = await session(req, env);
   if (path === '/api/me' && method === 'GET') {
     if (!u) return json({ user: null });
-    return json({ user: { username: u.username, name: u.name, role: u.role, own: !!u.own, resetAt: u.resetAt || '', consent: u.consent || '' }, course: visible(await getCourse(env), u), tasks: (await get(env, 'tasks')) || [], done: (await get(env, 'prog:' + u.username)) || {} });
+    return json({ rates: { ...RATES, ...((await get(env, 'rates')) || {}) }, user: { username: u.username, name: u.name, role: u.role, own: !!u.own, resetAt: u.resetAt || '', consent: u.consent || '' }, course: visible(await getCourse(env), u), tasks: (await get(env, 'tasks')) || [], done: (await get(env, 'prog:' + u.username)) || {} });
   }
   if (!u) throw new Err(401, 'צריך להתחבר');
 
@@ -185,6 +186,12 @@ async function api(req, env, path) {
     return json({ ok: true });
   }
   if ((m = path.match(/^\/api\/admin\/guide\/(\d{1,2})$/)) && method === 'GET') return json({ guide: (await get(env, 'guide:' + m[1])) || '' });
+  if (path === '/api/admin/rates' && method === 'PUT') {
+    const b = (await body(req)).rates || {};
+    const rates = Object.fromEntries(Object.entries(RATES).map(([k, v]) => [k, Number.isFinite(Number(b[k])) && Number(b[k]) > 0 ? Number(b[k]) : v]));
+    await put(env, 'rates', rates);
+    return json({ rates });
+  }
   if (path === '/api/admin/tasks' && method === 'PUT') {
     const { tasks } = await body(req);
     const clean = (Array.isArray(tasks) ? tasks : []).map((t) => str(t, 300)).filter(Boolean).slice(0, 50);

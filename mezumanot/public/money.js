@@ -1,11 +1,12 @@
-import { totals, empty, SCENARIOS } from './calc.js';
+import { totals, empty, SCENARIOS, RATES } from './calc.js';
+import { FUTURE_LISTS, futureScreen, OUTPUTS } from './future.js';
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const nis = (n) => '<bdi dir="ltr">' + Math.round(n).toLocaleString('en-US') + ' ₪</bdi>';
-const card = (t, v, sub = '') => `<div class="card"><div>${t}</div><div class="big">${v}</div><div class="mut">${sub}</div></div>`;
-const bar = (a, b) => `<div class="bar"><i style="width:${b > 0 ? Math.min(100, (a / b) * 100) : 0}%"></i></div>`;
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const nis = (n) => '<bdi dir="ltr">' + Math.round(n).toLocaleString('en-US') + ' ₪</bdi>';
+export const card = (t, v, sub = '') => `<div class="card"><div>${t}</div><div class="big">${v}</div><div class="mut">${sub}</div></div>`;
+export const bar = (a, b) => `<div class="bar"><i style="width:${b > 0 ? Math.min(100, (a / b) * 100) : 0}%"></i></div>`;
 
-let data = null, dirty = false, owner = '';
+let data = null, dirty = false, owner = '', view = 'money', rates = RATES;
 export const unsaved = () => dirty;
 export const reset = () => { data = null; dirty = false; owner = ''; };
 
@@ -34,12 +35,13 @@ const LISTS = {
 };
 const ASSETS = [['cash', 'עו״ש'], ['emergency', 'קרן חירום'], ['invest', 'השקעות'], ['study', 'קרן השתלמות'], ['pension', 'פנסיה']];
 
-const input = (path, value, type = 'text', options, label = '') => {
+export const input = (path, value, type = 'text', options, label = '') => {
   if (type === 'select') return `<label>${label}<select data-p="${path}">${options.map(([v, t]) => `<option value="${v}" ${v === value ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   if (type === 'checkbox') return `<label class="chk"><input type="checkbox" data-p="${path}" ${value ? 'checked' : ''}>${label}</label>`;
   return `<label>${label}<input type="${type}" data-p="${path}" value="${esc(value || '')}" ${type === 'number' ? 'min="0" step="any" inputmode="decimal"' : 'maxlength="80"'}></label>`;
 };
-const list = (key) => {
+Object.assign(LISTS, FUTURE_LISTS);
+export const list = (key, data) => {
   const [title, cols] = LISTS[key];
   return `<h2>${title}</h2><div class="card">${data[key].map((r, i) => `<div class="line">${cols.map(([k, label, type, opt]) => input(`${key}.${i}.${k}`, r[k], type, opt, label)).join('')}<button type="button" class="btn lite" data-del="${key}.${i}">מחיקה</button></div>`).join('')}<button type="button" class="btn lite" data-add="${key}">להוסיף שורה</button></div>`;
 };
@@ -55,19 +57,22 @@ ${goals ? `<h2>היעדים שלי</h2><div class="card">${goals}</div>` : ''}
 ${data.history.length ? `<h2>מעקב חודשי</h2><div class="tw"><table><tr><th>חודש</th><th>הכנסה</th><th>הוצאות</th><th>פנוי</th><th>שווי נקי</th></tr>${data.history.slice().reverse().map((h) => `<tr><td>${h.month.slice(5)}/${h.month.slice(0, 4)}</td><td>${nis(h.income)}</td><td>${nis(h.expenses)}</td><td>${nis(h.free)}</td><td>${nis(h.net)}</td></tr>`).join('')}</table></div>` : ''}`;
 }
 
-const screen = () => `<h1>הכסף שלי</h1><p class="note">הנתונים נשמרים מוצפנים. אין למנהלות מסך שמציג אותם.</p>
+const saveBar = (month) => `<div class="savebar"><button type="button" class="btn" data-save>שמירה</button>${month ? '<button type="button" class="btn alt" data-month>לסגור את החודש ולשמור</button>' : ''}<span role="status" id="msg">${dirty ? 'יש שינויים שלא נשמרו' : ''}</span></div>`;
+const screen = () => (view === 'future' ? futureScreen(data, rates) + saveBar(false) : budget());
+const budget = () => `<h1>הכסף שלי</h1><p class="note">הנתונים נשמרים מוצפנים. אין למנהלות מסך שמציג אותם.</p>
 <div class="card"><div class="line">${input('kind', data.kind, 'select', [['salaried', 'שכירה'], ['self', 'עצמאית']], 'אני')}${data.kind === 'self' ? input('tax', data.tax, 'number', null, 'קופת מסים בחודש (מס, מע״מ, ביטוח לאומי)') : ''}${input('months', data.months, 'number', null, 'כמה חודשים בקרן החירום')}</div></div>
-${Object.keys(LISTS).map(list).join('')}
+${['incomes', 'expenses', 'debts', 'goals'].map((k) => list(k, data)).join('')}
 <h2>מה יש לי היום</h2><div class="card"><div class="line">${ASSETS.map(([k, l]) => input('assets.' + k, data.assets[k], 'number', null, l)).join('')}</div></div>
-<div class="savebar"><button type="button" class="btn" data-save>שמירה</button><button type="button" class="btn alt" data-month>לסגור את החודש ולשמור</button><span role="status" id="msg">${dirty ? 'יש שינויים שלא נשמרו' : ''}</span></div>
+${saveBar(true)}
 <div id="results">${results()}</div>
 <h2>הפרטיות שלי</h2><div class="card"><button type="button" class="btn lite" data-export>להוריד את הנתונים שלי</button><button type="button" class="btn lite" data-wipe>למחוק את כל הנתונים הכספיים</button></div>`;
 
 const consent = `<h1>לפני שמזינים מספרים</h1><div class="card"><ul><li>מה נשמר: הכנסות, הוצאות, חובות, יעדים וחסכונות שתזיני. לא מזינים מספרי חשבון, כרטיס, ת״ז או סיסמאות.</li><li>הנתונים מוצפנים, ואין למנהלות מסך שמציג אותם. מי שמנהלת את חשבון האחסון יכולה טכנית לפענח אותם.</li><li>איפוס סיסמה על ידי מנהלת יוצג לך בכניסה הבאה.</li><li>אפשר להוריד או למחוק את הנתונים בכל רגע.</li><li>זה כלי לימודי, לא ייעוץ פיננסי.</li></ul><button type="button" class="btn" data-consent>מאשרת</button></div>`;
 
-export async function moneyView(api, me) {
+export async function moneyView(api, me, page = 'money', current = RATES) {
   if (!me.consent) return consent;
-  if (owner !== me.username || !data) { data = (await api('GET', '/api/money')).money || empty(); owner = me.username; dirty = false; }
+  view = page; rates = current;
+  if (owner !== me.username || !data) { data = { ...empty(), ...((await api('GET', '/api/money')).money || {}) }; owner = me.username; dirty = false; }
   return screen();
 }
 
@@ -82,8 +87,10 @@ export function moneyEvents(root, api, me, render) {
     const t = e.target.type;
     obj[last] = t === 'checkbox' ? e.target.checked : t === 'number' ? Math.max(0, Number(e.target.value) || 0) : e.target.value;
     touch();
-    if (path === 'kind') redraw();
-    else if (t !== 'radio') root.querySelector('#results').innerHTML = results();
+    if (path === 'kind') { redraw(); return; }
+    const res = root.querySelector('#results');
+    if (res && path !== 'scenario') res.innerHTML = results();
+    root.querySelectorAll('[data-out]').forEach((el) => { el.innerHTML = OUTPUTS[el.dataset.out](data, rates); });
   });
   root.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
@@ -92,7 +99,7 @@ export function moneyEvents(root, api, me, render) {
     try {
       if (has('consent')) { me().consent = (await api('PUT', '/api/consent', {})).consent; await render(); }
       else if (!data) return;
-      else if (has('add')) { data[b.dataset.add].push(b.dataset.add === 'expenses' ? { type: 'fixed', essential: true } : {}); for (const r of data[b.dataset.add]) for (const [k, , type] of LISTS[b.dataset.add][1]) r[k] ??= type === 'number' ? 0 : ''; touch(); redraw(); }
+      else if (has('add')) { data[b.dataset.add].push(b.dataset.add === 'expenses' ? { type: 'fixed', essential: true } : {}); for (const r of data[b.dataset.add]) for (const [k, , type, opt] of LISTS[b.dataset.add][1]) r[k] ??= type === 'number' ? 0 : type === 'select' ? opt[0][0] : ''; touch(); redraw(); }
       else if (has('del')) { const [key, i] = b.dataset.del.split('.'); data[key].splice(+i, 1); touch(); redraw(); }
       else if (has('save') || has('month')) {
         if (has('month')) {

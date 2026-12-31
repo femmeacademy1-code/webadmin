@@ -10,7 +10,7 @@ function md(t){let out='',list='',rows=[];
   else if(m=l.match(/^(-|\d+\.) (.*)/)){const want=m[1]==='-'?'ul':'ol';if(list!==want){flush();list=want;out+='<'+want+'>'}out+='<li>'+inline(m[2])+'</li>'}
   else{flush();if(l)out+='<p>'+inline(l)+'</p>'}}
  flush();return out}
-let me = null, course = { modules: [] }, tasks = [], done = {};
+let me = null, course = { modules: [] }, tasks = [], done = {}, rates = {};
 
 async function api(method, path, data, type) {
   const res = await fetch(path, { method, headers: data === undefined ? {} : { 'content-type': type || 'application/json' }, body: data === undefined ? undefined : type ? data : JSON.stringify(data) });
@@ -20,7 +20,7 @@ async function api(method, path, data, type) {
 }
 async function load() {
   const d = await api('GET', '/api/me');
-  me = d.user; course = d.course || { modules: [] }; tasks = d.tasks || []; done = d.done || {};
+  me = d.user; course = d.course || { modules: [] }; tasks = d.tasks || []; done = d.done || {}; rates = d.rates || {};
 }
 const all = () => course.modules.flatMap((m) => m.lessons);
 const link = (id) => '#lesson-' + id.replace('.', '-');
@@ -62,24 +62,26 @@ ${l.id ? `<input type="hidden" name="id" value="${esc(l.id)}">` : field('id', '�
 ${field('name', 'שם השיעור', `value="${esc(l.name)}"`)}<label>איפה (מפגש, בבית)<input name="where" value="${esc(l.where)}"></label>
 <label>תוכן<textarea name="body">${esc(l.body)}</textarea></label><label><input type="checkbox" name="draft" ${l.draft ? 'checked' : ''}>טיוטה, התלמידות לא רואות</label><button class="btn">לשמור</button><p class="err" role="alert"></p></form>`;
 }
+const RATE_LABELS = { year: 'שנת הנתונים', depEmployee: 'פנסיה שכירה: תגמולי עובדת %', depEmployer: 'תגמולי מעסיק %', depSeverance: 'פיצויים %', selfLow: 'פנסיה עצמאית: שיעור ראשון %', selfHigh: 'שיעור שני %', selfStep: 'עד איזו הכנסה שנתית השיעור הראשון', selfCap: 'תקרת ההכנסה לחובה', studyEmployer: 'השתלמות: מעסיק %', studyEmployee: 'השתלמות: עובדת %', studySalaryCap: 'השתלמות: תקרת שכר בחודש', studyDeduct: 'השתלמות לעצמאית: ניכוי %', studyDeductMax: 'תקרת הניכוי בשנה', studyExemptCap: 'תקרת הפקדה עם פטור על הרווח', gemelCap: 'גמל להשקעה: תקרה שנתית' };
 async function manage() {
   const { students } = await api('GET', '/api/admin/students');
   return `<h1>שלום ${esc(me.name)}</h1><div class="grid">${card('שיעורים', all().length)}${card('תלמידות', students.length)}</div>
 <h2>תלמידות</h2><p class="note">מוצגת התקדמות בלימוד בלבד.</p><div class="card">${students.map((s) => `<div class="row"><span><b>${esc(s.name)}</b> <span class="mut">${esc(s.username)}</span></span><span>${s.done} מתוך ${all().length} <button class="btn lite" data-remove="${esc(s.username)}">להסיר</button></span></div>`).join('') || 'עוד אין תלמידות.'}</div>
 <form class="card" data-form="student"><h3>הוספת תלמידה</h3>${field('name', 'שם')}${userField}${pass('password', 'סיסמה ראשונית (8 תווים לפחות)', 'new-password')}<label><input type="checkbox" name="reset">תלמידה קיימת: להחליף לה סיסמה</label><button class="btn">לשמור</button><p class="err" role="alert"></p></form>
 <h2>משימות לתלמידות</h2><form class="card" data-form="tasks" style="max-width:none"><label>משימה בכל שורה<textarea class="short" name="tasks">${esc(tasks.join('\n'))}</textarea></label><button class="btn">לשמור</button><p class="err" role="alert"></p></form>
+<h2>המספרים של השנה</h2><details class="card"><summary>תקרות ושיעורים שהכלים מחשבים לפיהם (שנת ${esc(rates.year)})</summary><form data-form="rates">${Object.entries(RATE_LABELS).map(([k, l]) => field(k, l, `type="number" step="any" min="0" value="${esc(rates[k])}" dir="ltr"`)).join('')}<button class="btn">לשמור</button><p class="err" role="alert"></p></form></details>
 <h2>תוכן הקורס</h2><a class="btn alt" href="#edit">שיעור חדש</a>
 <form class="card" data-form="import"><label>טעינת הקורס מקובץ (מחליף את כל השיעורים)<input type="file" name="file" accept="application/json,.json" required></label><button class="btn">לטעון</button><p class="err" role="alert"></p></form>`;
 }
 async function render() {
   let [page, a, b] = (location.hash.slice(1) || 'home').split('-');
-  const items = !me ? [] : admin() ? [['home', 'ניהול'], ['lessons', 'שיעורים ומצגות']] : [['home', 'ראשי'], ['money', 'הכסף שלי'], ['lessons', 'שיעורים ומצגות'], ['account', 'סיסמה']];
+  const items = !me ? [] : admin() ? [['home', 'ניהול'], ['lessons', 'שיעורים ומצגות']] : [['home', 'ראשי'], ['money', 'הכסף שלי'], ['future', 'העתיד שלי'], ['lessons', 'שיעורים ומצגות'], ['account', 'סיסמה']];
   nav.innerHTML = items.map(([k, l]) => `<a href="#${k}" class="${page === k ? 'on' : ''}">${l}</a>`).join('') + (me ? '<a href="#home" data-logout>יציאה</a>' : '');
   try {
     let html;
     if (!me) html = page === 'setup' ? setup() : login();
     else if (!admin() && (!me.own || page === 'account')) html = passwordView(me);
-    else if (page === 'money' && !admin()) html = await moneyView(api, me);
+    else if ((page === 'money' || page === 'future') && !admin()) html = await moneyView(api, me, page, rates);
     else if (page === 'lessons') html = lessons();
     else if (page === 'lesson') html = lesson(a + '.' + b);
     else if (page === 'edit' && admin()) html = edit(a ? a + '.' + b : '');
@@ -114,6 +116,7 @@ app.addEventListener('submit', async (e) => {
     if (kind === 'password') { await api('PUT', '/api/password', v); await load(); location.hash = 'home'; await render(); }
     else if (kind === 'login' || kind === 'setup') { await api('POST', '/api/' + kind, v); await load(); location.hash = 'home'; }
     else if (kind === 'student') { await api('POST', '/api/admin/students', { ...v, reset: !!v.reset }); }
+    else if (kind === 'rates') { rates = (await api('PUT', '/api/admin/rates', { rates: v })).rates; }
     else if (kind === 'tasks') { tasks = (await api('PUT', '/api/admin/tasks', { tasks: v.tasks.split('\n') })).tasks; }
     else if (kind === 'lesson') {
       const old = all().find((l) => l.id === v.id);

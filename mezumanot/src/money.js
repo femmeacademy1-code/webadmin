@@ -17,6 +17,14 @@ export function cleanMoney(d) {
     goals: rows(d.goals, (r) => ({ name: text(r.name), target: num(r.target), saved: num(r.saved), monthly: num(r.monthly) })),
     assets: { cash: num(a.cash), emergency: num(a.emergency), invest: num(a.invest), study: num(a.study), pension: num(a.pension) },
     scenario: ['safe', 'balanced', 'goal'].includes(d.scenario) ? d.scenario : '',
+    pensions: rows(d.pensions, (r) => ({ kind: ['pension', 'gemel', 'insurance'].includes(r.kind) ? r.kind : 'pension', name: text(r.name), balance: num(r.balance), active: ['yes', 'no'].includes(r.active) ? r.active : 'yes', feeDep: Math.min(num(r.feeDep), 100), feeBal: Math.min(num(r.feeBal), 100) })),
+    holdings: rows(d.holdings, (r) => ({ name: text(r.name), kind: ['stocks', 'bonds', 'money', 'cash'].includes(r.kind) ? r.kind : 'stocks', region: ['il', 'us', 'world', 'other'].includes(r.region) ? r.region : 'il', currency: ['ils', 'usd', 'other'].includes(r.currency) ? r.currency : 'ils', amount: num(r.amount) })),
+    risk: [0, 1, 2, 3].map((i) => (['1', '2', '3'].includes(d.risk?.[i]) ? d.risk[i] : '')),
+    check: Object.fromEntries(['pensionReport', 'beneficiaries', 'double', 'attorney', 'password', 'adviser', 'guaranteed'].map((k) => [k, !!d.check?.[k]])),
+    planStart: /^\d{4}-\d{2}-\d{2}$/.test(d.planStart) ? d.planStart : '',
+    dep: { salary: num(d.dep?.salary), income: num(d.dep?.income) },
+    study: { since: /^\d{4}-\d{2}-\d{2}$/.test(d.study?.since) ? d.study.since : '', salary: num(d.study?.salary), income: num(d.study?.income) },
+    fees: { deposit: num(d.fees?.deposit), years: Math.min(60, num(d.fees?.years)), ret: Math.min(15, num(d.fees?.ret)), aDep: Math.min(100, num(d.fees?.aDep)), aBal: Math.min(100, num(d.fees?.aBal)), bDep: Math.min(100, num(d.fees?.bDep)), bBal: Math.min(100, num(d.fees?.bBal)) },
     history: (Array.isArray(d.history) ? d.history.slice(-60) : []).filter((h) => h && /^\d{4}-\d{2}$/.test(h.month))
       .map((h) => ({ month: h.month, income: num(h.income), expenses: num(h.expenses), free: Number(h.free) || 0, net: Number(h.net) || 0, netPension: Number(h.netPension) || 0 })),
   };
