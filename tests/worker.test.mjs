@@ -19,7 +19,7 @@ let env, repo, commits, realFetch;
 const KIT = fs.readFileSync(new URL('../app/kit/cms-kit.js', import.meta.url));
 
 let regMode, regAsked, regCalls, regPrice;
-let aiReply, aiCalls, aiStatus, tgCalls = [];
+let aiReply, aiCalls, aiStatus, tgCalls = [], tgFileBody = null;
 let dns, pages, pagesCalls, cf, cfCalls, zones, records, rid;
 function githubMock() {
   const blobs = {};
@@ -31,6 +31,7 @@ function githubMock() {
       return new Response(JSON.stringify({ Answer: list }));
     }
     if (u.host === 'tg.test') {
+      if (u.pathname.startsWith('/file/') && tgFileBody) return new Response(tgFileBody);
       if (u.pathname.startsWith('/file/')) return new Response(Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(60)]));
       const method = u.pathname.split('/').pop();
       tgCalls.push({ method, body: init.body ? JSON.parse(init.body) : null });
@@ -1687,5 +1688,42 @@ test('alternative telegram bot: a shared contact is saved at once with what is w
   await send({ message: { chat: { id: 31, type: 'private' }, contact: { phone_number: '0541112233', first_name: 'דנה' } } });      // a bare contact, no vCard
   assert.match(tgCalls.pop().body.text, /נוסף ✅ דנה/);
   await send({ message: { chat: { id: 99, type: 'private' }, contact: { phone_number: '0541119999', first_name: 'זר' } } });      // an unpaired chat adds nothing
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, before + 2);
+});
+
+test('alternative: a .vcf file of contacts is added at once (telegram document and the page upload), no duplicates, details kept', async () => {
+  const alt = await altCookieFor();
+  const card = (fn, tel, extra = '') => `BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${fn}\r\n${extra}TEL;TYPE=CELL:${tel}\r\nEND:VCARD\r\n`;
+  const vcf = card('אבי כהן', '+972 54-111-2222', 'ORG:קמפינג הגליל\r\nNOTE:רוצה כיפה\r\n') + card('מירב לוי', '054-333-4444') + card('אבי כהן שוב', '0541112222') + 'BEGIN:VCARD\r\nVERSION:3.0\r\nEND:VCARD\r\n';
+  assert.equal((await call('POST', '/api/alt/vcf', { body: { text: vcf } })).status, 401);
+  const before = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length;
+  const a = await call('POST', '/api/alt/vcf', { cookie: alt, body: { text: vcf } });
+  assert.equal(a.status, 200, JSON.stringify(a.data));
+  assert.deepEqual([a.data.cards, a.data.added, a.data.dups, a.data.skipped], [4, 2, 1, 1]);
+  const leads = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads;
+  assert.equal(leads.length, before + 2);
+  const l = leads.find((x) => x.phone === '0541112222'); assert.equal(l.name, 'אבי כהן'); assert.match(l.notes, /קמפינג הגליל/); assert.match(l.notes, /רוצה כיפה/);
+  const b = await call('POST', '/api/alt/vcf', { cookie: alt, body: { text: vcf } });                                   // again: nothing new
+  assert.deepEqual([b.data.added, b.data.dups], [0, 3]);
+  assert.equal((await call('POST', '/api/alt/vcf', { cookie: alt, body: { text: 'hello' } })).data.cards, 0);
+});
+
+test('alternative telegram bot: a .vcf document sent to the bot adds all its contacts and says how many', async () => {
+  const alt = await altCookieFor();
+  env.TELEGRAM_API = 'https://tg.test'; tgCalls = [];
+  const con = await call('POST', '/api/alt/telegram', { cookie: alt, body: { token: '123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' } });
+  const code = con.data.link.split('start=')[1];
+  const hook = tgCalls.find((c) => c.method === 'setWebhook').body;
+  const send = (update) => worker.fetch(new Request('https://cms.test/api/alt/tg-hook', { method: 'POST', headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': hook.secret_token }, body: JSON.stringify(update) }), env);
+  await send({ message: { chat: { id: 41, type: 'private' }, text: '/start ' + code } });
+  const before = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length;
+  tgFileBody = 'BEGIN:VCARD\nVERSION:3.0\nFN:נועה בר\nTEL:+972501230001\nEND:VCARD\nBEGIN:VCARD\nVERSION:3.0\nFN:גיל בר\nTEL:0501230002\nEND:VCARD\n';
+  tgCalls = [];
+  try {
+    await send({ message: { chat: { id: 41, type: 'private' }, document: { file_id: 'f1', file_name: 'Contacts.vcf', mime_type: 'text/vcard', file_size: 200 } } });
+    assert.match(tgCalls.pop().body.text, /נוספו 2/);
+    await send({ message: { chat: { id: 41, type: 'private' }, document: { file_id: 'f1', file_name: 'Contacts.vcf', mime_type: 'text/vcard', file_size: 200 } } });
+    assert.match(tgCalls.pop().body.text, /כבר קיימים 2/);
+  } finally { tgFileBody = null; }
   assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, before + 2);
 });

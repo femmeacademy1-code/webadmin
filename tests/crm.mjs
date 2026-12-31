@@ -385,6 +385,11 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   await pg.unroute('**/api/alt/leads');
   for (let n = 0; n < 3; n++) { await pg.click('.card h3'); await pg.click('#delBtn'); await pg.click('#delBtn'); await pg.waitForSelector('#veil', { state: 'detached' }); }
   ok(await pg.locator('#list .empty').count() === 1, `${tag}: delete works`);
+  await pg.setInputFiles('#impIn', { name: 'Contacts.vcf', mimeType: 'text/vcard', buffer: Buffer.from('BEGIN:VCARD\nVERSION:3.0\nFN:שרה מהאנשי קשר\nORG:חוות הדרום\nTEL:+972 50-777-8888\nEND:VCARD\n') });
+  await pg.fill('#q', 'שרה מהאנשי');
+  await pg.waitForFunction(() => /שרה מהאנשי קשר/.test(document.querySelector('#list').innerText), null, { timeout: 15000 });
+  ok(/שרה מהאנשי קשר/.test(await pg.innerText('#list')) && /0507778888/.test(await pg.innerText('#list')), `${tag}: a .vcf contacts file uploaded from the page adds its contacts at once`);
+  await pg.fill('#q', '');
   ok(errs.length === 0, `${tag}: no page errors ${errs.join(';')}`);
   await pg.close();
 }

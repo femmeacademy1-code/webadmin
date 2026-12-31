@@ -184,7 +184,7 @@ legend{font-weight:800;padding:0 6px}
       <button class="btn" id="selBtn" type="button">☑ בחירה מרובה</button>
       <button class="btn pri" id="newBtn" type="button">＋ ליד חדש</button>
       <input type="file" id="shotIn" accept="image/*" multiple hidden>
-      <input type="file" id="impIn" accept=".xlsx,.xls,.csv,image/*" multiple hidden>
+      <input type="file" id="impIn" accept=".xlsx,.xls,.csv,.vcf,text/vcard,image/*" multiple hidden>
     </div>
   </header>
 
@@ -870,9 +870,18 @@ function guessMonth(names){
 var impHint='';
 function importFiles(files){
   files=[].slice.call(files);if(!files.length)return;
+  var vcfs=files.filter(function(f){return /\.vcf$/i.test(f.name)||/vcard/i.test(f.type)});
+  if(vcfs.length){      /* contacts file from the phone: saved at once, no reading by AI */
+    busy('מוסיפה אנשי קשר…');
+    var tot={added:0,dups:0,skipped:0,cards:0},pv=Promise.resolve();
+    vcfs.forEach(function(f){pv=pv.then(function(){return readText(f)}).then(function(t){return guard(api('POST','/alt/vcf',{text:t}))}).then(function(x){tot.added+=x.added;tot.dups+=x.dups;tot.skipped+=x.skipped;tot.cards+=x.cards})});
+    pv.then(function(){unbusy();return load()}).then(function(){render();toast(tot.cards?'נוספו '+tot.added+' אנשי קשר'+(tot.dups?' · כבר קיימים '+tot.dups:'')+(tot.skipped?' · בלי שם וטלפון '+tot.skipped:''):'לא מצאתי אנשי קשר בקובץ')}).catch(function(e){unbusy();if(!e.status)toast(e.message||'הייבוא נכשל')});
+    files=files.filter(function(f){return vcfs.indexOf(f)<0});
+    if(!files.length)return;
+  }
   impHint=guessMonth(files.map(function(f){return f.name}));
   var sheets=files.filter(function(f){return /\.(xlsx|xls|csv)$/i.test(f.name)}),imgs=files.filter(function(f){return /^image\//.test(f.type)}).slice(0,4);
-  if(!sheets.length&&!imgs.length){toast('בחרי קובץ אקסל, CSV או צילום');return}
+  if(!sheets.length&&!imgs.length){toast('בחרי קובץ אקסל, CSV, אנשי קשר (VCF) או צילום');return}
   busy('קוראת את הקובץ…');
   var jobs=[],prep=Promise.resolve();
   sheets.forEach(function(f){

@@ -508,6 +508,53 @@ export async function importMany(env, input) {
   return { items };
 }
 
+/* Contacts (a shared Telegram contact, or a .vcf export of the phone): saved at once, no AI. A vCard may carry the company, a note, an email, more numbers.
+ * The same phone (last 9 digits) is never added twice. */
+const phoneKey = (p) => String(p || '').replace(/\D/g, '').slice(-9);
+function localPhone(p) {
+  let d = String(p || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+972') || d.startsWith('972')) d = '0' + d.replace(/^\+?972/, '');
+  return d.replace(/\D/g, '');
+}
+export function parseVcard(vcard) {
+  const out = { name: '', phones: [], org: '', title: '', note: '', email: '', url: '' };
+  for (const raw of String(vcard || '').replace(/\r/g, '').replace(/\n[ \t]/g, '').split('\n')) {
+    const i = raw.indexOf(':'); if (i < 0) continue;
+    const key = raw.slice(0, i).split(';')[0].toUpperCase().replace(/^ITEM\d+\./, '');
+    const val = raw.slice(i + 1).replace(/\\n/gi, ' ').replace(/\\([,;])/g, '$1').replace(/;+/g, ' ').trim();
+    if (!val) continue;
+    if (key === 'FN') out.name = val; else if (key === 'N' && !out.name) { const [fam = '', giv = ''] = raw.slice(i + 1).split(';'); out.name = `${giv} ${fam}`.trim(); }
+    else if (key === 'TEL') out.phones.push(val); else if (key === 'ORG') out.org = val; else if (key === 'TITLE') out.title = val;
+    else if (key === 'NOTE') out.note = val; else if (key === 'EMAIL') out.email = val; else if (key === 'URL') out.url = val;
+  }
+  return out;
+}
+const rnd = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
+export async function addContacts(env, contacts) {
+  const { leads } = await crmState(env);
+  const res = { added: [], dups: [], skipped: 0, stopped: false };
+  for (const ct of contacts) {
+    const v = parseVcard(ct.vcard);
+    const name = text(ct.name || v.name, 120), phone = localPhone(ct.phone || v.phones[0]);
+    if (!name && !phone) { res.skipped++; continue; }
+    const key = phoneKey(phone);
+    const dup = key.length >= 7 ? leads.find((l) => phoneKey(l.phone) === key) : null;
+    if (dup) { res.dups.push(dup); continue; }
+    const others = v.phones.map(localPhone).filter((x) => x && phoneKey(x) !== key);
+    const notes = [v.org && `עבודה: ${v.org}`, v.title, v.note, v.email && `מייל: ${v.email}`, v.url, others.length && `טלפונים נוספים: ${others.join(', ')}`].filter(Boolean).join(' · ');
+    let lead;
+    try { lead = await saveLead(env, rnd(12), { name, phone, stage: 'talked', source: 'איש קשר', notes, vatIncl: true }); } catch (e) { res.stopped = true; break; }
+    leads.push(lead); res.added.push(lead);
+  }
+  return res;
+}
+export async function importVcf(env, vcfText) {
+  const cards = String(vcfText || '').match(/BEGIN:VCARD[\s\S]*?END:VCARD/gi) || [];
+  if (cards.length > 500) throw new HttpError(400, 'יותר מדי אנשי קשר בקובץ (עד 500). פצלי לכמה קבצים.');
+  const res = await addContacts(env, cards.map((vcard) => ({ vcard })));
+  return { cards: cards.length, ...res };
+}
+
 /* Merge a proposal into a lead without overwriting what is already written (same rules as the page). */
 export function applyProposal(lead, f) {
   const out = { ...lead }, changed = [];
