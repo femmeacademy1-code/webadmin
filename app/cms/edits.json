@@ -4,6 +4,7 @@
     "nav": {
       "hide": [
         "femme-v2.html",
+        "femme-v3.html",
         "new.html"
       ]
     }
