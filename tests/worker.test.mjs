@@ -1680,7 +1680,7 @@ test('alternative telegram bot: a shared contact is saved at once with what is w
   const leads = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads;
   assert.equal(leads.length, before + 1);
   const l = leads.find((x) => x.phone === '0527079159');
-  assert.ok(l); assert.equal(l.name, 'רחל לוי'); assert.equal(l.stage, 'talked');
+  assert.ok(l); assert.equal(l.name, 'רחל לוי'); assert.equal(l.stage, 'noanswer');
   assert.match(l.notes, /מלון הגליל/); assert.match(l.notes, /מתעניינת ביורט 6/); assert.match(l.notes, /rachel@example.com/); assert.match(l.notes, /035551234/);
   await send({ message: { chat: { id: 31, type: 'private' }, contact: { phone_number: '052-707-9159', first_name: 'רחל' } } });   // same number written differently
   assert.match(tgCalls.pop().body.text, /כבר קיים/);

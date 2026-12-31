@@ -398,6 +398,8 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   const ydNames = await pg.locator('#list .card h3').allInnerTexts();
   ok(ydNames.length === 2 && ydNames.some((n) => /ביורט/.test(n)) && ydNames.some((n) => /בכיפה/.test(n)) && /2/.test(await pg.innerText('[data-f="yd"]')), `${tag}: the "יורט / דום" tab lists only the open leads interested in a yurt or a dome`);
   await pg.click('[data-f="open"]');
+  await pg.click('[data-f="noanswer"]');
+  ok(/מתעניינת ביורט/.test(await pg.innerText('#list')) && /שרה מהאנשי קשר/.test(await pg.innerText('#list')) && /📵/.test(await pg.innerText('#list')), `${tag}: leads added without choosing a stage (typed, contact file) land in "לא ענו" with 📵`);
   await pg.click('[data-f="star"]');
   const starN = await pg.locator('#list .card').count();
   ok(starN >= 3 && /שרה מהאנשי קשר/.test(await pg.innerText('#list')) && /ביורט/.test(await pg.innerText('#list')) && (await pg.locator('#list .card h3').first().innerText()).startsWith('⭐'), `${tag}: every new lead (typed, contact file) starts with ⭐ and is listed in the "⭐ כוכבים" tab`);
