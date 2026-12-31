@@ -187,6 +187,41 @@ export async function deleteShipment(env, id) {
   await env.CMS.put(SHIP, JSON.stringify({ items }));
 }
 
+/* Stock (מלאי): what is available for supply. One document (alt:inv); until the first change it is the starting list below (from the supplier's stock sheet of 31.12.2026). */
+const INV = 'alt:inv';
+const MAX_INV = 200;
+const SEED_AT = '2026-12-31T16:00:00.000Z';
+const seed = (id, family, kind, name, qty) => ({ id, family, kind, name, qty, updatedAt: SEED_AT });
+export const INVENTORY_SEED = [
+  seed('seedlotus5', 'לוטוס', 'tent', 'אוהל לוטוס 5', 11), seed('seedlotus5s', 'לוטוס', 'tent', 'אוהל לוטוס 5 סטנדרט', 1), seed('seedlotus6', 'לוטוס', 'tent', 'אוהל לוטוס 6', 1),
+  seed('seedlotus6s', 'לוטוס', 'tent', 'אוהל לוטוס 6 סטנדרט', 2), seed('seedlotus8', 'לוטוס', 'tent', 'אוהל לוטוס 8', 4),
+  seed('seedinslotus4', 'לוטוס', 'insulation', 'בידוד לאוהל לוטוס 4', 3), seed('seedinslotus6', 'לוטוס', 'insulation', 'בידוד לאוהל לוטוס 6', 3), seed('seedinslotus8', 'לוטוס', 'insulation', 'בידוד לאוהל לוטוס 8', 5),
+  seed('seedbell3', 'פעמון', 'tent', 'אוהל פעמון 3', 4), seed('seedbell4', 'פעמון', 'tent', 'אוהל פעמון 4', 2), seed('seedbell5', 'פעמון', 'tent', 'אוהל פעמון 5', 24), seed('seedbell7', 'פעמון', 'tent', 'אוהל פעמון 7', 2),
+  seed('seedinsbell3', 'פעמון', 'insulation', 'בידוד לאוהל פעמון 3', 3), seed('seedinsbell4', 'פעמון', 'insulation', 'בידוד לאוהל פעמון 4', 3), seed('seedinsbell5', 'פעמון', 'insulation', 'בידוד לאוהל פעמון 5', 10), seed('seedinsbell7', 'פעמון', 'insulation', 'בידוד לאוהל פעמון 7', 3),
+];
+export async function listInventory(env) {
+  const d = await getKV(env, INV);
+  return d && Array.isArray(d.items) ? d.items : INVENTORY_SEED.map((x) => ({ ...x }));
+}
+export async function saveInventory(env, id, input) {
+  if (!input || typeof input !== 'object') throw new HttpError(400, 'בקשה לא תקינה');
+  const name = text(input.name, 80);
+  if (!name) throw new HttpError(400, 'רשמי שם לפריט');
+  const qty = Math.round(Number(input.qty));
+  if (!Number.isFinite(qty) || qty < 0 || qty > 9999) throw new HttpError(400, 'הכמות חייבת להיות מספר שלם מ-0 ומעלה');
+  const item = { id, family: text(input.family, 40), kind: input.kind === 'insulation' ? 'insulation' : 'tent', name, qty, updatedAt: new Date().toISOString() };
+  const items = await listInventory(env);
+  const i = items.findIndex((x) => x.id === id);
+  if (i < 0 && items.length >= MAX_INV) throw new HttpError(400, 'יותר מדי פריטים במלאי. מחקי ישנים.');
+  if (i < 0) items.push(item); else items[i] = item;
+  await env.CMS.put(INV, JSON.stringify({ items }));
+  return item;
+}
+export async function deleteInventory(env, id) {
+  const items = (await listInventory(env)).filter((x) => x.id !== id);
+  await env.CMS.put(INV, JSON.stringify({ items }));
+}
+
 /* Payments on the way: one document (alt:pay). Who it comes from, whether from a customer or a supplier, the amount, when it is expected and when it arrived. */
 const INC = 'alt:pay';
 const MAX_INC = 300;

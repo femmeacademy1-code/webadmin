@@ -415,6 +415,20 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   await pg.waitForFunction(() => !document.querySelector('#list .card'), null, { timeout: 15000 });
   ok(/הכל|אין לידים/.test(await pg.innerText('#list')) || (await pg.locator('#list .card').count()) === 0, `${tag}: "סימון הכל כטופל" (with a second tap to confirm) clears all the stars`);
   await pg.click('[data-f="open"]');
+  await pg.click('#invBtn');
+  ok(/מלאי זמין לאספקה/.test(await pg.innerText('#invBox')) && /אוהלי לוטוס/.test(await pg.innerText('#invBox')) && /אוהלי פעמון/.test(await pg.innerText('#invBox')), `${tag}: the stock view lists the Lotus and Bell stock`);
+  const lotusTents = async () => (await pg.locator('#invBox .card:has-text("אוהלי לוטוס") .drow:has-text("סה״כ אוהלים") b.num').innerText()).trim();
+  ok(await lotusTents() === '19', `${tag}: Lotus tents total 19 (from the supplier sheet)`);
+  await pg.click('#invBox [data-invedit="seedlotus5"]'); await pg.waitForSelector('#v_qty');
+  ok(await pg.inputValue('#v_name') === 'אוהל לוטוס 5' && await pg.inputValue('#v_qty') === '11', `${tag}: an item opens for editing`);
+  await pg.click('#cancelBtn');
+  await pg.click('#invBox [data-invd="-1:seedlotus5"]');
+  await pg.waitForTimeout(400);
+  ok(await lotusTents() === '18', `${tag}: − takes one off and the total follows`);
+  await pg.click('#invAdd'); await pg.waitForSelector('#v_name'); await pg.fill('#v_name', 'כיפה גאודזית 6'); await pg.fill('#v_family', 'כיפה'); await pg.fill('#v_qty', '2');
+  await pg.click('#invForm button[type=submit]'); await pg.waitForSelector('#veil', { state: 'detached' });
+  ok(/אוהלי כיפה/.test(await pg.innerText('#invBox')) && /כיפה גאודזית 6/.test(await pg.innerText('#invBox')), `${tag}: a new item opens its own family`);
+  await pg.click('#backBtn');
   ok(errs.length === 0, `${tag}: no page errors ${errs.join(';')}`);
   await pg.close();
 }

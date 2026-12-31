@@ -1740,3 +1740,22 @@ test('alternative: every new lead starts with a star, an update keeps it, and sh
   const d = await call('PUT', `/api/alt/leads/${id}`, { cookie: alt, body: { name: 'חדשה', phone: '0501119999', notes: 'y' } });
   assert.equal(d.data.lead.star, false);                                                                             // and a cleared star stays cleared
 });
+
+test('alternative: stock starts with the supplier sheet (Lotus 19 tents / 11 insulation, Bell 32 / 19), edits persist the whole list, validated', async () => {
+  const alt = await altCookieFor();
+  assert.equal((await call('PUT', '/api/alt/inventory/seedlotus5', { body: { name: 'x', qty: 1 } })).status, 401);
+  let inv = (await call('GET', '/api/alt/leads', { cookie: alt })).data.inventory;
+  const tot = (fam, kind) => inv.filter((x) => x.family === fam && x.kind === kind).reduce((s, x) => s + x.qty, 0);
+  assert.deepEqual([tot('לוטוס', 'tent'), tot('לוטוס', 'insulation'), tot('פעמון', 'tent'), tot('פעמון', 'insulation')], [19, 11, 32, 19]);
+  assert.equal((await call('PUT', '/api/alt/inventory/seedlotus5', { cookie: alt, body: { family: 'לוטוס', kind: 'tent', name: '', qty: 3 } })).status, 400);
+  assert.equal((await call('PUT', '/api/alt/inventory/seedlotus5', { cookie: alt, body: { family: 'לוטוס', kind: 'tent', name: 'אוהל לוטוס 5', qty: -1 } })).status, 400);
+  const a = await call('PUT', '/api/alt/inventory/seedlotus5', { cookie: alt, body: { family: 'לוטוס', kind: 'tent', name: 'אוהל לוטוס 5', qty: 10 } });
+  assert.equal(a.status, 200, JSON.stringify(a.data)); assert.equal(a.data.item.qty, 10);
+  inv = (await call('GET', '/api/alt/leads', { cookie: alt })).data.inventory;
+  assert.equal(inv.length, 16);                                                                                         // the rest of the starting list is kept
+  assert.equal(tot('לוטוס', 'tent'), 18);
+  await call('PUT', '/api/alt/inventory/newitem0001', { cookie: alt, body: { family: 'כיפה', kind: 'tent', name: 'כיפה גאודזית 6', qty: 2 } });
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.inventory.length, 17);
+  assert.equal((await call('DELETE', '/api/alt/inventory/newitem0001', { cookie: alt })).status, 200);
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.inventory.length, 16);
+});

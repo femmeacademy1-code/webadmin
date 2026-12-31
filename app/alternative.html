@@ -172,6 +172,7 @@ legend{font-weight:800;padding:0 6px}
     <h1>מעקב לידים אלטרנייטיב</h1>
     <div class="hbtns">
       <button class="btn" id="projBtn" type="button">🏗️ תמחור פרויקטים</button>
+      <button class="btn" id="invBtn" type="button">📦 מלאי</button>
       <button class="btn" id="shipBtn" type="button">🚚 משלוחים בדרך</button>
       <button class="btn" id="moneyBtn" type="button">💰 ניהול כספי</button>
       <button class="btn pri" id="backBtn" type="button" hidden>← חזרה ללידים</button>
@@ -200,6 +201,7 @@ legend{font-weight:800;padding:0 6px}
   </section>
 
   <section class="sum" id="potBox" hidden aria-label="רווח פוטנציאלי"></section>
+  <section class="sum" id="invBox" aria-label="מלאי" hidden></section>
   <section class="sum" id="shipBox" aria-label="משלוחים בדרך" hidden></section>
   <section class="sum" id="projBox" aria-label="תמחור פרויקטים" hidden></section>
   <div class="searchbar" id="searchBar"><input id="q" type="search" placeholder="🔍 חיפוש ליד: שם, טלפון, מוצר, הערה…" autocomplete="off" aria-label="חיפוש ליד"><span class="note" id="qNote"></span></div>
@@ -225,6 +227,7 @@ var DEAL=['done'];
 var view='leads';
 var projects=[],pjRecent={},pjGone={},editingProj=null;
 var incoming=[],inRecent={},inGone={},editingInc=null;
+var inventory=[],ivRecent={},ivGone={},editingInv=null;
 var catalog=[],shipments=[],shRecent={},shGone={},editingShip=null,expenses=[],expRecent={},expGone={},editingExp=null;
 var leads={},cfg={vat:18,supplierInCost:false,supplierPct:70},filter='open',period='all',editing=null,lastFocus=null;
 
@@ -542,14 +545,14 @@ function renderPot(){
 function applyView(){
   paintTheme();
   var m=view!=='leads';
-  $('sumBox').hidden=view!=='money';$('shipBox').hidden=view!=='ship';$('projBox').hidden=view!=='proj';$('tabs').hidden=m;$('searchBar').hidden=m;$('list').hidden=m;
+  $('sumBox').hidden=view!=='money';$('shipBox').hidden=view!=='ship';$('invBox').hidden=view!=='inv';$('projBox').hidden=view!=='proj';$('tabs').hidden=m;$('searchBar').hidden=m;$('list').hidden=m;
   if(m){$('periodBar').hidden=true}
-  ['shotBtn','impBtn','selBtn','newBtn','moneyBtn','shipBtn','projBtn'].forEach(function(id){$(id).hidden=m});
+  ['shotBtn','impBtn','selBtn','newBtn','moneyBtn','shipBtn','projBtn','invBtn'].forEach(function(id){$(id).hidden=m});
   $('backBtn').hidden=!m;
   var act=shipments.filter(function(x){return !x.arrived}).length;
   $('shipBtn').textContent='🚚 משלוחים בדרך'+(act?' ('+act+')':'');
 }
-function render(){renderPay();renderProj();renderShip();renderPot();renderPeriod();renderKpis();renderTabs();renderList();renderSelBar();applyView()}
+function render(){renderInv();renderPay();renderProj();renderShip();renderPot();renderPeriod();renderKpis();renderTabs();renderList();renderSelBar();applyView()}
 
 /* ---------- writes ---------- */
 function api(method,path,body){
@@ -587,6 +590,10 @@ function load(){
     Object.keys(inRecent).forEach(function(id){var r=inRecent[id];if(now-r.at>180000){delete inRecent[id];return}var sv=inm[id];if(!sv||(sv.updatedAt||'')<(r.item.updatedAt||''))inm[id]=r.item;else delete inRecent[id]});
     Object.keys(inGone).forEach(function(id){if(now-inGone[id]>180000)delete inGone[id];else delete inm[id]});
     incoming=Object.keys(inm).map(function(id){return inm[id]});
+    var ivm={};(d.inventory||[]).forEach(function(x){ivm[x.id]=x});
+    Object.keys(ivRecent).forEach(function(id){var r=ivRecent[id];if(now-r.at>180000){delete ivRecent[id];return}var sv=ivm[id];if(!sv||(sv.updatedAt||'')<(r.item.updatedAt||''))ivm[id]=r.item;else delete ivRecent[id]});
+    Object.keys(ivGone).forEach(function(id){if(now-ivGone[id]>180000)delete ivGone[id];else delete ivm[id]});
+    inventory=Object.keys(ivm).map(function(id){return ivm[id]});
     var pjm={};(d.projects||[]).forEach(function(x){pjm[x.id]=x});
     Object.keys(pjRecent).forEach(function(id){var r=pjRecent[id];if(now-r.at>180000){delete pjRecent[id];return}var sv=pjm[id];if(!sv||(sv.updatedAt||'')<(r.item.updatedAt||''))pjm[id]=r.item;else delete pjRecent[id]});
     Object.keys(pjGone).forEach(function(id){if(now-pjGone[id]>180000)delete pjGone[id];else delete pjm[id]});
@@ -1098,6 +1105,54 @@ function pjDelProject(btn){
   guard(api('DELETE','/alt/projects/'+id)).then(function(){projects=projects.filter(function(x){return x.id!==id});pjGone[id]=Date.now();delete pjRecent[id];closeEditor();render();toast('הפרויקט נמחק')}).catch(function(){});
 }
 
+/* stock (מלאי): what is available for supply, with quick − / + and totals per family */
+function renderInv(){
+  var b=$('invBox');if(!b||view!=='inv')return;
+  var fams=[],byF={};
+  inventory.forEach(function(x){var f=x.family||'אחר';if(!byF[f]){byF[f]=[];fams.push(f)}byF[f].push(x)});
+  var last=inventory.reduce(function(m,x){return (x.updatedAt||'')>m?x.updatedAt:m},'');
+  var h='<div class="sumhead"><h2>מלאי זמין לאספקה</h2><button class="btn pri sm" type="button" id="invAdd">＋ פריט</button></div>'+(last?'<p class="note">עודכן לאחרונה ב-'+dstr(last)+'</p>':'');
+  if(!inventory.length)h+='<div class="empty"><b>המלאי ריק</b>לחצי "＋ פריט" כדי להוסיף אוהל או ערכת בידוד.</div>';
+  fams.forEach(function(f){
+    var items=byF[f],tents=items.filter(function(x){return x.kind!=='insulation'}),ins=items.filter(function(x){return x.kind==='insulation'});
+    var sum=function(a){return a.reduce(function(s,x){return s+n(x.qty)},0)};
+    var rows=function(a){return a.map(function(x){return '<div class="drow"><button type="button" class="xrow" data-invedit="'+x.id+'" style="flex:1;border:0;padding:0"><span>'+esc(x.name)+'</span></button><span style="display:flex;align-items:center;gap:6px"><button type="button" class="btn sm" data-invd="-1:'+x.id+'" aria-label="הפחתה">−</button><b class="num" style="min-width:28px;text-align:center'+(n(x.qty)===0?';color:var(--bad)':'')+'">'+n(x.qty)+'</b><button type="button" class="btn sm" data-invd="1:'+x.id+'" aria-label="הוספה">＋</button></span></div>'}).join('')};
+    h+='<div class="card" style="--c:var(--s-offer)"><div class="row"><h3>'+esc('אוהלי '+f)+'</h3></div>'+rows(tents)+
+      '<div class="drow"><span><b>סה״כ אוהלים</b></span><b class="num">'+sum(tents)+'</b></div>'+
+      (ins.length?'<div class="note" style="margin-top:8px">ערכות בידוד</div>'+rows(ins)+'<div class="drow"><span><b>סה״כ ערכות בידוד</b></span><b class="num">'+sum(ins)+'</b></div>':'')+'</div>';
+  });
+  b.innerHTML=h;
+}
+function openInventory(id){
+  lastFocus=document.activeElement;editingInv=id||null;
+  var x=id?inventory.filter(function(s){return s.id===id})[0]:null;
+  var fams={};inventory.forEach(function(s){if(s.family)fams[s.family]=1});
+  $('sheetHost').innerHTML='<div class="veil" id="veil" dir="rtl" lang="he"><form class="sheet" id="invForm" role="dialog" aria-modal="true" aria-labelledby="sh"><h2 id="sh">'+(x?'עריכת פריט במלאי':'פריט חדש במלאי')+'</h2>'+
+   '<div class="f"><label for="v_name">שם הפריט</label><input id="v_name" value="'+esc(x?x.name:'')+'" placeholder="למשל: אוהל לוטוס 5" autocomplete="off"></div>'+
+   '<div class="grid2"><div class="f"><label for="v_family">משפחה</label><input id="v_family" list="v_fams" value="'+esc(x?x.family:'')+'" placeholder="לוטוס, פעמון…" autocomplete="off"><datalist id="v_fams">'+Object.keys(fams).map(function(k){return '<option value="'+esc(k)+'">'}).join('')+'</datalist></div>'+
+   '<div class="f"><label for="v_kind">סוג</label><select id="v_kind"><option value="tent"'+(!x||x.kind!=='insulation'?' selected':'')+'>אוהל</option><option value="insulation"'+(x&&x.kind==='insulation'?' selected':'')+'>ערכת בידוד</option></select></div></div>'+
+   field('v_qty','כמות במלאי',x?x.qty:'','number',{})+
+   '<div class="sbar"><div style="display:flex;gap:8px"><button class="btn pri" type="submit">שמירה</button><button class="btn" type="button" id="cancelBtn">סגירה</button></div>'+(x?'<button class="btn danger" type="button" id="invDel">מחיקה</button>':'')+'</div></form></div>';
+}
+function putInventory(id,body,msg){
+  guard(api('PUT','/alt/inventory/'+id,body)).then(function(d){inventory=inventory.filter(function(s){return s.id!==id}).concat([d.item]);ivRecent[id]={item:d.item,at:Date.now()};delete ivGone[id];closeEditor();render();if(msg)toast(msg)}).catch(function(){});
+}
+function saveInventoryForm(){
+  var name=val('v_name'),q=clean(val('v_qty'));
+  if(!name){toast('רשמי שם לפריט');return}
+  if(q===''||!(Number(q)>=0)){toast('רשמי כמות');return}
+  putInventory(editingInv||newId(),{name:name,family:val('v_family'),kind:$('v_kind').value,qty:q},'הפריט נשמר');
+}
+function invDelta(spec){
+  var a=spec.split(':'),d=+a[0],x=inventory.filter(function(s){return s.id===a[1]})[0];if(!x)return;
+  var q=Math.max(0,n(x.qty)+d);if(q===n(x.qty))return;
+  putInventory(x.id,{name:x.name,family:x.family,kind:x.kind,qty:q},'');
+}
+function delInventory(btn){
+  if(!btn.dataset.arm){btn.dataset.arm='1';btn.textContent='בטוחה? לחצי שוב';setTimeout(function(){if(btn.isConnected){delete btn.dataset.arm;btn.textContent='מחיקה'}},4000);return}
+  var id=editingInv;
+  guard(api('DELETE','/alt/inventory/'+id)).then(function(){inventory=inventory.filter(function(s){return s.id!==id});ivGone[id]=Date.now();delete ivRecent[id];closeEditor();render();toast('הפריט נמחק')}).catch(function(){});
+}
 /* shipments on the way: who it is for, supplier, when it left, when it should arrive */
 function daysTo(ymd){var a=new Date(ymd+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.round((a-b)/864e5)}
 function etaText(x){
@@ -1290,6 +1345,11 @@ document.addEventListener('click',function(e){
   var pja=t.closest('[data-pjadd]');if(pja){pjAddRow(pja.dataset.pjadd);return}
   if(t.closest('[data-pjdel]')){var rw=t.closest('.pjrow');if(rw)rw.remove();pjUpdate();return}
   if(t.id==='pjDelProject'){pjDelProject(t);return}
+  if(t.id==='invBtn'){view='inv';SEL.on=false;SEL.ids={};render();window.scrollTo(0,0);return}
+  if(t.id==='invAdd'){openInventory(null);return}
+  var ive=t.closest('[data-invedit]');if(ive){openInventory(ive.dataset.invedit);return}
+  var ivd=t.closest('[data-invd]');if(ivd){invDelta(ivd.dataset.invd);return}
+  if(t.id==='invDel'){delInventory(t);return}
   if(t.id==='shipBtn'){view='ship';SEL.on=false;SEL.ids={};render();window.scrollTo(0,0);return}
   if(t.id==='shAdd'){openShipment(null);return}
   var shx=t.closest('[data-shedit]');if(shx){openShipment(shx.dataset.shedit);return}
@@ -1393,6 +1453,7 @@ document.addEventListener('submit',function(e){
   if(e.target.id==='folForm')saveFollow(false);
   if(e.target.id==='shForm')saveShipmentForm();
   if(e.target.id==='incForm')saveIncomingForm();
+  if(e.target.id==='invForm')saveInventoryForm();
   if(e.target.id==='projForm')savePj();
   if(e.target.id==='setForm'){
     var v=n(val('s_vat'));if(v<0||v>100){toast('אחוז מע״מ לא תקין');return}

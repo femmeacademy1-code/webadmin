@@ -15,7 +15,7 @@ import { normalizeDomain, dnsRecords, checkDns, isApex } from './domain.js';
 import { chat } from './chat.js';
 import { checkDomains, createOrder, listOrders, orderAction } from './domains.js';
 import { Cloudflare, projectName } from './cloudflare.js';
-import { crmState, saveLead, deleteLead, saveCfg, extractFromImages, importMany, migrateLegacy, intakeApproval, getSignature, CATALOG, listExpenses, saveExpense, deleteExpense, listShipments, saveShipment, deleteShipment, listIncoming, saveIncoming, deleteIncoming, importVcf, listProjects, saveProject, deleteProject } from './crm.js';
+import { crmState, saveLead, deleteLead, saveCfg, extractFromImages, importMany, migrateLegacy, intakeApproval, getSignature, CATALOG, listExpenses, saveExpense, deleteExpense, listShipments, saveShipment, deleteShipment, listIncoming, saveIncoming, deleteIncoming, importVcf, listInventory, saveInventory, deleteInventory, listProjects, saveProject, deleteProject } from './crm.js';
 import { tgStatus, tgConnect, tgDisconnect, tgWebhook } from './telegram.js';
 import { HttpError, PAGE_KEY, validateEdits, validateImages, validateSite, validateUser, LIMITS } from './validate.js';
 
@@ -241,7 +241,7 @@ async function altRoute(req, env, url, method) {
   if (!(await altAuthed(req, env))) throw new HttpError(401, 'יש להתחבר');
   await migrateLegacy(env);
   if ((m = pathname.match(/^\/api\/alt\/signature\/([a-z0-9]+)$/)) && method === 'GET') return new Response(await getSignature(env, m[1]), { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } });
-  if (pathname === '/api/alt/leads' && method === 'GET') return json({ ...(await crmState(env)), catalog: CATALOG, expenses: await listExpenses(env), shipments: await listShipments(env), incoming: await listIncoming(env), projects: await listProjects(env) });
+  if (pathname === '/api/alt/leads' && method === 'GET') return json({ ...(await crmState(env)), catalog: CATALOG, expenses: await listExpenses(env), shipments: await listShipments(env), incoming: await listIncoming(env), inventory: await listInventory(env), projects: await listProjects(env) });
   if (pathname === '/api/alt/vcf' && method === 'POST') { const b = await body(req); const r = await importVcf(env, b && b.text); return json({ cards: r.cards, added: r.added.length, dups: r.dups.length, skipped: r.skipped, stopped: r.stopped }); }
   if (pathname === '/api/alt/import' && method === 'POST') return json(await importMany(env, await body(req)));
   if (pathname === '/api/alt/extract' && method === 'POST') return json(await extractFromImages(env, await body(req)));
@@ -259,6 +259,10 @@ async function altRoute(req, env, url, method) {
   if ((m = pathname.match(/^\/api\/alt\/shipments\/([a-z0-9]{8,32})$/))) {
     if (method === 'PUT') return json({ shipment: await saveShipment(env, m[1], await body(req)) });
     if (method === 'DELETE') { await deleteShipment(env, m[1]); return json({ ok: true }); }
+  }
+  if ((m = pathname.match(/^\/api\/alt\/inventory\/([a-z0-9]{8,32})$/))) {
+    if (method === 'PUT') return json({ item: await saveInventory(env, m[1], await body(req)) });
+    if (method === 'DELETE') { await deleteInventory(env, m[1]); return json({ ok: true }); }
   }
   if ((m = pathname.match(/^\/api\/alt\/incoming\/([a-z0-9]{8,32})$/))) {
     if (method === 'PUT') return json({ payment: await saveIncoming(env, m[1], await body(req)) });
