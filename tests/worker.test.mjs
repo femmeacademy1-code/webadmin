@@ -1662,3 +1662,30 @@ test('customer approval form: public write-only intake becomes a lead, signature
   assert.equal((await post(good, ORIGIN, '2.2.2.2')).status, 200);
   assert.equal((await post(good, ORIGIN, '2.2.2.2')).status, 429);                              // 5 per IP per hour
 });
+
+test('alternative telegram bot: a shared contact is saved at once with what is written on it, the same phone is never added twice', async () => {
+  const alt = await altCookieFor();
+  env.TELEGRAM_API = 'https://tg.test'; tgCalls = [];
+  const con = await call('POST', '/api/alt/telegram', { cookie: alt, body: { token: '123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' } });
+  const code = con.data.link.split('start=')[1];
+  const hook = tgCalls.find((c) => c.method === 'setWebhook').body;
+  const send = (update) => worker.fetch(new Request('https://cms.test/api/alt/tg-hook', { method: 'POST', headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': hook.secret_token }, body: JSON.stringify(update) }), env);
+  await send({ message: { chat: { id: 31, type: 'private' }, text: '/start ' + code } });
+  const before = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length;
+  const vcard = 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:רחל לוי\r\nORG:מלון הגליל;\r\nTITLE:מנהלת\r\nNOTE:מתעניינת ביורט 6\r\nEMAIL:rachel@example.com\r\nTEL;TYPE=CELL:+972 52-707-9159\r\nTEL;TYPE=HOME:03-5551234\r\nEND:VCARD';
+  tgCalls = [];
+  await send({ message: { chat: { id: 31, type: 'private' }, contact: { phone_number: '+972527079159', first_name: 'רחל', last_name: 'לוי', vcard } } });
+  assert.match(tgCalls.pop().body.text, /נוסף ✅ רחל לוי/);
+  const leads = (await call('GET', '/api/alt/leads', { cookie: alt })).data.leads;
+  assert.equal(leads.length, before + 1);
+  const l = leads.find((x) => x.phone === '0527079159');
+  assert.ok(l); assert.equal(l.name, 'רחל לוי'); assert.equal(l.stage, 'talked');
+  assert.match(l.notes, /מלון הגליל/); assert.match(l.notes, /מתעניינת ביורט 6/); assert.match(l.notes, /rachel@example.com/); assert.match(l.notes, /035551234/);
+  await send({ message: { chat: { id: 31, type: 'private' }, contact: { phone_number: '052-707-9159', first_name: 'רחל' } } });   // same number written differently
+  assert.match(tgCalls.pop().body.text, /כבר קיים/);
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, before + 1);
+  await send({ message: { chat: { id: 31, type: 'private' }, contact: { phone_number: '0541112233', first_name: 'דנה' } } });      // a bare contact, no vCard
+  assert.match(tgCalls.pop().body.text, /נוסף ✅ דנה/);
+  await send({ message: { chat: { id: 99, type: 'private' }, contact: { phone_number: '0541119999', first_name: 'זר' } } });      // an unpaired chat adds nothing
+  assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, before + 2);
+});

@@ -82,8 +82,9 @@ async function handle(env, c, u) {
   if (cq) return callback(env, c, id, cq);
   if (!m) return;
   const t = (m.text || m.caption || '').trim();
-  if (/^\/help/.test(t)) return reply(env, c, id, 'שלחי הודעה או צילום מסך של שיחה או קבלה, ואני אציע ליד חדש או עדכון לליד קיים. כפתור "שמרי" שומר, "בטלי" מוחק.\nדוגמאות:\n• דנה כהן 0501234567 רוצה ספה, הלכה לראות\n• דנה כהן שילמה 11800 כולל מע״מ\n/summary - סיכום');
+  if (/^\/help/.test(t)) return reply(env, c, id, 'שלחי הודעה או צילום מסך של שיחה או קבלה, ואני אציע ליד חדש או עדכון לליד קיים. איש קשר שתשלחי לי (📎 ← איש קשר) נוסף מיד, עם מה שכתוב עליו. כפתור "שמרי" שומר, "בטלי" מוחק.\nדוגמאות:\n• דנה כהן 0501234567 רוצה ספה, הלכה לראות\n• דנה כהן שילמה 11800 כולל מע״מ\n/summary - סיכום');
   if (/^\/summary/.test(t) || t === 'סיכום') return summary(env, c, id);
+  if (m.contact) return addContact(env, c, id, m.contact);
 
   const images = [];
   const ph = m.photo && m.photo.length ? m.photo[m.photo.length - 1] : (m.document && /^image\/(jpeg|png|webp)$/.test(m.document.mime_type || '') ? m.document : null);
@@ -131,6 +132,39 @@ async function callback(env, c, id, cq) {
   const cfg = { vat: 18, supplierInCost: false, ...((await getKV(env, 'alt:cfg')) || {}) };
   const extra = (Number(lead.price) > 0 || lead.commission !== '') ? `\nרווח כרגע: ${money(leadProfit(lead, cfg))}` : '';
   await reply(env, c, id, `נשמר ✅ ${lead.name || lead.phone} · ${STAGE[lead.stage]}${extra}`);
+}
+
+/* A shared contact is saved at once, with what is written on it (a vCard may carry the company, a note, an email, more numbers). The same phone is never added twice. */
+const phoneKey = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.slice(-9); };
+function localPhone(p) {
+  let d = String(p || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+972') || d.startsWith('972')) d = '0' + d.replace(/^\+?972/, '');
+  return d.replace(/\D/g, '');
+}
+export function parseVcard(vcard) {
+  const out = { phones: [], org: '', title: '', note: '', email: '', url: '' };
+  for (const raw of String(vcard || '').replace(/\r/g, '').replace(/\n[ \t]/g, '').split('\n')) {
+    const i = raw.indexOf(':'); if (i < 0) continue;
+    const key = raw.slice(0, i).split(';')[0].toUpperCase().replace(/^ITEM\d+\./, ''), val = raw.slice(i + 1).replace(/\\n/gi, ' ').replace(/\\([,;])/g, '$1').replace(/;+/g, ' ').trim();
+    if (!val) continue;
+    if (key === 'TEL') out.phones.push(val); else if (key === 'ORG') out.org = val; else if (key === 'TITLE') out.title = val;
+    else if (key === 'NOTE') out.note = val; else if (key === 'EMAIL') out.email = val; else if (key === 'URL') out.url = val;
+  }
+  return out;
+}
+async function addContact(env, c, id, ct) {
+  const name = [ct.first_name, ct.last_name].filter(Boolean).join(' ').trim();
+  const v = parseVcard(ct.vcard);
+  const phone = localPhone(ct.phone_number || v.phones[0]);
+  if (!name && !phone) return reply(env, c, id, 'לא מצאתי באיש הקשר שם או טלפון.');
+  const { leads } = await crmState(env);
+  const key = phoneKey(phone);
+  const dup = key.length >= 7 ? leads.find((l) => phoneKey(l.phone) === key) : null;
+  if (dup) return reply(env, c, id, `כבר קיים במערכת: ${dup.name || dup.phone} · ${STAGE[dup.stage] || ''}`);
+  const others = v.phones.map(localPhone).filter((x) => x && phoneKey(x) !== key);
+  const notes = [v.org && `עבודה: ${v.org}`, v.title, v.note, v.email && `מייל: ${v.email}`, v.url, others.length && `טלפונים נוספים: ${others.join(', ')}`].filter(Boolean).join(' · ');
+  const lead = await saveLead(env, rand(12), { name, phone, stage: 'talked', source: 'טלגרם (איש קשר)', notes, vatIncl: true });
+  await reply(env, c, id, `נוסף ✅ ${lead.name || lead.phone}${lead.phone && lead.name ? ' · ' + lead.phone : ''}${notes ? '\n' + notes : ''}`);
 }
 
 async function summary(env, c, id) {
