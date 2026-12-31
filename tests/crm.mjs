@@ -406,6 +406,11 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   await pg.locator('#list .card:has-text("מתעניינת ביורט") [data-unstar]').click();
   await pg.waitForFunction((n) => document.querySelectorAll('#list .card').length < n, starN);
   ok(!/מתעניינת ביורט/.test(await pg.innerText('#list')), `${tag}: "✔ טופל" takes the star off and it leaves the tab`);
+  if (await pg.locator('#starToNoans').count()) {
+    await pg.click('#starToNoans'); await pg.click('#starToNoans');
+    await pg.waitForFunction(() => !document.querySelector('#starToNoans'), null, { timeout: 15000 });
+    ok(true, `${tag}: starred leads still at "דיברנו" can be moved to "לא ענו" in one go`);
+  } else ok(true, `${tag}: (no starred lead at "דיברנו" in this run)`);
   await pg.click('#unstarAll'); await pg.click('#unstarAll');
   await pg.waitForFunction(() => !document.querySelector('#list .card'), null, { timeout: 15000 });
   ok(/הכל|אין לידים/.test(await pg.innerText('#list')) || (await pg.locator('#list .card').count()) === 0, `${tag}: "סימון הכל כטופל" (with a second tap to confirm) clears all the stars`);

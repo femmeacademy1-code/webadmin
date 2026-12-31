@@ -456,7 +456,7 @@ function renderList(){
     return;
   }
   var td=today();
-  var starBar=(filter==='star'&&!qt)?'<div class="drow" style="border:0"><span class="note" style="flex:1">'+ls.length+' לידים עם כוכב</span><button type="button" class="btn sm" id="unstarAll">✔ סימון הכל כטופל</button></div>':'';
+  var starBar=(filter==='star'&&!qt)?'<div class="drow" style="border:0"><span class="note" style="flex:1">'+ls.length+' לידים עם כוכב</span><button type="button" class="btn sm" id="unstarAll">✔ סימון הכל כטופל</button></div>'+(ls.some(function(l){return l.stage==='talked'})?'<div class="drow" style="border:0"><span class="note" style="flex:1">'+ls.filter(function(l){return l.stage==="talked"}).length+' מהם בשלב "דיברנו" (נוספו לפני שהיה "לא ענו")</span><button type="button" class="btn sm" id="starToNoans">📵 העברה ל"לא ענו"</button></div>':''):'';
   $('list').innerHTML=starBar+ls.map(function(l){
     var s=SM[l.stage]||SM.talked,c=calc(l),next=nextStageOf(s.id);
     var nextBtn=(s.id!=='lost'&&s.id!=='done'&&next)?'<button class="btn sm" type="button" data-adv="'+l.id+'">→ '+next.name+'</button>':'';
@@ -1313,6 +1313,14 @@ document.addEventListener('click',function(e){
   if(t.id==='selOff'){SEL.on=false;SEL.ids={};render();return}
   if(t.id==='selAll'){var vis=[].map.call(document.querySelectorAll('#list [data-pickid]'),function(e){return e.dataset.pickid});var allOn=vis.every(function(i){return SEL.ids[i]});vis.forEach(function(i){if(allOn)delete SEL.ids[i];else SEL.ids[i]=1});render();return}
   if(t.id==='selApply'){applySelDate();return}
+  if(t.id==='starToNoans'){
+    if(!t.dataset.arm){t.dataset.arm='1';t.textContent='בטוחה? לחצי שוב';setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent='📵 העברה ל"לא ענו"'}},4000);return}
+    var mv=allLeads().filter(function(l){return l.star&&l.stage==='talked'}),pm=Promise.resolve();
+    busy('מעבירה ל"לא ענו"…');
+    mv.forEach(function(l){pm=pm.then(function(){var b=pick(l);b.qty=qtyOf(l);b.stage='noanswer';return save(l.id,b)})});
+    pm.then(function(){unbusy();toast(mv.length+' לידים עברו ל"לא ענו"')}).catch(function(e){unbusy();if(!e||!e.status)toast('לא הצלחתי להעביר את כולם, נסי שוב')});
+    return;
+  }
   if(t.id==='unstarAll'){
     if(!t.dataset.arm){t.dataset.arm='1';t.textContent='בטוחה? לחצי שוב להורדת כל הכוכבים';setTimeout(function(){if(t.isConnected){delete t.dataset.arm;t.textContent='✔ סימון הכל כטופל'}},4000);return}
     var todo=allLeads().filter(function(l){return l.star}),pu=Promise.resolve();
