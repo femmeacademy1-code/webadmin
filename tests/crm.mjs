@@ -404,6 +404,9 @@ for (const [w, tag] of [[1100, 'desktop'], [390, 'mobile']]) {
   await pg.locator('#list .card:has-text("מתעניינת ביורט") [data-unstar]').click();
   await pg.waitForFunction((n) => document.querySelectorAll('#list .card').length < n, starN);
   ok(!/מתעניינת ביורט/.test(await pg.innerText('#list')), `${tag}: "✔ טופל" takes the star off and it leaves the tab`);
+  await pg.click('#unstarAll'); await pg.click('#unstarAll');
+  await pg.waitForFunction(() => !document.querySelector('#list .card'), null, { timeout: 15000 });
+  ok(/הכל|אין לידים/.test(await pg.innerText('#list')) || (await pg.locator('#list .card').count()) === 0, `${tag}: "סימון הכל כטופל" (with a second tap to confirm) clears all the stars`);
   await pg.click('[data-f="open"]');
   ok(errs.length === 0, `${tag}: no page errors ${errs.join(';')}`);
   await pg.close();
