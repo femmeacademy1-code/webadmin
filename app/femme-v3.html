@@ -1558,7 +1558,6 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     <div class="wd-box rv">
       <figure class="wd-ph"><img src="team/duo-laptop-warm.webp" alt="אורין ורוני ליד המחשב" width="1000" height="730" loading="lazy"></figure>
       <div class="wd-t">
-        <p class="tag">כמה מילים מאיתנו</p>
         <h2>הכי מרגש אותנו<br><em>להגדיל לך את העסק</em></h2>
         <p>אנחנו עושות את זה מהלב. אין דבר שמרגש אותנו יותר מלראות בעלת עסק שהגיעה אלינו עם חלום ורעיון, ובדרך עוד חודש, עוד קמפיין ועוד מערכת, פתאום מתמלאת בפניות, במכירות ובביטחון.</p>
         <p>בשביל זה אנחנו כאן: שתעסקי במה שאת אוהבת, ואנחנו נדאג לכל השאר.</p>
@@ -2928,5 +2927,27 @@ html body #n3 h2 .bd{font-weight:800!important;font-family:"Ploni Yad","Ploni",v
 .dq-c p{padding-top:18px}
 .dq-g{margin-top:56px!important;row-gap:56px!important}
 </style><style>.dq-c mark{background:linear-gradient(transparent 52%,rgba(148,214,201,.8) 52%);color:#2c2b31;font-weight:800;padding:0 2px}
-</style></body>
+</style><style id="dqs-css">
+.dq-g{display:flex!important;grid-template-columns:none!important;overflow-x:auto;gap:22px!important;width:100%!important;max-width:100vw;padding:70px 24px 26px!important;margin-top:0!important;direction:ltr;scroll-snap-type:x proximity;scrollbar-width:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.dq-g::-webkit-scrollbar{display:none}
+.dq-g .dq-c{flex:none;width:min(360px,82vw);direction:rtl;scroll-snap-align:center}
+.dq-nav{display:flex;justify-content:center;gap:14px;margin-top:6px}
+.dq-nav button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(175,101,99,.5);background:#fffaf2;color:#af6563;font-size:22px;cursor:pointer}
+.dq-nav button:hover{background:#af6563;color:#fff}
+</style>
+<script>
+(function(){var g=document.querySelector('.dq-g');if(!g)return;
+  var nav=document.createElement('div');nav.className='dq-nav';nav.innerHTML='<button type="button" aria-label="הקודם">→</button><button type="button" aria-label="הבא">←</button>';g.parentNode.insertBefore(nav,g.nextSibling);
+  var step=function(d){g.scrollBy({left:d*Math.min(380,g.clientWidth*.8),behavior:'smooth'})};
+  nav.children[0].onclick=function(){step(-1)};nav.children[1].onclick=function(){step(1)};
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,hold=0,last=0;
+  ['pointerdown','touchstart','wheel','mouseenter'].forEach(function(e){g.addEventListener(e,function(){hold=performance.now()+5000},{passive:true})});
+  var drag=false,x0=0,s0=0;g.addEventListener('mousedown',function(e){drag=true;x0=e.clientX;s0=g.scrollLeft;g.style.cursor='grabbing'});
+  addEventListener('mouseup',function(){drag=false;g.style.cursor=''});addEventListener('mousemove',function(e){if(drag)g.scrollLeft=s0-(e.clientX-x0)});
+  (function tick(t){var dt=Math.min(64,t-(last||t));last=t;var r=g.getBoundingClientRect();
+    if(!calm&&t>hold&&r.bottom>0&&r.top<innerHeight){g.style.scrollSnapType='none';g.scrollLeft+=dt*0.035;if(g.scrollLeft>=g.scrollWidth-g.clientWidth-2)g.scrollLeft=0}
+    requestAnimationFrame(tick)})(performance.now());
+})();
+</script>
+</body>
 </html>
