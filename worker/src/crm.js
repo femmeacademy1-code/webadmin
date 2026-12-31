@@ -96,6 +96,7 @@ export async function saveLead(env, id, input) {
   };
   lead.custPaid = input.custPaid === undefined ? ((old && old.custPaid) ?? '') : money(input.custPaid, 'שולם מהלקוחה');        // what the customer has paid so far
   lead.suppPaid = input.suppPaid === undefined ? ((old && old.suppPaid) ?? '') : money(input.suppPaid, 'התקבל מהספק');        // the commission received from the supplier so far
+  lead.star = input.star === undefined ? (old ? !!old.star : true) : !!input.star;          // every new lead starts with a star (⭐ חדשים) until she clears it
   lead.firstBy = input.firstBy === undefined ? ((old && old.firstBy) || '') : text(input.firstBy, 40);          // who made the first contact
   lead.followups = input.followups === undefined ? ((old && old.followups) || [])                            // who followed up and when
     : (Array.isArray(input.followups) ? input.followups.slice(0, 40).map((x) => ({ by: text(x && x.by, 40), date: dateOrEmpty(x && x.date, 'תאריך פולואפ'), note: text(x && x.note, 200) })).filter((x) => x.by || x.date || x.note) : []);

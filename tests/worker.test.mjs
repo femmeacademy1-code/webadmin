@@ -1727,3 +1727,16 @@ test('alternative telegram bot: a .vcf document sent to the bot adds all its con
   } finally { tgFileBody = null; }
   assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.leads.length, before + 2);
 });
+
+test('alternative: every new lead starts with a star, an update keeps it, and she can clear it', async () => {
+  const alt = await altCookieFor();
+  const id = 'star0000001';
+  const a = await call('PUT', `/api/alt/leads/${id}`, { cookie: alt, body: { name: 'חדשה', phone: '0501119999' } });
+  assert.equal(a.data.lead.star, true);
+  const b = await call('PUT', `/api/alt/leads/${id}`, { cookie: alt, body: { name: 'חדשה', phone: '0501119999', notes: 'x' } });
+  assert.equal(b.data.lead.star, true);                                                                              // an update that says nothing keeps it
+  const c = await call('PUT', `/api/alt/leads/${id}`, { cookie: alt, body: { name: 'חדשה', phone: '0501119999', star: false } });
+  assert.equal(c.data.lead.star, false);
+  const d = await call('PUT', `/api/alt/leads/${id}`, { cookie: alt, body: { name: 'חדשה', phone: '0501119999', notes: 'y' } });
+  assert.equal(d.data.lead.star, false);                                                                             // and a cleared star stays cleared
+});

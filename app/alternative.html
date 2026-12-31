@@ -398,6 +398,7 @@ function renderTabs(){
   var ls=allLeads(),cnt={};STAGES.forEach(function(s){cnt[s.id]=0});ls.forEach(function(l){if(cnt[l.stage]==null)return;if(DEAL.indexOf(l.stage)>-1&&period!=='all'&&!inPeriod(l))return;cnt[l.stage]++});      // closed tabs count only the chosen month
   var open=ls.filter(function(l){return l.stage!=='done'&&l.stage!=='lost'}).length;
   var h='<button class="tab" type="button" data-f="open" aria-pressed="'+(filter==='open')+'">פתוחים <em>'+open+'</em></button>';
+  h+='<button class="tab" type="button" data-f="star" aria-pressed="'+(filter==='star')+'" title="לידים חדשים שעוד לא טיפלת בהם. הכוכב יורד בלחיצה על טופל">⭐ חדשים <em>'+ls.filter(function(l){return l.star}).length+'</em></button>';
   h+='<button class="tab" type="button" data-f="yd" aria-pressed="'+(filter==='yd')+'" title="לידים פתוחים שכתוב בהם יורט או כיפה (דום)">🛖 יורט / דום <em>'+ls.filter(ydMatch).length+'</em></button>';
   STAGES.forEach(function(s){h+='<button class="tab" type="button" data-f="'+s.id+'" style="--c:'+stageColor(s.id)+'" aria-pressed="'+(filter===s.id)+'"><i></i>'+s.name+' <em>'+cnt[s.id]+'</em></button>'});
   h+='<button class="tab" type="button" data-f="all" aria-pressed="'+(filter==='all')+'">הכל <em>'+ls.length+'</em></button>';
@@ -439,12 +440,13 @@ function renderList(){
     if(byMonth)return l.stage===filter&&inPeriod(l);
     if(filter==='all')return true;
     if(filter==='yd')return ydMatch(l);
+    if(filter==='star')return !!l.star;
     if(filter==='open')return l.stage!=='done'&&l.stage!=='lost';
     return l.stage===filter;
   });
   ls.sort(function(a,b){
     var fa=a.follow||'9999',fb=b.follow||'9999';
-    if(filter!=='all'&&filter!=='open'&&filter!=='yd')return (b.updatedAt||'').localeCompare(a.updatedAt||'');
+    if(filter!=='all'&&filter!=='open'&&filter!=='yd'&&filter!=='star')return (b.updatedAt||'').localeCompare(a.updatedAt||'');
     return rankOf(a.stage)-rankOf(b.stage)||fa.localeCompare(fb)||(b.updatedAt||'').localeCompare(a.updatedAt||'');     // hot first, then received the catalog, talked, next season
   });
   var qn=$('qNote');if(qn)qn.textContent=qt?(ls.length?'נמצאו '+ls.length+' לידים בכל השלבים':'לא נמצא'):'';
@@ -473,11 +475,11 @@ function renderList(){
     var note=l.notes?'<div class="cnote">'+esc(l.notes)+'</div>':'';
     note+=who;
     return '<div class="card'+(s.id==='lost'?' lostc':'')+(SEL.on?' pick'+(SEL.ids[l.id]?' sel':''):'')+'" role="button" tabindex="0" '+(SEL.on?'data-pickid="':'data-open="')+l.id+'" style="--c:'+stageColor(s.id)+'">'+
-      '<div class="row"><h3>'+(s.id==='lost'?'🚫 ':s.id==='season'?'🗓️ ':s.id==='hot'?'🔥 ':s.id==='info'?'ℹ️ ':s.id==='offer'?'📄 ':s.id==='visit'?'🏕️ ':'')+esc(l.name||'ללא שם')+'</h3><span class="pill">'+s.name+'</span></div>'+
+      '<div class="row"><h3>'+(l.star?'⭐ ':'')+(s.id==='lost'?'🚫 ':s.id==='season'?'🗓️ ':s.id==='hot'?'🔥 ':s.id==='info'?'ℹ️ ':s.id==='offer'?'📄 ':s.id==='visit'?'🏕️ ':'')+esc(l.name||'ללא שם')+'</h3><span class="pill">'+s.name+'</span></div>'+
       (l.product||qtyOf(l)>1?'<div class="prod">'+esc(l.product||'')+(qtyOf(l)>1?' <b>× '+qtyOf(l)+'</b>':'')+'</div>':'')+
       '<div class="row">'+(l.phone?'<span class="num">'+esc(l.phone)+'</span>':'<span></span>')+due+'</div>'+note+(extrasTotal(l)>0?'<div class="money"><span>תוספות <b class="num" style="color:var(--ink)">'+fmt(extrasTotal(l))+'</b> (רווח '+fmt(extrasProfit(l))+') · '+esc((l.extras||[]).map(function(x){return x.label||(x.k==='insulation'?'בידוד':'הקמה')}).join(', '))+'</span></div>':'')+(supply?'<div class="row">'+supply+(l.receiptNo?'<span class="due">קבלה <span class="num">'+esc(l.receiptNo)+'</span></span>':'')+'</div>':'')+
       money+
-      (pjl?'<div class="acts">'+pjl+'</div>':'')+'<div class="acts">'+nextBtn+hotBtn+visBtn+seaBtn+folBtn+irr+(tel?'<a class="btn sm call" href="'+tel+'" data-stop="1" aria-label="חיוג ל'+esc(l.name||l.phone)+'">📞 חיוג</a>':'')+(wa?'<a class="btn sm" href="'+wa+'" target="_blank" rel="noopener" data-stop="1">וואטסאפ</a>':'')+'</div></div>';
+      (pjl?'<div class="acts">'+pjl+'</div>':'')+'<div class="acts">'+(l.star?'<button class="btn sm" type="button" data-unstar="'+l.id+'" title="טיפלתי, להוריד את הכוכב">✔ טופל</button>':'')+nextBtn+hotBtn+visBtn+seaBtn+folBtn+irr+(tel?'<a class="btn sm call" href="'+tel+'" data-stop="1" aria-label="חיוג ל'+esc(l.name||l.phone)+'">📞 חיוג</a>':'')+(wa?'<a class="btn sm" href="'+wa+'" target="_blank" rel="noopener" data-stop="1">וואטסאפ</a>':'')+'</div></div>';
   }).join('');
 }
 function renderSelBar(){
@@ -555,13 +557,13 @@ function api(method,path,body){
 }
 function guard(p){return p.catch(function(e){if(e&&e.status===401)showLogin();else toast(e&&e.message&&e.status?e.message:'אין חיבור, נסי שוב.');throw e})}
 function newId(){var a='abcdefghijklmnopqrstuvwxyz0123456789',o='';var r=crypto.getRandomValues(new Uint8Array(12));for(var i=0;i<12;i++)o+=a[r[i]%36];return o}
-function pick(l){var o={};['name','phone','product','source','firstBy','custPaid','suppPaid','follow','deliveryDate','receiptNo','qty','notes','price','cost','supplier','commission','suppName','stage'].forEach(function(k){o[k]=l[k]==null?'':l[k]});o.vatIncl=l.vatIncl!==false;return o}
+function pick(l){var o={};['name','phone','product','source','firstBy','custPaid','suppPaid','follow','deliveryDate','receiptNo','qty','notes','price','cost','supplier','commission','suppName','stage'].forEach(function(k){o[k]=l[k]==null?'':l[k]});o.vatIncl=l.vatIncl!==false;o.star=!!l.star;return o}
 /* The server's list can briefly lag behind what was just saved (eventually consistent storage), so for a few minutes the page keeps its own newest copy instead of letting a stale list overwrite it. */
 var SEL={on:false,ids:{}};
 var recent={},gone={};
 /* after an update the lead must stay visible: if its new stage is not in the current tab, switch to the tab it moved to */
 function reveal(l){
-  var st=l.stage,inTab=filter==='all'||(filter==='yd'?ydMatch(l):filter==='open'?(st!=='done'&&st!=='lost'):filter===st);
+  var st=l.stage,inTab=filter==='all'||(filter==='star'?!!l.star:filter==='yd'?ydMatch(l):filter==='open'?(st!=='done'&&st!=='lost'):filter===st);
   if(!inTab){filter=st;try{localStorage.setItem('crmFilter',filter)}catch(x){}render()}
 }
 function save(id,body){return guard(api('PUT','/alt/leads/'+id,body)).then(function(d){leads[id]=d.lead;recent[id]={lead:d.lead,at:Date.now()};delete gone[id];render();return d.lead})}
@@ -1310,6 +1312,7 @@ document.addEventListener('click',function(e){
   if(t.id==='selOff'){SEL.on=false;SEL.ids={};render();return}
   if(t.id==='selAll'){var vis=[].map.call(document.querySelectorAll('#list [data-pickid]'),function(e){return e.dataset.pickid});var allOn=vis.every(function(i){return SEL.ids[i]});vis.forEach(function(i){if(allOn)delete SEL.ids[i];else SEL.ids[i]=1});render();return}
   if(t.id==='selApply'){applySelDate();return}
+  var us=t.closest('[data-unstar]');if(us){e.stopPropagation();var ul=leads[us.dataset.unstar];if(ul){var ub=pick(ul);ub.qty=qtyOf(ul);ub.star=false;save(us.dataset.unstar,ub).catch(function(){})}return}
   var pf=t.closest('[data-payf]');if(pf){payF=pf.dataset.payf;renderPay();return}
   if(t.id==='incAdd'){openIncoming();return}
   var ie=t.closest('[data-incedit]');if(ie){openIncoming(ie.dataset.incedit);return}
