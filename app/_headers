@@ -34,3 +34,7 @@
   X-Robots-Tag: noindex, nofollow, noarchive
 /email/*
   X-Robots-Tag: noindex, nofollow, noarchive
+/makeabiz
+  X-Robots-Tag: noindex, nofollow, noarchive
+/makeabiz.html
+  X-Robots-Tag: noindex, nofollow, noarchive

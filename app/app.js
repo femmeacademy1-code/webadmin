@@ -380,7 +380,7 @@ async function viewAdmin() {
       search,
       !shown.length ? h('p', { class: 'muted' }, 'אין לידים להצגה.') : null,
       ...shown.map((l) => h('div', { class: 'card lead-card' + (l.status === 'new' ? ' is-new' : '') },
-        h('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center' }, h('strong', {}, l.name + (l.brevo ? ' · ב-Brevo' : '')), h('span', { class: 'muted' }, new Date(l.at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }))),
+        h('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center' }, h('strong', {}, l.name + (l.page === 'makeabiz' ? ' · Make a Biz' : '') + (l.brevo ? ' · ב-Brevo' : '')), h('span', { class: 'muted' }, new Date(l.at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }))),
         h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0' },
           h('a', { class: 'btn primary small', href: waLink(l.phone), target: '_blank', rel: 'noopener' }, 'וואטסאפ'),
           h('a', { class: 'btn ghost small', href: 'tel:' + l.phone, dir: 'ltr' }, l.phone),
