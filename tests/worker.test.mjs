@@ -1795,12 +1795,15 @@ test('agency leads: new lead sends a notification mail through Brevo when config
   };
   env.BREVO_API = 'https://brevo.test'; env.BREVO_API_KEY = 'bk'; env.BREVO_SENDER_EMAIL = 'hello@femme.test'; env.LEAD_NOTIFY_EMAIL = 'me@femme.test'; env.BREVO_LIST_ID = '7';
   try {
-    const r = await call('POST', '/api/public/lead', { body: { name: 'דנה <b>לוי', phone: '0501234567', email: 'd@x.co', consent: true, biz: 'דולה' } });
+    const r = await call('POST', '/api/public/lead', { body: { name: 'דנה <b>לוי', phone: '0501234567', email: 'd@x.co', consent: true, marketing: true, biz: 'דולה' } });
     assert.equal(r.status, 200);
     const mail = calls.find((c) => c.url.endsWith('/smtp/email'));
     assert.ok(mail); assert.equal(mail.body.to[0].email, 'me@femme.test'); assert.equal(mail.key, 'bk');
     assert.ok(!mail.body.htmlContent.includes('<b>לוי'));          // escaped
     const contact = calls.find((c) => c.url.endsWith('/contacts'));
     assert.deepEqual(contact.body.listIds, [7]);
+    calls.length = 0;
+    await call('POST', '/api/public/lead', { body: { name: 'רונית', phone: '0501234568', email: 'r@x.co', consent: true } });
+    assert.equal(calls.find((c) => c.url.endsWith('/contacts')).body.listIds, undefined);   // no mailing consent, not on the list
   } finally { globalThis.fetch = prev; }
 });

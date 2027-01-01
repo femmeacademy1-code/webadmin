@@ -33,7 +33,7 @@ export async function createAgencyLead(env, ip, input, origin) {
     id: newId(), at: new Date().toISOString(), status: 'new', name, phone, email,
     time: text(input.time, 200), biz: text(input.biz, 800), stage: text(input.stage, 200), need: text(input.need, 300),
     goal: text(input.goal, 800), budget: text(input.budget, 200), ready: text(input.ready, 200),
-    page: text(input.page, 80), notes: '', brevo: false,
+    page: text(input.page, 80), notes: '', brevo: false, marketing: input.marketing === true,
   };
   await env.CMS.put(PREFIX + lead.id, JSON.stringify(lead));
   await notifyByMail(env, lead);
@@ -85,7 +85,7 @@ async function brevoPush(env, lead) {
   if (sms) attributes.SMS = sms;
   const body = { email: lead.email, attributes, updateEnabled: true };
   const list = parseInt(env.BREVO_LIST_ID, 10);
-  if (list > 0) body.listIds = [list];
+  if (list > 0 && lead.marketing) body.listIds = [list];   // only women who ticked the mailing consent join the mailing list
   try {
     const r = await fetch((env.BREVO_API || 'https://api.brevo.com/v3') + '/contacts', { method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
     if (r.ok) return true;
@@ -122,7 +122,7 @@ const STATUS_HE = { new: 'חדש', contacted: 'נוצר קשר', scheduled: 'נ�
 export function leadsCsv(leads) {
   const cols = [['FIRSTNAME', (l) => l.name.split(/\s+/)[0]], ['LASTNAME', (l) => l.name.split(/\s+/).slice(1).join(' ')], ['EMAIL', (l) => l.email], ['SMS', (l) => e164(l.phone) || l.phone],
     ['תאריך', (l) => IL_TIME(new Date(l.at))], ['סטטוס', (l) => STATUS_HE[l.status] || l.status], ['זמנים נוחים', (l) => l.time], ['העסק', (l) => l.biz], ['שלב', (l) => l.stage], ['מה חסר', (l) => l.need],
-    ['החלום', (l) => l.goal], ['מסגרת חודשית', (l) => l.budget], ['מתי להתחיל', (l) => l.ready], ['הערות', (l) => l.notes]];
+    ['החלום', (l) => l.goal], ['מסגרת חודשית', (l) => l.budget], ['מתי להתחיל', (l) => l.ready], ['הערות', (l) => l.notes], ['הסכמה לדיוור', (l) => l.marketing ? 'כן' : 'לא']];
   const cell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s) && !/^\+972\d+$/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   return '\ufeff' + [cols.map((c) => cell(c[0])).join(',')].concat(leads.map((l) => cols.map((c) => cell(c[1](l))).join(','))).join('\r\n');
 }

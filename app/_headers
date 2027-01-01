@@ -32,3 +32,5 @@
   X-Robots-Tag: noindex, nofollow, noarchive
 /thanks.html
   X-Robots-Tag: noindex, nofollow, noarchive
+/email/*
+  X-Robots-Tag: noindex, nofollow, noarchive

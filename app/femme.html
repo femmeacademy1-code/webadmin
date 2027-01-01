@@ -1633,7 +1633,8 @@ header .logo img{height:54px;display:block;animation:logo-float 4s ease-in-out i
     <label>טלפון*<input id="q-ph" type="tel" autocomplete="tel" dir="ltr"></label>
     <label>אימייל*<input id="q-em" type="email" autocomplete="email" dir="ltr"></label>
     <label>ימים ושעות נוחים לשיחה<input id="q-tm" type="text" placeholder="למשל: ימים א׳-ג׳ אחה״צ"></label>
-    <label class="qz-ck"><input id="q-ok" type="checkbox"> אני מאשרת את <a href="terms.html#terms" target="_blank" rel="noopener">התקנון</a> ו<a href="terms.html#privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a></label></div>
+    <label class="qz-ck"><input id="q-ok" type="checkbox"> אני מאשרת את <a href="terms.html#terms" target="_blank" rel="noopener">התקנון</a> ו<a href="terms.html#privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a></label>
+    <label class="qz-ck"><input id="q-mk" type="checkbox"> אשמח לקבל מפאם דיגיטל טיפים, השראה ועדכונים במייל (אפשר להסיר בכל רגע)</label></div>
   <div class="qz-s" data-k="done"><h3>תודה! כמעט סיימנו</h3><p class="qz-ok" id="qz-done"></p></div>
   <p class="qz-msg" id="qz-msg" role="status"></p>
   <div class="qz-nav"><button type="button" class="qz-back">→ חזרה</button><button type="button" class="btn qz-next" style="border:0;cursor:pointer">המשך <span>←</span></button></div>
@@ -3086,7 +3087,7 @@ else if(k==='goal'){if(val('q-goal').length<3)return'ספרי לנו מה המט
 else if(g){var p=pick(g);if(!p)return'נא לבחור תשובה.';A[k]=p}
 else if(k==='me'){if(val('q-nm').length<2)return'נא למלא שם.';if(val('q-ph').replace(/\D/g,'').length<9)return'נא למלא טלפון תקין.';if(!/^\S+@\S+\.\S+$/.test(val('q-em')))return'נא למלא אימייל תקין.';if(!q.querySelector('#q-ok').checked)return'כדי להמשיך צריך לאשר את התקנון ומדיניות הפרטיות.'}
 return''}
-function send(){var P={name:val('q-nm'),phone:val('q-ph'),email:val('q-em'),time:val('q-tm'),biz:A.biz,stage:A.stage,need:A.need,goal:A.goal,budget:A.budget,ready:A.ready,page:location.pathname.slice(1)||'home',consent:true,website:''};
+function send(){var P={name:val('q-nm'),phone:val('q-ph'),email:val('q-em'),time:val('q-tm'),biz:A.biz,stage:A.stage,need:A.need,goal:A.goal,budget:A.budget,ready:A.ready,page:location.pathname.slice(1)||'home',consent:true,marketing:q.querySelector('#q-mk').checked,website:''};
 var t='שלום, מילאתי את השאלון באתר ואשמח לדייט עסקי מתנה.\n\nשם: '+P.name+'\nטלפון: '+P.phone+'\nאימייל: '+P.email+'\nזמנים נוחים: '+(P.time||'גמיש')+'\n\nהעסק: '+P.biz+'\nאיפה אני היום: '+P.stage+'\nמה חסר לי: '+P.need+'\nהחלום: '+P.goal+'\nמסגרת חודשית: '+P.budget+'\nמתי להתחיל: '+P.ready;
 var u='https://wa.me/972515490099?text='+encodeURIComponent(t),d=q.querySelector('#qz-done');
 function fallback(){d.innerHTML='לא הצלחנו לשלוח מהאתר, אבל אפשר לסיים בקליק: <a class="btn" style="margin-top:12px;display:inline-block" href="'+u+'" target="_blank" rel="noopener">שליחה בוואטסאפ</a>'}
