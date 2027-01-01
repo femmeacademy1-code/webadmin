@@ -30,6 +30,7 @@ h2 em{font-style:normal;color:var(--red)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font:800 20px var(--body);padding:17px 38px;border-radius:99px;border:0;cursor:pointer;box-shadow:0 16px 28px -14px rgba(184,81,80,.85);transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-3px);box-shadow:0 22px 32px -14px rgba(184,81,80,.9)}
 .btn.g{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none;font-size:17px;padding:13px 26px}
+.pn{display:inline-block;padding-inline:.1em .04em}
 .dd{position:absolute;pointer-events:none;background:center/contain no-repeat}
 /* top bar */
 .bar{position:absolute;top:0;inset-inline:0;z-index:5;display:flex;justify-content:center;padding:14px}
@@ -331,6 +332,12 @@ html.js .rv.in{opacity:1;transform:none}
 
 <script>
 (function(){
+/* pn-fix: Ploni Yad draws , . ? ! with no side room, so give punctuation in display text a little air */
+(function(){var re=/([^\d\s])([,.:;!?])(?!\d)/g;
+[].forEach.call(document.querySelectorAll('h1,h2,h3,.turn'),function(el){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),a=[],n;while(n=w.nextNode())a.push(n);
+ a.forEach(function(t){var v=t.nodeValue;if(!/[,.:;!?]/.test(v))return;var f=document.createDocumentFragment(),last=0,m;re.lastIndex=0;
+  while(m=re.exec(v)){var i=m.index+1;f.appendChild(document.createTextNode(v.slice(last,i)));var sp=document.createElement('span');sp.className='pn';sp.textContent=m[2];f.appendChild(sp);last=i+1}
+  f.appendChild(document.createTextNode(v.slice(last)));t.parentNode.replaceChild(f,t)})})})();
 /* reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px 0px 0px'});
 [].forEach.call(document.querySelectorAll('.rv'),function(e){io.observe(e)});
