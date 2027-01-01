@@ -9,8 +9,6 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-      GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }} # optional: Google service-account JSON for the booking calendar on thanks.html
-      GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}         # optional: the calendar shared with that service account
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,6 +29,8 @@ jobs:
       BREVO_LIST_ID: ${{ secrets.BREVO_LIST_ID }}           # optional: Brevo list number for new leads
       BREVO_SENDER_EMAIL: ${{ secrets.BREVO_SENDER_EMAIL }} # optional: a sender verified in Brevo (for the notification email)
       LEAD_NOTIFY_EMAIL: ${{ secrets.LEAD_NOTIFY_EMAIL }}   # optional: where to send a message for every new lead
+      GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }} # optional: Google service-account JSON for the booking calendar on thanks.html
+      GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}         # optional: the calendar shared with that service account
     steps:
       - uses: actions/checkout@v4
 
