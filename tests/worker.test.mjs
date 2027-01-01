@@ -798,6 +798,16 @@ test('chat: new tools (move to a place, page search settings, menu) are cleaned 
   assert.ok(a('edit_menu', { key: '#team', action: 'move', position: -1 }).error);
 });
 
+test('free move and column widths: numbers are range-checked, widths must be whole percentages that fit the row', async () => {
+  const { client } = await pagesSetup();
+  const put = (spec) => putPage(client, { v: 1, global: {}, pages: { 'index.html': { els: { '#x': spec } } } });
+  const ok = await put({ dx: -120, dy: 40, z: 5, colw: '30:70', t: 'x' });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.deepEqual(JSON.parse(repo.files['cms/edits.json'].toString()).pages['index.html'].els['#x'], { t: 'x', dx: -120, dy: 40, z: 5, colw: '30:70' });
+  for (const bad of [{ dx: 1201 }, { dy: -1201 }, { dx: 1.5 }, { dx: '10' }, { z: 21 }, { z: -2 }, { colw: '5:95' }, { colw: '30' }, { colw: '30:70:' }, { colw: 'a:b' }, { colw: '30:30:30:30:30' }, { colw: 30 }])
+    assert.equal((await put(bad)).status, 400, JSON.stringify(bad));
+});
+
 test('seo: bad values are refused; layout "place" is validated like the other structure operations', async () => {
   const { client } = await pagesSetup();
   const put = (page) => putPage(client, { v: 1, global: {}, pages: { 'index.html': page } });

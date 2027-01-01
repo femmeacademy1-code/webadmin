@@ -94,8 +94,15 @@ export function element(spec, key) {
   // boxes and pictures: corner radius, shadow, border, shape, crop ratio and focal point
   const int = (k, min, max, what) => { if (spec[k] != null) { if (!Number.isInteger(spec[k]) || spec[k] < min || spec[k] > max) bad(what + ' לא תקין'); out[k] = spec[k]; } };
   int('cols', 1, 4, 'מספר עמודות'); int('gap', 0, 120, 'מרווח'); int('pad', 0, 120, 'ריפוד'); int('mb', 0, 160, 'מרווח תחתון'); int('w', 10, 100, 'רוחב'); int('mh', 0, 800, 'גובה מינימלי'); int('lh', 10, 30, 'גובה שורה'); int('ls', -2, 12, 'ריווח אותיות'); int('mt', 0, 160, 'מרווח עליון');
+  int('dx', -1200, 1200, 'הזזה אופקית'); int('dy', -1200, 1200, 'הזזה אנכית'); int('z', -1, 20, 'שכבה');
   int('rad', 0, 200, 'רדיוס פינות'); int('sh', 0, 3, 'צל'); int('bw', 0, 12, 'עובי מסגרת'); int('fx', 0, 100, 'מיקום חיתוך'); int('fy', 0, 100, 'מיקום חיתוך');
   if (spec.bc != null) { if (!HEX.test(spec.bc)) bad('צבע מסגרת לא תקין'); out.bc = spec.bc; }
+  if (spec.colw != null) {       // widths of the columns of a row, as whole percentages: "30:70"
+    if (typeof spec.colw !== 'string' || !/^\d{1,2}(:\d{1,2}){1,3}$/.test(spec.colw)) bad('רוחב עמודות לא תקין');
+    const ws = spec.colw.split(':').map(Number);
+    if (ws.some((n) => n < 8 || n > 92)) bad('רוחב עמודה חייב להיות בין 8% ל-92%');
+    out.colw = spec.colw;
+  }
   if (spec.shape != null) { if (!SHAPES.has(spec.shape)) bad('צורה לא מותרת'); out.shape = spec.shape; }
   if (spec.ar != null) { if (spec.ar !== 'orig' && !RATIOS.has(spec.ar)) bad('יחס תמונה לא תקין'); out.ar = spec.ar; }
   return out;

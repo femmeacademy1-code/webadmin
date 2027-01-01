@@ -645,6 +645,7 @@ async function viewEditor(siteId) {
     }, { force: true });
   }
   const DEL_KIT = 17;
+  const FREE_KIT = 20;  // free move and column dividers need kit 20
   const NAV_KIT = 19;   // site menu (any item: rename / hide / reorder), drag an element, search settings need kit 19
   // Delete for good (not just hide): the element is removed from the site when published. Ctrl+Z / the chat's undo bring it back before publishing.
   function removeEl(key) {
@@ -898,7 +899,7 @@ async function viewEditor(siteId) {
   const STYLE_KIT = 5;     // first kit version with boxes, corner radius, borders, shadows and image shapes
   const SPACE_KIT = 7;     // first kit version with text spacing
   const LAYOUT_KIT = 6;    // first kit version with columns, gap, padding and size
-  const LATEST_KIT = 19;    // newest kit; older sites keep working, the owner is just offered the update
+  const LATEST_KIT = 20;    // newest kit; older sites keep working, the owner is just offered the update
   const kitTooOld = () => E.ready && E.kitVersion < NEED_KIT;
   const oldKitNote = () => h('p', { class: 'help warnbox' }, 'האפשרות הזו תעבוד אחרי עדכון ערכת העריכה באתר (פעולה חד-פעמית של הסוכנות).');
 
@@ -987,6 +988,39 @@ async function viewEditor(siteId) {
       h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'צל'), sh));
   }
 
+  /* Free move: shift the selected element anywhere (it keeps its place in the page's code, only its picture moves), and choose behind / in front. */
+  function freeSection(u, spec) {
+    const old = E.ready && E.kitVersion < FREE_KIT;
+    const step = (key, cur, label) => {
+      const n = h('input', { type: 'number', min: -1200, max: 1200, value: cur, style: 'width:84px', dir: 'ltr', disabled: old });
+      const r = h('input', { type: 'range', min: -600, max: 600, value: Math.max(-600, Math.min(600, cur)), style: 'flex:1', disabled: old });
+      const set = (v) => { v = Math.round(Math.min(1200, Math.max(-1200, +v || 0))); n.value = v; r.value = Math.max(-600, Math.min(600, v)); setSpec(u.key, { [key]: v }); };
+      r.addEventListener('input', () => set(r.value)); n.addEventListener('change', () => set(n.value));
+      return h('label', { class: 'field' }, h('span', { class: 'lbl' }, label), h('div', { style: 'display:flex;gap:10px;align-items:center' }, r, n));
+    };
+    const zsel = h('select', { disabled: old, onchange: (ev) => setSpec(u.key, { z: +ev.target.value }, { force: true }) },
+      [[-1, 'מאחורי האלמנטים האחרים'], [0, 'ברירת מחדל'], [5, 'מלפנים'], [20, 'הכי קדימה']].map(([v, l]) => h('option', { value: v, selected: (spec.z != null ? spec.z : 0) === v }, l)));
+    return h('div', { class: 'sect' }, h('h4', {}, 'מיקום חופשי'), old && oldKitNote(),
+      h('p', { class: 'help' }, 'גררו את הידית ✣ שמעל האלמנט למקום שבא לכן, או כווננו כאן. האלמנט נשאר במקומו בקוד האתר, רק התמונה שלו זזה, ולכן העיצוב לא נשבר. במסך קטן ההזזה קטנה בהתאמה.'),
+      step('dx', spec.dx || 0, 'ימינה / שמאלה'), step('dy', spec.dy || 0, 'למעלה / למטה'),
+      h('label', { class: 'field' }, h('span', { class: 'lbl' }, 'שכבה'), zsel),
+      h('button', { class: 'link', disabled: old, onclick: () => { setSpec(u.key, { dx: undefined, dy: undefined, z: undefined }, { force: true }); renderInsp(); } }, 'החזרה למקום המקורי'));
+  }
+  /* Columns of a row: presets, add a column, and dragging the red dividers on the page. */
+  function colsSection(u, spec) {
+    const n = u.cols || 0, old = E.ready && E.kitVersion < FREE_KIT;
+    if (n < 2) return null;
+    const PRE = { 2: ['50:50', '33:67', '67:33', '25:75', '75:25'], 3: ['33:33:34', '25:50:25', '50:25:25', '25:25:50'], 4: ['25:25:25:25', '40:20:20:20', '20:20:20:40'] }[n] || [];
+    const cur = spec.colw || PRE[0];
+    const canAdd = n < 4 && u.kids && u.kids.length;
+    return h('div', { class: 'sect' }, h('h4', {}, 'רוחב העמודות'), old && oldKitNote(),
+      h('p', { class: 'help' }, 'גררו את הפסים האדומים שבין העמודות על הדף, או בחרו חלוקה מוכנה. במסך הטלפון העמודות יורדות אחת מתחת לשנייה.'),
+      h('div', { class: 'btnrow' }, PRE.map((c) => h('button', { type: 'button', class: 'tg', 'aria-pressed': cur === c, disabled: old, onclick: () => { setSpec(u.key, { colw: c }, { force: true }); renderInsp(); } }, c.replace(/:/g, ' / ')))),
+      h('div', { class: 'btnrow', style: 'margin-top:8px' },
+        canAdd && h('button', { type: 'button', class: 'btn small mint', disabled: old, onclick: async () => { await addElement(u.kids[u.kids.length - 1], 'box'); setSpec(u.key, { cols: n + 1, colw: undefined }, { force: true }); renderInsp(); } }, '＋ הוספת עמודה'),
+        spec.colw && h('button', { class: 'link', onclick: () => { setSpec(u.key, { colw: undefined }, { force: true }); renderInsp(); } }, 'רוחב שווה לכולן')));
+  }
+
   /* Size and spacing; for a container (a row of boxes) also the number of columns and the gap between its items. */
   function layoutSection(u, spec) {
     const old = E.ready && E.kitVersion < LAYOUT_KIT;
@@ -1004,7 +1038,7 @@ async function viewEditor(siteId) {
     if (isBox) {
       const cur = val('cols', u.cols || 0);
       parts.push(h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'חלוקה לעמודות (לאלמנט שמכיל כמה קופסאות)'),
-        h('div', { class: 'btnrow' }, [1, 2, 3, 4].map((n) => h('button', { type: 'button', class: 'tg', 'aria-pressed': cur === n, disabled: old, title: n === 1 ? 'עמודה אחת (אחת מתחת לשנייה)' : n + ' עמודות', onclick: () => { setSpec(u.key, { cols: n }, { force: true }); renderInsp(); } }, String(n)))),
+        h('div', { class: 'btnrow' }, [1, 2, 3, 4].map((n) => h('button', { type: 'button', class: 'tg', 'aria-pressed': cur === n, disabled: old, title: n === 1 ? 'עמודה אחת (אחת מתחת לשנייה)' : n + ' עמודות', onclick: () => { setSpec(u.key, { cols: n, colw: undefined }, { force: true }); renderInsp(); } }, String(n)))),
         h('span', { class: 'help' }, 'כדי לחלק כמה קופסאות לשורה: סמנו קופסה, לחצו "בחירת האלמנט שמעל" עד שכל השורה מסומנת, ואז בחרו מספר עמודות. במסך צר הן יורדות לעמודה אחת.')));
       parts.push(num('מרווח בין הפריטים', 'gap', val('gap', u.gap), 0, 120, 'px', 'המרווח בין הקופסאות בתוך השורה.'));
     }
@@ -1427,6 +1461,7 @@ async function viewEditor(siteId) {
     if (style.length && !plainBox) out.push(h('div', { class: 'sect' }, h('h4', {}, 'צבעים ופונט'), ...style));
     if (u.kind === 'image') out.push(shapeSection(u, spec));
     if (u.kind === 'image' || u.kind === 'box' || u.kind === 'bg') { out.push(boxSection(u, spec)); out.push(layoutSection(u, spec)); }
+    if (!locked()) { const cs = u.cols >= 2 ? colsSection(u, spec) : null; if (cs) out.push(cs); out.push(freeSection(u, spec)); }
     out.push(elementSection(u));
     out.push(h('p', { class: 'help diag' }, `ערכה v${E.kitVersion || '?'} · עמוד ${E.page} · ${me.user.role === 'owner' ? 'בעלים' : 'לקוח'}${locked() ? ' · טקסט בלבד' : ''}`));
     if (Object.keys(spec).length || (u.linkKey && Object.keys(specOf(u.linkKey)).length)) {
@@ -1505,6 +1540,14 @@ async function viewEditor(siteId) {
     } else if (d.type === 'cms-action') {
       const map = { dup: { key: 'd', ctrl: true }, up: { key: 'ArrowUp', alt: true }, down: { key: 'ArrowDown', alt: true }, del: { key: 'Delete' } }[d.action];
       if (map) { if (locked()) toast('בעמוד הזה אפשר לשנות טקסטים בלבד.', true); else shortcut({ ctrl: false, shift: false, alt: false, ...map }); }
+    } else if (d.type === 'cms-free-move') {
+      if (locked()) { toast('בעמוד הזה אפשר לשנות טקסטים בלבד.', true); return; }
+      if (typeof d.key === 'string' && Number.isInteger(d.dx) && Number.isInteger(d.dy)) setSpec(d.key, { dx: d.dx, dy: d.dy }, { force: true });
+      if (E.unit && E.unit.key === d.key) renderInsp();
+    } else if (d.type === 'cms-col-widths') {
+      if (locked()) { toast('בעמוד הזה אפשר לשנות טקסטים בלבד.', true); return; }
+      if (typeof d.key === 'string' && typeof d.colw === 'string') setSpec(d.key, { colw: d.colw }, { force: true });
+      if (E.unit && E.unit.key === d.key) renderInsp();
     } else if (d.type === 'cms-move-el') {
       if (locked()) { toast('בעמוד הזה אפשר לשנות טקסטים בלבד.', true); return; }
       if (E.kitVersion < NAV_KIT) { toast('גרירת אלמנטים תעבוד אחרי עדכון ערכת העריכה באתר.', true); return; }

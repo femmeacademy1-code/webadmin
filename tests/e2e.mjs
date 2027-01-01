@@ -850,6 +850,30 @@ try {
   await pg.click('#undo'); await pg.waitForTimeout(500);
   ok(await fr.locator('.hero').first().evaluate((e) => { const x = [...e.querySelectorAll('h1,h2')]; return x[0].tagName === 'H1'; }), 'drag: undo puts it back');
 
+  /* free move (inspector + handle) and column widths */
+  await fr.locator('.hero h2').first().click({ force: true });
+  await pg.waitForSelector('.sect h4:has-text("מיקום חופשי")', { timeout: 8000 });
+  const posSec = pg.locator('.sect', { has: pg.locator('h4:has-text("מיקום חופשי")') });
+  const h2y0 = (await fr.locator('.hero h2').first().boundingBox()).x;
+  await posSec.locator('input[type=number]').first().fill('120'); await posSec.locator('input[type=number]').first().dispatchEvent('change');
+  await pg.waitForTimeout(400);
+  const h2y1 = (await fr.locator('.hero h2').first().boundingBox()).x;
+  ok(Math.abs(h2y1 - h2y0) > 50, 'free move: the inspector moves the element sideways: ' + Math.round(h2y1 - h2y0));
+  await pg.click('button:has-text("החזרה למקום המקורי")'); await pg.waitForTimeout(400);
+  ok(Math.abs((await fr.locator('.hero h2').first().boundingBox()).x - h2y0) < 2, 'free move: "back to the original place" restores it');
+
+  if (await pg.locator('#deselect').count()) await pg.click('#deselect');
+  const cols3Before = await fr.locator('[data-cms-cols="3"]').count();
+  await pg.locator('button.addtile:has-text("2 עמודות")').click();
+  await pg.waitForTimeout(500);
+  await pg.waitForSelector('.sect h4:has-text("רוחב העמודות")', { timeout: 8000 });
+  await pg.locator('.sect button.tg:has-text("25 / 75")').click(); await pg.waitForTimeout(500);
+  const cw = await fr.locator('[data-cms-cw]').first().evaluate((e) => [...e.children].filter((c) => c.offsetWidth).map((c) => c.getBoundingClientRect().width));
+  ok(cw.length === 2 && Math.min(...cw) / (cw[0] + cw[1]) < 0.3, 'columns: a ready-made split changes the widths: ' + cw.map(Math.round).join(' / '));
+  await pg.locator('button:has-text("＋ הוספת עמודה")').click(); await pg.waitForTimeout(800);
+  ok(await fr.locator('[data-cms-cols="3"]').count() === cols3Before + 1, 'columns: "add a column" makes it three');
+  await pg.click('#undo'); await pg.click('#undo'); await pg.click('#undo'); await pg.click('#undo'); await pg.waitForTimeout(500);
+
   // delete the copy
   await pg.selectOption('.pagebar select', 'terms-two.html');
   await pg.locator('.pagebar button:has-text("מחיקת העמוד")').click();

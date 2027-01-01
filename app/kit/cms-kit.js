@@ -47,7 +47,7 @@
   var editingEl = null;       // element currently being typed in (never re-applied)
   var applying = false;
   var palette = [];
-  var KIT_VERSION = 19;   // 2: formatting + structure edits · 3: copies of scroll-reveal elements stay visible · 4: add elements · 5: boxes, corner radius, borders, shadows, image shapes + crop · 6: columns, gap, padding, size · 7: text spacing (line height, letter spacing, margin above) · 8: exact font sizes (desktop + separate phone size), font weight · 9: html sections (chat), optional sections, outline for the chat  · 10: Enter adds a line break in inline editing · 11: same, from phone keyboards · 12: drag & drop of new elements onto the page · 13: picture slot beside text (avatar) · 14: drag an added element to move it · 15: the page scrolls while dragging near its edge · 16: keyboard shortcuts · 17: delete an element for good, uploaded video files · 18: site menu (hide pages from it, add pages to it) · 19: menu items of any kind (anchors too) renamed / hidden / reordered, drag any element to another place, floating toolbar on the selected element, search & sharing settings per page
+  var KIT_VERSION = 20;   // 2: formatting + structure edits · 3: copies of scroll-reveal elements stay visible · 4: add elements · 5: boxes, corner radius, borders, shadows, image shapes + crop · 6: columns, gap, padding, size · 7: text spacing (line height, letter spacing, margin above) · 8: exact font sizes (desktop + separate phone size), font weight · 9: html sections (chat), optional sections, outline for the chat  · 10: Enter adds a line break in inline editing · 11: same, from phone keyboards · 12: drag & drop of new elements onto the page · 13: picture slot beside text (avatar) · 14: drag an added element to move it · 15: the page scrolls while dragging near its edge · 16: keyboard shortcuts · 17: delete an element for good, uploaded video files · 18: site menu (hide pages from it, add pages to it) · 19: menu items of any kind (anchors too) renamed / hidden / reordered, drag any element to another place, floating toolbar on the selected element, search & sharing settings per page · 20: free move (shift an element anywhere, scales with the screen, behind / in front), drag the dividers between columns to resize them
   var STAMP = 'data-cms-p', CID = 'data-cms-id';   // original-path stamp / id of a duplicated block
   var stamped = false;
   var layoutDone = {};                              // op index -> applied
@@ -425,6 +425,12 @@
     if (spec.mb != null) setStyle(el, 'margin-bottom', spec.mb + 'px');
     if (spec.w != null) { setStyle(el, 'box-sizing', 'border-box'); setStyle(el, 'width', spec.w + '%'); if (spec.w < 100) { setStyle(el, 'margin-left', 'auto'); setStyle(el, 'margin-right', 'auto'); } }
     if (spec.mh != null) setStyle(el, 'min-height', spec.mh + 'px');
+    if (spec.dx != null || spec.dy != null) setStyle(el, 'translate', 'calc(' + (spec.dx || 0) + ' * 100vw / 1200) calc(' + (spec.dy || 0) + ' * 100vw / 1200)');   // free move: the element keeps its place in the page, only its picture is shifted (scales with the screen)
+    if (spec.z != null) { if (getComputedStyle(el).position === 'static') setStyle(el, 'position', 'relative'); setStyle(el, 'z-index', String(spec.z)); }
+    if (spec.colw && el.hasAttribute('data-cms-cols') && spec.colw.split(':').length === (+el.getAttribute('data-cms-cols') || 0)) {
+      ensureColsStyle(); snapAttr(el, 'data-cms-cw'); el.setAttribute('data-cms-cw', '1');
+      setStyle(el, '--cms-cw', spec.colw.split(':').map(function (n) { return 'minmax(0,' + n + 'fr)'; }).join(' '));
+    }
     if (spec.rad != null) { setStyle(el, 'border-radius', spec.rad + 'px'); if (!isImg && spec.rad > 0) setStyle(el, 'overflow', 'hidden'); }
     if (spec.sh != null) setStyle(el, 'box-shadow', SHADOWS[spec.sh] || 'none');
     if (spec.bw != null) setStyle(el, 'border', spec.bw ? spec.bw + 'px solid ' + (spec.bc || '#47454D') : 'none');
@@ -508,6 +514,7 @@
     st.textContent = '[data-cms-cols]{display:grid !important;gap:24px !important;align-items:stretch}' +
       '[data-cms-cols="1"]{grid-template-columns:minmax(0,1fr) !important}[data-cms-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr)) !important}' +
       '[data-cms-cols="3"]{grid-template-columns:repeat(3,minmax(0,1fr)) !important}[data-cms-cols="4"]{grid-template-columns:repeat(4,minmax(0,1fr)) !important}' +
+      '@media (min-width:721px){[data-cms-cw]{grid-template-columns:var(--cms-cw) !important}}' +
       '@media (max-width:720px){[data-cms-cols]{grid-template-columns:minmax(0,1fr) !important}}';
     document.head.appendChild(st);
   }
@@ -1000,7 +1007,8 @@
       mb: Math.round(parseFloat(cs.marginBottom)) || 0, mh: Math.round(parseFloat(cs.minHeight)) || 0,
       w: el.parentElement && el.parentElement.clientWidth ? Math.min(100, Math.round(el.offsetWidth / el.parentElement.clientWidth * 100)) : 100,
       rad: Math.round(parseFloat(cs.borderTopLeftRadius)) || 0, bw: Math.round(parseFloat(cs.borderTopWidth)) || 0, bc: cssColorToHex(cs.borderTopColor),
-      added: el.getAttribute('data-cms-add') || null, vid: el.getAttribute('data-cms-vid') || null
+      added: el.getAttribute('data-cms-add') || null, vid: el.getAttribute('data-cms-vid') || null,
+      kids: +el.getAttribute('data-cms-cols') ? Array.prototype.filter.call(el.children, function (c) { return !c.closest('[data-cms-ui]') && !isHidden(c) && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE'; }).map(pathOf) : null
     };
     if (u.kind === 'text') info.text = getText(el);
     if (u.kind === 'node') info.text = el.childNodes[u.idx].nodeValue;
@@ -1267,15 +1275,16 @@
     tb = document.createElement('div');
     tb.setAttribute('data-cms-ui', '');
     tb.style.cssText = 'position:fixed;z-index:2147483645;display:none;gap:2px;padding:3px;background:#2b2b2b;border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.35);font:600 14px/1 system-ui,Arial;direction:rtl;user-select:none';
-    [['drag', '✥', 'גרירה למיקום אחר'], ['dup', '⎘', 'שכפול האלמנט'], ['up', '↑', 'הזזה למעלה'], ['down', '↓', 'הזזה למטה'], ['del', '🗑', 'מחיקה']].forEach(function (b) {
+    [['drag', '✥', 'גרירה למקום אחר בסדר הדף'], ['free', '✣', 'הזזה חופשית: גררו לכל מקום (האלמנט נשאר במקומו בקוד)'], ['dup', '⎘', 'שכפול האלמנט'], ['up', '↑', 'הזזה למעלה'], ['down', '↓', 'הזזה למטה'], ['del', '🗑', 'מחיקה']].forEach(function (b) {
       var x = document.createElement('button');
       x.type = 'button'; x.textContent = b[1]; x.title = b[2]; x.setAttribute('aria-label', b[2]); x.setAttribute('data-act', b[0]);
       x.style.cssText = 'all:unset;box-sizing:border-box;width:30px;height:28px;display:grid;place-items:center;color:#fff;border-radius:6px;cursor:' + (b[0] === 'drag' ? 'grab' : 'pointer');
       if (b[0] === 'drag') x.setAttribute('data-cms-drag', '');
+      if (b[0] === 'free') { x.setAttribute('data-cms-free', ''); x.style.cursor = 'move'; }
       x.addEventListener('mouseenter', function () { x.style.background = '#B85150'; });
       x.addEventListener('mouseleave', function () { x.style.background = ''; });
       x.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      if (b[0] !== 'drag') x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); send({ type: 'cms-action', action: b[0] }); });
+      if (b[0] !== 'drag' && b[0] !== 'free') x.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); send({ type: 'cms-action', action: b[0] }); });
       tb.appendChild(x);
     });
     document.documentElement.appendChild(tb);
@@ -1292,6 +1301,87 @@
     t.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.right - w)) + 'px';
   }
   setInterval(placeToolbar, 100);
+
+  /* ---------- free move: drag the ✣ handle to shift the selected element anywhere; the value is stored relative to a 1200px-wide screen ---------- */
+  var fm = null;
+  function specOfSel() { var pg = (edits.pages || {})[pageKey] || {}; return ((pg.els || {})[pathOf(selEl)]) || {}; }
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 || !selEl || !e.target.closest || !e.target.closest('[data-cms-free]')) return;
+    var sp = specOfSel();
+    fm = { x: e.clientX, y: e.clientY, dx0: sp.dx || 0, dy0: sp.dy || 0, dx: sp.dx || 0, dy: sp.dy || 0, on: false };
+    e.preventDefault();
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!fm) return;
+    if (!fm.on && Math.hypot(e.clientX - fm.x, e.clientY - fm.y) < 4) return;
+    fm.on = true; e.preventDefault();
+    var k = 1200 / Math.max(320, innerWidth), clamp = function (v) { return Math.max(-1200, Math.min(1200, Math.round(v))); };
+    fm.dx = clamp(fm.dx0 + (e.clientX - fm.x) * k); fm.dy = clamp(fm.dy0 + (e.clientY - fm.y) * k);
+    setStyle(selEl, 'translate', 'calc(' + fm.dx + ' * 100vw / 1200) calc(' + fm.dy + ' * 100vw / 1200)');
+    placeToolbar();
+  }, true);
+  document.addEventListener('pointerup', function () {
+    if (!fm) return;
+    var m = fm; fm = null;
+    if (m.on && selEl) { swallowClick = true; setTimeout(function () { swallowClick = false; }, 0); send({ type: 'cms-free-move', key: pathOf(selEl), dx: m.dx, dy: m.dy }); }
+  }, true);
+
+  /* ---------- columns: drag the dividers between the columns of the selected row to resize them ---------- */
+  var colBars = [], colDrag = null;
+  function colLayout() {
+    if (!selEl || editingEl || !selEl.isConnected || !+selEl.getAttribute('data-cms-cols') || innerWidth <= 720) return null;
+    var kids = Array.prototype.filter.call(selEl.children, function (c) { return !c.hasAttribute('data-cms-ui') && c.offsetWidth && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE'; });
+    if (kids.length < 2) return null;
+    var top0 = kids[0].getBoundingClientRect().top, row = kids.filter(function (c) { return Math.abs(c.getBoundingClientRect().top - top0) < 8; });
+    if (row.length < 2 || row.length !== +selEl.getAttribute('data-cms-cols')) return null;
+    return row.map(function (c) { var r = c.getBoundingClientRect(); return { el: c, r: r }; }).sort(function (a, b) { return a.r.left - b.r.left; });
+  }
+  function placeColBars() {
+    var cl = colLayout();
+    if (!cl) { colBars.forEach(function (b) { b.style.display = 'none'; }); return; }
+    for (var i = 0; i < cl.length - 1; i++) {
+      var bar = colBars[i];
+      if (!bar) {
+        bar = colBars[i] = document.createElement('div');
+        bar.setAttribute('data-cms-ui', ''); bar.setAttribute('data-cms-colbar', String(i)); bar.title = 'גררו כדי לשנות את רוחב העמודות';
+        bar.style.cssText = 'position:fixed;z-index:2147483644;width:14px;margin-left:-7px;cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none';
+        bar.innerHTML = '<span style="width:4px;height:44px;max-height:80%;border-radius:3px;background:#B85150;box-shadow:0 0 0 2px #fff"></span>';
+        document.documentElement.appendChild(bar);
+      }
+      var a = cl[i].r, b2 = cl[i + 1].r, top = Math.min(a.top, b2.top), bottom = Math.max(a.bottom, b2.bottom);
+      bar.style.display = 'flex'; bar.style.left = ((a.right + b2.left) / 2) + 'px'; bar.style.top = top + 'px'; bar.style.height = Math.max(40, bottom - top) + 'px';
+    }
+    for (var j = cl.length - 1; j < colBars.length; j++) colBars[j].style.display = 'none';
+  }
+  setInterval(placeColBars, 100);
+  document.addEventListener('pointerdown', function (e) {
+    var bar = e.target.closest && e.target.closest('[data-cms-colbar]');
+    if (e.button !== 0 || !bar) return;
+    var cl = colLayout(); if (!cl) return;
+    var i = +bar.getAttribute('data-cms-colbar'), total = cl.reduce(function (s, c) { return s + c.r.width; }, 0);
+    colDrag = { i: i, x: e.clientX, cols: cl, total: total, w: cl.map(function (c) { return c.r.width; }), pcts: null };
+    e.preventDefault();
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!colDrag) return;
+    e.preventDefault();
+    var d = colDrag, min = d.total * 0.08, dx = e.clientX - d.x, w = d.w.slice();
+    dx = Math.max(-(w[d.i] - min), Math.min(w[d.i + 1] - min, dx));
+    w[d.i] += dx; w[d.i + 1] -= dx;
+    var pct = w.map(function (x) { return Math.round(x / d.total * 100); });
+    pct[pct.length - 1] += 100 - pct.reduce(function (s, x) { return s + x; }, 0);       // whole percentages that add up to 100
+    d.pcts = pct;
+    var byDom = d.cols.map(function (c, k) { return { idx: Array.prototype.indexOf.call(selEl.children, c.el), p: pct[k] }; }).sort(function (x, y) { return x.idx - y.idx; }).map(function (x) { return x.p; });
+    d.colw = byDom.join(':');
+    ensureColsStyle(); snapAttr(selEl, 'data-cms-cw'); selEl.setAttribute('data-cms-cw', '1');
+    setStyle(selEl, '--cms-cw', byDom.map(function (n) { return 'minmax(0,' + n + 'fr)'; }).join(' '));
+    placeColBars(); placeToolbar();
+  }, true);
+  document.addEventListener('pointerup', function () {
+    if (!colDrag) return;
+    var d = colDrag; colDrag = null;
+    if (d.colw && selEl) { swallowClick = true; setTimeout(function () { swallowClick = false; }, 0); send({ type: 'cms-col-widths', key: pathOf(selEl), colw: d.colw }); }
+  }, true);
   var origSelect2 = select;
   select = function (u, programmatic) { origSelect2(u, programmatic); placeToolbar(); };      // hide / move it at once, not at the next tick
 
