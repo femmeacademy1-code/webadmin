@@ -36,6 +36,7 @@ export async function createAgencyLead(env, ip, input, origin) {
     page: text(input.page, 80), notes: '', brevo: false,
   };
   await env.CMS.put(PREFIX + lead.id, JSON.stringify(lead));
+  await notifyByMail(env, lead);
   const r = await brevoPush(env, lead);
   if (r === true) { lead.brevo = true; await env.CMS.put(PREFIX + lead.id, JSON.stringify(lead)); }
   return { ok: true };
@@ -92,6 +93,20 @@ async function brevoPush(env, lead) {
     return false;
   } catch { return false; }
 }
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** A mail to the agency for every new lead (Brevo transactional API). Silent when not configured; a failure never loses the lead. */
+async function notifyByMail(env, lead) {
+  if (!env.BREVO_API_KEY || !env.LEAD_NOTIFY_EMAIL || !env.BREVO_SENDER_EMAIL) return;
+  const rows = [['שם', lead.name], ['טלפון', lead.phone], ['אימייל', lead.email], ['העסק', lead.biz], ['איפה היא היום', lead.stage], ['מה חסר לה', lead.need], ['החלום', lead.goal], ['מסגרת חודשית', lead.budget], ['מתי להתחיל', lead.ready], ['זמנים נוחים', lead.time || 'גמיש']];
+  const html = '<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;color:#49454d"><h2 style="color:#b85150">ליד חדש: דייט עסקי מתנה</h2><table cellpadding="6">' +
+    rows.map(([k, v]) => `<tr><td style="color:#8a7a6a;vertical-align:top"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('') + '</table>' +
+    `<p><a href="https://wa.me/${esc(String(lead.phone).replace(/\D/g, '').replace(/^0/, '972'))}">לכתוב בוואטסאפ</a></p></div>`;
+  try {
+    await fetch((env.BREVO_API || 'https://api.brevo.com/v3') + '/smtp/email', { method: 'POST', headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ sender: { email: env.BREVO_SENDER_EMAIL, name: 'פאם דיגיטל' }, to: [{ email: env.LEAD_NOTIFY_EMAIL }], replyTo: { email: lead.email, name: lead.name }, subject: `ליד חדש: ${lead.name}`, htmlContent: html }) });
+  } catch { /* the lead is already saved */ }
+}
+
 export async function syncBrevo(env) {
   if (!brevoConfigured(env)) throw new HttpError(400, 'Brevo עוד לא מחובר (חסר BREVO_API_KEY)');
   let sent = 0, failed = 0;

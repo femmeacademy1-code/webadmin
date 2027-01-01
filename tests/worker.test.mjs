@@ -1785,3 +1785,22 @@ test('agency leads: public form stores a lead, owner lists/updates/exports it, v
   assert.equal((await call('DELETE', '/api/admin/leads/' + id, { cookie: owner })).status, 200);
   assert.equal(((await call('GET', '/api/admin/leads', { cookie: owner })).data).leads.length, 0);
 });
+
+test('agency leads: new lead sends a notification mail through Brevo when configured', async () => {
+  const calls = [];
+  const prev = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).startsWith('https://brevo.test')) { calls.push({ url: String(url), body: JSON.parse(init.body), key: init.headers['api-key'] }); return new Response('{}', { status: 201 }); }
+    return prev(url, init);
+  };
+  env.BREVO_API = 'https://brevo.test'; env.BREVO_API_KEY = 'bk'; env.BREVO_SENDER_EMAIL = 'hello@femme.test'; env.LEAD_NOTIFY_EMAIL = 'me@femme.test'; env.BREVO_LIST_ID = '7';
+  try {
+    const r = await call('POST', '/api/public/lead', { body: { name: 'דנה <b>לוי', phone: '0501234567', email: 'd@x.co', consent: true, biz: 'דולה' } });
+    assert.equal(r.status, 200);
+    const mail = calls.find((c) => c.url.endsWith('/smtp/email'));
+    assert.ok(mail); assert.equal(mail.body.to[0].email, 'me@femme.test'); assert.equal(mail.key, 'bk');
+    assert.ok(!mail.body.htmlContent.includes('<b>לוי'));          // escaped
+    const contact = calls.find((c) => c.url.endsWith('/contacts'));
+    assert.deepEqual(contact.body.listIds, [7]);
+  } finally { globalThis.fetch = prev; }
+});
