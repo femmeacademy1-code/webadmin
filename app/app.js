@@ -358,15 +358,51 @@ async function viewAdmin() {
       (o.status === 'registered' || o.status === 'cancelled') && h('button', { class: 'btn small', onclick: () => confirm('למחוק מהרשימה?') && act(o, 'delete') }, 'מחיקה'))));
   }
 
+  /* ---- leads from the landing-page questionnaire ---- */
+  let leads = null, brevoOn = false, lflt = 'all', lq = '';
+  const LST = [['new', 'חדש'], ['contacted', 'נוצר קשר'], ['scheduled', 'נקבעה שיחה'], ['done', 'השיחה התקיימה'], ['client', 'לקוחה'], ['lost', 'לא רלוונטי']];
+  async function loadLeads() { try { const r = await api('GET', '/admin/leads'); leads = r.leads; brevoOn = r.brevo; } catch (e) { toast(e.message, true); leads = []; } draw(); }
+  const waLink = (p) => { let d = String(p).replace(/\D/g, ''); if (d[0] === '0') d = '972' + d.slice(1); return 'https://wa.me/' + d; };
+  function leadsView() {
+    if (leads === null) { loadLeads(); return h('p', { class: 'muted' }, 'טוען לידים…'); }
+    const shown = leads.filter((l) => (lflt === 'all' || l.status === lflt) && (!lq || JSON.stringify(l).toLowerCase().includes(lq)));
+    const cnt = (k) => k === 'all' ? leads.length : leads.filter((l) => l.status === k).length;
+    const upd = async (l, patch) => { try { const r = await api('PUT', '/admin/leads/' + l.id, patch); Object.assign(l, r.lead); } catch (e) { toast(e.message, true); } };
+    const search = h('input', { type: 'search', placeholder: 'חיפוש לפי שם, טלפון, אימייל או תוכן…', value: lq, style: 'width:100%;margin:10px 0 14px' });
+    search.addEventListener('input', () => { lq = search.value.trim().toLowerCase(); const p = search.selectionStart; draw(); const n = $('#lead-q'); if (n) { n.focus(); n.setSelectionRange(p, p); } });
+    search.id = 'lead-q';
+    return h('div', {},
+      h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px' },
+        h('a', { class: 'btn ghost small', href: '/api/admin/leads.csv' }, 'הורדת CSV (לייבוא ל-Brevo)'),
+        brevoOn ? h('button', { class: 'btn mint small', onclick: async (ev) => { const b = ev.currentTarget; b.disabled = true; try { const r = await api('POST', '/admin/leads/brevo'); toast(`נשלחו ל-Brevo: ${r.sent}` + (r.failed ? `, נכשלו: ${r.failed}` : '')); await loadLeads(); } catch (e) { toast(e.message, true); b.disabled = false; } } }, 'סנכרון ל-Brevo') : h('span', { class: 'muted' }, 'Brevo עוד לא מחובר (צריך להגדיר BREVO_API_KEY ב-GitHub)')),
+      h('div', { class: 'lead-flt' }, [['all', 'הכל']].concat(LST).map(([k, t]) => h('button', { class: 'btn small ' + (lflt === k ? 'primary' : 'ghost'), onclick: () => { lflt = k; draw(); } }, `${t} (${cnt(k)})`))),
+      search,
+      !shown.length ? h('p', { class: 'muted' }, 'אין לידים להצגה.') : null,
+      ...shown.map((l) => h('div', { class: 'card lead-card' + (l.status === 'new' ? ' is-new' : '') },
+        h('div', { style: 'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center' }, h('strong', {}, l.name + (l.brevo ? ' · ב-Brevo' : '')), h('span', { class: 'muted' }, new Date(l.at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }))),
+        h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:10px 0' },
+          h('a', { class: 'btn primary small', href: waLink(l.phone), target: '_blank', rel: 'noopener' }, 'וואטסאפ'),
+          h('a', { class: 'btn ghost small', href: 'tel:' + l.phone, dir: 'ltr' }, l.phone),
+          h('a', { class: 'btn ghost small', href: 'mailto:' + l.email, dir: 'ltr' }, l.email)),
+        h('dl', { class: 'lead-dl' }, ...[['העסק', l.biz], ['איפה היא היום', l.stage], ['מה חסר לה', l.need], ['החלום', l.goal], ['מסגרת חודשית', l.budget], ['מתי להתחיל', l.ready], ['זמנים נוחים', l.time || 'גמיש']].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v || '')])),
+        h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center' },
+          h('select', { onchange: (e) => upd(l, { status: e.target.value }).then(draw) }, ...LST.map(([k, t]) => h('option', { value: k, selected: l.status === k }, t))),
+          h('button', { class: 'btn ghost small', onclick: async () => { if (!confirm('למחוק את הליד הזה לגמרי?')) return; try { await api('DELETE', '/admin/leads/' + l.id); leads = leads.filter((x) => x.id !== l.id); draw(); } catch (e) { toast(e.message, true); } } }, 'מחיקה')),
+        h('textarea', { placeholder: 'הערות פנימיות…', style: 'width:100%;min-height:60px;margin-top:10px', onchange: (e) => upd(l, { notes: e.target.value }) }, l.notes || ''))));
+  }
+
   function draw() {
     sessionStorage.setItem('adm-tab', tab);
     const tabs = h('div', { class: 'tabs' },
       h('button', { 'aria-selected': tab === 'sites', onclick: () => { tab = 'sites'; showForm = null; draw(); } }, 'אתרים'),
       h('button', { 'aria-selected': tab === 'users', onclick: () => { tab = 'users'; showForm = null; draw(); } }, 'לקוחות'),
-      h('button', { 'aria-selected': tab === 'domains', onclick: async () => { tab = 'domains'; showForm = null; draw(); await loadOrders(); } }, 'הזמנות דומיינים'));
+      h('button', { 'aria-selected': tab === 'domains', onclick: async () => { tab = 'domains'; showForm = null; draw(); await loadOrders(); } }, 'הזמנות דומיינים'),
+      h('button', { 'aria-selected': tab === 'leads', onclick: async () => { tab = 'leads'; showForm = null; draw(); await loadLeads(); } }, 'לידים' + (leads && leads.some((l) => l.status === 'new') ? ` (${leads.filter((l) => l.status === 'new').length} חדשים)` : '')));
     const body = [];
 
-    if (tab === 'domains') {
+    if (tab === 'leads') {
+      body.push(leadsView());
+    } else if (tab === 'domains') {
       body.push(ordersView());
     } else if (tab === 'sites') {
       body.push(h('div', { style: 'margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap' }, h('button', { class: 'btn primary', onclick: () => { showForm = { type: 'site' }; draw(); } }, '＋ הוספת אתר'),
