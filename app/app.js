@@ -85,7 +85,8 @@ function topbar(extra) {
     h('span', { class: 'spacer' }),
     me.user.role === 'owner' && h('nav', { class: 'topnav' },
       h('a', { class: 'btn ghost small', href: '#/', 'aria-current': location.hash.replace(/^#\/?/, '') === '' ? 'page' : null }, 'האתרים שלי'),
-      h('a', { class: 'btn ghost small', href: '#/admin', 'aria-current': location.hash.replace(/^#\/?/, '') === 'admin' ? 'page' : null }, 'ניהול לקוחות ואתרים')),
+      h('a', { class: 'btn ghost small', href: '#/admin', 'aria-current': location.hash.replace(/^#\/?/, '') === 'admin' && sessionStorage.getItem('adm-tab') !== 'leads' ? 'page' : null, onclick: () => { if (sessionStorage.getItem('adm-tab') === 'leads') sessionStorage.setItem('adm-tab', 'sites'); } }, 'ניהול לקוחות ואתרים'),
+      h('a', { class: 'btn ghost small', href: '#/admin', 'aria-current': location.hash.replace(/^#\/?/, '') === 'admin' && sessionStorage.getItem('adm-tab') === 'leads' ? 'page' : null, onclick: (e) => { sessionStorage.setItem('adm-tab', 'leads'); if (location.hash.replace(/^#\/?/, '') === 'admin') { e.preventDefault(); go(); } } }, 'לידים')),
     h('span', { class: 'who' }, me.user.name),
     h('button', { class: 'btn ghost small', onclick: logout }, 'יציאה'));
 }
