@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>לידים · פאם דיגיטל</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf3e6;color:#4a3f36;font:400 16px/1.5 "Assistant","Ploni Text",Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;background:#fff;border-bottom:1px solid #eadcc6;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:22px;color:#af6563}
+button,.b{font:600 14px inherit;font-family:inherit;border:0;border-radius:12px;padding:9px 14px;background:#af6563;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.g,.b.g{background:#fff;color:#3f8f86;border:1.5px solid #3f8f86}
+button.r{background:#fff;color:#a33;border:1.5px solid #e2b5b5}
+main{max-width:980px;margin:0 auto;padding:18px 14px 60px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{background:#fff;color:#6b5d50;border:1.5px solid #e6d6bf}
+.tabs button.on{background:#3f8f86;color:#fff;border-color:#3f8f86}
+input,select,textarea{font:inherit;padding:9px 11px;border:1.5px solid #e6d6bf;border-radius:10px;background:#fffdf8;color:inherit}
+#q{width:100%;margin-bottom:14px}
+.card{background:#fff;border:1px solid #eadcc6;border-radius:18px;padding:16px 18px;margin-bottom:12px;box-shadow:0 6px 18px -12px rgba(120,80,60,.4)}
+.card.new{border-right:6px solid #af6563}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.top h2{margin:0;font-size:19px}
+.meta{color:#8a7a6a;font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:15px}
+dt{color:#8a7a6a;font-weight:600}dd{margin:0;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+textarea{width:100%;min-height:64px;resize:vertical}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;background:#e7f3f1;color:#2c6d65;margin-inline-start:6px}
+#login{max-width:340px;margin:60px auto;background:#fff;padding:24px;border-radius:20px;display:grid;gap:10px;text-align:center}
+.empty{text-align:center;color:#8a7a6a;padding:40px 0}
+#msg{color:#af6563;min-height:1.4em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var H={'x-requested-with':'fd','content-type':'application/json'};
+var ST=[['new','חדש'],['contacted','נוצר קשר'],['scheduled','נקבעה שיחה'],['done','השיחה התקיימה'],['client','לקוחה'],['lost','לא רלוונטי']];
+var app=document.getElementById('app'),L=[],brevo=false,flt='all',qs='';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(m,u,b){return fetch(u,{method:m,headers:H,body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'שגיאה');return j})})}
+function loginView(err){app.innerHTML='<form id="login"><h1>כניסה ללידים</h1><p class="meta">אותם פרטי כניסה של מסך הניהול (משתמש admin)</p><input name="u" value="admin" autocomplete="username"><input name="p" type="password" placeholder="סיסמה" autocomplete="current-password"><button>כניסה</button><div id="msg">'+esc(err||'')+'</div></form>';
+document.getElementById('login').onsubmit=function(e){e.preventDefault();var f=e.target;api('POST','/api/login',{username:f.u.value,password:f.p.value}).then(load).catch(function(x){loginView(x.message)})}}
+function load(){api('GET','/api/admin/leads').then(function(j){L=j.leads;brevo=j.brevo;draw()}).catch(function(){loginView('')})}
+function wa(p){var d=String(p).replace(/\D/g,'');if(d[0]==='0')d='972'+d.slice(1);return'https://wa.me/'+d}
+function fmt(t){return new Date(t).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'})}
+function draw(){var cnt={all:L.length};ST.forEach(function(s){cnt[s[0]]=L.filter(function(l){return l.status===s[0]}).length});
+var list=L.filter(function(l){return(flt==='all'||l.status===flt)&&(!qs||JSON.stringify(l).toLowerCase().indexOf(qs)>-1)});
+var h='<header><h1>לידים · דייט עסקי מתנה</h1><div><a class="b g" href="/api/admin/leads.csv">הורדת CSV</a> '+(brevo?'<button id="sy">סנכרון ל-Brevo</button>':'<span class="meta">Brevo לא מחובר</span>')+'</div></header><main>';
+h+='<div class="tabs"><button data-f="all" class="'+(flt==='all'?'on':'')+'">הכל ('+cnt.all+')</button>'+ST.map(function(s){return'<button data-f="'+s[0]+'" class="'+(flt===s[0]?'on':'')+'">'+s[1]+' ('+cnt[s[0]]+')</button>'}).join('')+'</div>';
+h+='<input id="q" placeholder="חיפוש לפי שם, טלפון, אימייל או תוכן…" value="'+esc(qs)+'">';
+if(!list.length)h+='<div class="empty">אין לידים להצגה</div>';
+list.forEach(function(l){h+='<div class="card '+(l.status==='new'?'new':'')+'" data-id="'+l.id+'"><div class="top"><h2>'+esc(l.name)+(l.brevo?'<span class="tag">ב-Brevo</span>':'')+'</h2><span class="meta">'+fmt(l.at)+'</span></div>'+
+'<div class="links"><a class="b" href="'+wa(l.phone)+'" target="_blank" rel="noopener">וואטסאפ</a><a class="b g" href="tel:'+esc(l.phone)+'">'+esc(l.phone)+'</a><a class="b g" href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a></div>'+
+'<dl><dt>העסק</dt><dd>'+esc(l.biz)+'</dd><dt>איפה היא היום</dt><dd>'+esc(l.stage)+'</dd><dt>מה חסר לה</dt><dd>'+esc(l.need)+'</dd><dt>החלום</dt><dd>'+esc(l.goal)+'</dd><dt>מסגרת חודשית</dt><dd>'+esc(l.budget)+'</dd><dt>מתי להתחיל</dt><dd>'+esc(l.ready)+'</dd><dt>זמנים נוחים</dt><dd>'+esc(l.time||'גמיש')+'</dd></dl>'+
+'<div class="row"><select data-s>'+ST.map(function(s){return'<option value="'+s[0]+'"'+(l.status===s[0]?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select><button class="r" data-d>מחיקה</button></div>'+
+'<textarea data-n placeholder="הערות פנימיות…" style="margin-top:10px">'+esc(l.notes)+'</textarea></div>'});
+app.innerHTML=h+'</main>';
+app.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){flt=b.dataset.f;draw()}});
+var q=document.getElementById('q');q.oninput=function(){qs=q.value.trim().toLowerCase();var p=q.selectionStart;draw();var n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)};
+var sy=document.getElementById('sy');if(sy)sy.onclick=function(){sy.textContent='שולחות…';api('POST','/api/admin/leads/brevo').then(function(r){alert('נשלחו ל-Brevo: '+r.sent+(r.failed?' · נכשלו: '+r.failed:''));load()}).catch(function(e){alert(e.message);load()})};
+app.querySelectorAll('.card').forEach(function(c){var id=c.dataset.id;
+c.querySelector('[data-s]').onchange=function(e){api('PUT','/api/admin/leads/'+id,{status:e.target.value}).then(function(j){L=L.map(function(x){return x.id===id?j.lead:x});draw()})};
+c.querySelector('[data-n]').onchange=function(e){api('PUT','/api/admin/leads/'+id,{notes:e.target.value}).then(function(j){L=L.map(function(x){return x.id===id?j.lead:x})})};
+c.querySelector('[data-d]').onclick=function(){if(confirm('למחוק את הליד הזה לגמרי?'))api('DELETE','/api/admin/leads/'+id).then(function(){L=L.filter(function(x){return x.id!==id});draw()})}})}
+load();
+</script>
+</body>
+</html>

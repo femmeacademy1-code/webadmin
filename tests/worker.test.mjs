@@ -1759,3 +1759,29 @@ test('alternative: stock starts with the supplier sheet (Lotus 19 tents / 11 ins
   assert.equal((await call('DELETE', '/api/alt/inventory/newitem0001', { cookie: alt })).status, 200);
   assert.equal((await call('GET', '/api/alt/leads', { cookie: alt })).data.inventory.length, 16);
 });
+
+/* ---------- agency leads (landing-page questionnaire → back office) ---------- */
+test('agency leads: public form stores a lead, owner lists/updates/exports it, visitors cannot read', async () => {
+  const lead = { name: 'דנה לוי', phone: '050-1234567', email: 'Dana@Example.com', biz: 'דולה', stage: 'רק מתחילה', need: 'אתר', goal: 'סדנאות', budget: '2,500–3,500 ₪', ready: 'החודש', time: 'א-ג', consent: true };
+  const bad = await call('POST', '/api/public/lead', { body: { ...lead, consent: false } });
+  assert.equal(bad.status, 400);
+  assert.equal((await call('POST', '/api/public/lead', { body: { ...lead, email: 'x' } })).status, 400);
+  assert.equal((await call('POST', '/api/public/lead', { body: { ...lead, website: 'http://spam' } })).status, 200);   // honeypot: silently dropped
+  const ok = await call('POST', '/api/public/lead', { body: lead });
+  assert.equal(ok.status, 200);
+  assert.equal((await call('GET', '/api/admin/leads')).status, 401);
+  const owner = await ownerCookie();
+  const list = (await call('GET', '/api/admin/leads', { cookie: owner })).data;
+  assert.equal(list.leads.length, 1);
+  assert.equal(list.leads[0].email, 'dana@example.com');
+  assert.equal(list.leads[0].status, 'new');
+  assert.equal(list.brevo, false);
+  const id = list.leads[0].id;
+  const up = await call('PUT', '/api/admin/leads/' + id, { cookie: owner, body: { status: 'scheduled', notes: 'נקבע ליום שלישי' } });
+  assert.equal(up.data.lead.status, 'scheduled');
+  assert.equal((await call('PUT', '/api/admin/leads/' + id, { cookie: owner, body: { status: 'hack' } })).status, 400);
+  const csv = (await call('GET', '/api/admin/leads.csv', { cookie: owner })).data;
+  assert.match(csv, /EMAIL/); assert.match(csv, /dana@example\.com/); assert.match(csv, /\+972501234567/);
+  assert.equal((await call('DELETE', '/api/admin/leads/' + id, { cookie: owner })).status, 200);
+  assert.equal(((await call('GET', '/api/admin/leads', { cookie: owner })).data).leads.length, 0);
+});

@@ -16,6 +16,7 @@ import { chat } from './chat.js';
 import { checkDomains, createOrder, listOrders, orderAction } from './domains.js';
 import { Cloudflare, projectName } from './cloudflare.js';
 import { crmState, saveLead, deleteLead, saveCfg, extractFromImages, importMany, migrateLegacy, intakeApproval, getSignature, CATALOG, listExpenses, saveExpense, deleteExpense, listShipments, saveShipment, deleteShipment, listIncoming, saveIncoming, deleteIncoming, importVcf, listInventory, saveInventory, deleteInventory, listProjects, saveProject, deleteProject } from './crm.js';
+import { createAgencyLead, listAgencyLeads, updateAgencyLead, removeAgencyLead, syncBrevo, brevoConfigured, leadsCsv } from './leads.js';
 import { tgStatus, tgConnect, tgDisconnect, tgWebhook } from './telegram.js';
 import { HttpError, PAGE_KEY, validateEdits, validateImages, validateSite, validateUser, LIMITS } from './validate.js';
 
@@ -141,6 +142,7 @@ async function route(req, env, url) {
   if (pathname === '/api/login' && method === 'POST') return login(req, env);
   if (pathname === '/api/logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie(env, req, '', 0) });
   if (pathname === '/api/me' && method === 'GET') return me(req, env);
+  if (pathname === '/api/public/lead' && method === 'POST') { const o = req.headers.get('origin'); if (o && new URL(o).host !== url.host) throw new HttpError(403, 'בקשה לא מורשית'); if (+req.headers.get('content-length') > 20_000) throw new HttpError(413, 'הבקשה גדולה מדי'); return json(await createAgencyLead(env, req.headers.get('cf-connecting-ip') || 'local', await body(req))); }
   if (pathname === '/api/public/domains/order' && method === 'POST') { const o = await createOrder(env, req, await body(req)); return json({ ok: true, id: o.id, ils: o.ils }); }
   if (pathname === '/api/public/domains/check' && method === 'POST') { const input = await body(req); return json(await checkDomains(env, req, input.name)); }
 
@@ -176,6 +178,13 @@ async function route(req, env, url) {
   if (pathname.startsWith('/api/admin/')) {
     await requireOwner(req, env);
     if (pathname === '/api/admin/state' && method === 'GET') return adminState(env);
+    if (pathname === '/api/admin/leads' && method === 'GET') return json({ leads: await listAgencyLeads(env), brevo: brevoConfigured(env) });
+    if (pathname === '/api/admin/leads.csv' && method === 'GET') return new Response(leadsCsv(await listAgencyLeads(env)), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="femme-leads.csv"', 'cache-control': 'no-store' } });
+    if (pathname === '/api/admin/leads/brevo' && method === 'POST') return json(await syncBrevo(env));
+    if ((m = pathname.match(/^\/api\/admin\/leads\/([a-z0-9]{6,32})$/))) {
+      if (method === 'PUT') return json({ lead: await updateAgencyLead(env, m[1], await body(req)) });
+      if (method === 'DELETE') { await removeAgencyLead(env, m[1]); return json({ ok: true }); }
+    }
     if (pathname === '/api/admin/domain-orders' && method === 'GET') return json({ orders: await listOrders(env) });
     if ((m = pathname.match(/^\/api\/admin\/domain-orders\/([a-z0-9]+)\/(paid|register|cancel|manual|delete)$/)) && method === 'POST') return json({ order: await orderAction(env, m[1], m[2], await body(req).catch(() => ({}))) });
     if (pathname === '/api/admin/sites' && method === 'POST') return saveSite(req, env, null);
