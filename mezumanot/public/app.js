@@ -70,14 +70,13 @@ async function manage() {
 <form class="card" data-form="student"><h3>הוספת תלמידה</h3>${field('name', 'שם')}${userField}${pass('password', 'סיסמה ראשונית (8 תווים לפחות)', 'new-password')}<label><input type="checkbox" name="reset">תלמידה קיימת: להחליף לה סיסמה</label><button class="btn">לשמור</button><p class="err" role="alert"></p></form>
 <h2>משימות לתלמידות</h2><form class="card" data-form="tasks" style="max-width:none"><label>משימה בכל שורה<textarea class="short" name="tasks">${esc(tasks.join('\n'))}</textarea></label><button class="btn">לשמור</button><p class="err" role="alert"></p></form>
 <h2>המספרים של השנה</h2><details class="card"><summary>תקרות ושיעורים שהכלים מחשבים לפיהם (שנת ${esc(rates.year)})</summary><form data-form="rates">${Object.entries(RATE_LABELS).map(([k, l]) => field(k, l, `type="number" step="any" min="0" value="${esc(rates[k])}" dir="ltr"`)).join('')}<button class="btn">לשמור</button><p class="err" role="alert"></p></form></details>
-<h2>ניהול הסוכנות</h2><div class="card"><a class="btn" href="/office.html">לקוחות וקיזוזים</a></div>
 <h2>תוכן הקורס</h2><a class="btn alt" href="#edit">שיעור חדש</a>
 <form class="card" data-form="import"><label>טעינת הקורס מקובץ (מחליף את כל השיעורים)<input type="file" name="file" accept="application/json,.json" required></label><button class="btn">לטעון</button><p class="err" role="alert"></p></form>`;
 }
 async function render() {
   let [page, a, b] = (location.hash.slice(1) || 'home').split('-');
-  const items = !me ? [] : admin() ? [['home', 'ניהול'], ['lessons', 'שיעורים ומצגות']] : [['home', 'ראשי'], ['money', 'הכסף שלי'], ['future', 'העתיד שלי'], ['lessons', 'שיעורים ומצגות'], ['account', 'סיסמה']];
-  nav.innerHTML = items.map(([k, l]) => `<a href="#${k}" class="${page === k ? 'on' : ''}">${l}</a>`).join('') + (me ? '<a href="#home" data-logout>יציאה</a>' : '');
+  const items = !me ? [] : admin() ? [['office', 'לקוחות וקיזוזים'], ['home', 'ניהול קורסים']] : [['home', 'ראשי'], ['money', 'הכסף שלי'], ['future', 'העתיד שלי'], ['lessons', 'שיעורים ומצגות'], ['account', 'סיסמה']];
+  nav.innerHTML = items.map(([k, l]) => (k === 'office' ? `<a href="/office">${l}</a>` : `<a href="#${k}" class="${page === k || (admin() && k === 'home') ? 'on' : ''}">${l}</a>`)).join('') + (me ? '<a href="#home" data-logout>יציאה</a>' : '');
   try {
     let html;
     if (!me) html = page === 'setup' ? setup() : login();
@@ -88,6 +87,8 @@ async function render() {
     else if (page === 'edit' && admin()) html = edit(a ? a + '.' + b : '');
     else if (page === 'guide' && admin()) html = `<p><a href="#lessons">לכל השיעורים</a></p><div class="card">${md((await api('GET', '/api/admin/guide/' + encodeURIComponent(a))).guide || 'אין מדריך.')}</div>`;
     else html = admin() ? await manage() : home();
+    // The courses the admins manage. Only courses that are ready appear here.
+    if (me && admin()) html = `<div class="subnav"><b>מזומנות</b><a href="#home" class="${page === 'home' ? 'on' : ''}">תלמידות ותוכן</a><a href="#lessons" class="${page === 'home' ? '' : 'on'}">שיעורים ומצגות</a></div>` + html;
     app.innerHTML = html;
     if (me && !admin() && me.own && page === 'home') summary(api, document.getElementById('summary'));
   } catch (e) { app.innerHTML = `<p class="note">${esc(e.message)}</p>`; }

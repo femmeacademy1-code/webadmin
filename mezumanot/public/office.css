@@ -58,4 +58,10 @@ details summary{cursor:pointer;font-weight:700;color:var(--teal)}
 details[open] summary{margin-bottom:12px}
 [hidden]{display:none!important}
 @media(max-width:520px){header .brand img{height:64px}#final::after{display:none}}
-.back{color:var(--teal);font-weight:700}
+/* the same top bar as the rest of the system (app.css) */
+.demo{background:#47454d;color:#fbf6ec;text-align:center;font-size:14px;padding:5px}
+.sitehead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 5vw}
+.logo img{width:150px;display:block}
+.topnav{display:flex;flex-wrap:wrap;gap:6px}
+.topnav a{color:#47454d;text-decoration:none;padding:6px 14px;border-radius:999px}
+.topnav a.on{background:#c0e3dd;font-weight:700}

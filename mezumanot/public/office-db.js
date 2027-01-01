@@ -32,6 +32,11 @@
   window.claude = { use: async () => ({ doc, collection }) };
   // The partner may have changed something while this tab was in the background.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) call().catch(() => {}); });
+  document.getElementById('logout').addEventListener('click', async (e) => {
+    e.preventDefault();
+    await fetch('/api/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    location.href = '/';
+  });
   document.getElementById('backup').addEventListener('click', () => {
     if (!state) return;
     const a = document.createElement('a');

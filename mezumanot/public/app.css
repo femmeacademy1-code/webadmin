@@ -36,3 +36,6 @@ th .chk{margin:0;color:#fff;white-space:nowrap}
 .savebar{position:sticky;bottom:0;background:#fffaf2;border:2px solid #f0e4cb;border-radius:20px;padding:4px 14px 10px;margin:14px 0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 @media(max-width:600px){.savebar .btn{font-size:15px;padding:7px 14px;margin-top:6px} th,td{padding:7px 6px;font-size:14px;white-space:nowrap} th .chk input{margin-left:3px}}
 fieldset{border:0;margin:0 0 12px} legend{font-weight:700} fieldset label{display:inline-block;margin:4px 0 4px 18px}
+.subnav{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-bottom:2px solid #f0e4cb;padding-bottom:8px;margin-bottom:12px}
+.subnav a{color:#47454d;text-decoration:none;padding:4px 10px;border-radius:999px}
+.subnav a.on{background:#d9ede8;font-weight:700}

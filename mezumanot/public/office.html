@@ -7,10 +7,11 @@
 <link rel="stylesheet" href="office.css">
 </head>
 <body>
+<div class="demo">סביבת בדיקה · להזין רק נתוני דמה</div>
+<div class="sitehead"><a href="/" class="logo"><img src="logo-new.webp" alt="Femme Digital"></a><nav class="topnav" aria-label="ראשי"><a href="/office" class="on" aria-current="page">לקוחות וקיזוזים</a><a href="/">ניהול קורסים</a><a href="/" id="logout">יציאה</a></nav></div>
 <main>
-  <div class="row between"><a class="back" href="/">→ חזרה לניהול הקורס</a><button type="button" id="backup">להוריד גיבוי</button></div>
   <header class="row between">
-    <div class="brand"><img src="logo-new.webp" alt="Femme Digital"><div><h1>לקוחות וקיזוזים</h1><div class="mut">רוני ואורין</div></div></div>
+    <h1>לקוחות וקיזוזים</h1>
     <nav class="row" role="tablist">
       <button id="t-month" data-tab="month" role="tab">החודש</button>
       <button id="t-history" data-tab="history" role="tab">היסטוריה</button>
@@ -103,6 +104,7 @@
   <section id="p-settings" hidden>
     <div class="card">
       <h2>הגדרות</h2>
+      <p><button type="button" id="backup">להוריד גיבוי של כל הנתונים</button></p>
       <form id="setform">
         <div class="grid">
           <label>מע״מ %<input id="s-vat" type="number" min="0" step="0.1" required></label>
