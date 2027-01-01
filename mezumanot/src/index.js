@@ -2,6 +2,7 @@
  * Course content lives only in KV (imported by an admin), never in this repository. */
 import { hashPassword, verifyPassword, signToken, verifyToken, secretEquals } from '../../worker/src/auth.js';
 import { cleanMoney, seal, open } from './money.js';
+export { Office } from './office.js';
 import { RATES } from '../public/calc.js';
 
 const ADMINS = { roni: 'רוני', orin: 'אורין' };
@@ -141,6 +142,10 @@ async function api(req, env, path) {
   if (!path.startsWith('/api/admin/')) throw new Err(404, 'לא נמצא');
   if (u.role !== 'admin') throw new Err(403, 'אין הרשאה');
 
+  if (path === '/api/admin/office' && (method === 'GET' || method === 'POST')) {
+    const office = env.OFFICE.get(env.OFFICE.idFromName('agency'));
+    return office.fetch('https://office/', method === 'GET' ? {} : { method, body: JSON.stringify(await body(req)) });
+  }
   if (path === '/api/admin/students' && method === 'GET') {
     const rows = await Promise.all((await listKeys(env, 'u:')).map((k) => get(env, k)));
     const students = await Promise.all(rows.filter((s) => s?.role === 'student').map(async (s) => ({ username: s.username, name: s.name, done: Object.keys((await get(env, 'prog:' + s.username)) || {}).length })));

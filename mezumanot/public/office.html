@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פאם דיגיטל · לקוחות וקיזוזים</title>
+<link rel="stylesheet" href="office.css">
+</head>
+<body>
+<main>
+  <div class="row between"><a class="back" href="/">→ חזרה לניהול הקורס</a><button type="button" id="backup">להוריד גיבוי</button></div>
+  <header class="row between">
+    <div class="brand"><img src="logo-new.webp" alt="Femme Digital"><div><h1>לקוחות וקיזוזים</h1><div class="mut">רוני ואורין</div></div></div>
+    <nav class="row" role="tablist">
+      <button id="t-month" data-tab="month" role="tab">החודש</button>
+      <button id="t-history" data-tab="history" role="tab">היסטוריה</button>
+      <button id="t-clients" data-tab="clients" role="tab">לקוחות</button>
+      <button id="t-settings" data-tab="settings" role="tab">הגדרות</button>
+    </nav>
+  </header>
+  <div id="status" class="warn" role="status">טוען נתונים…</div>
+
+  <section id="p-month" style="display:flex;flex-direction:column;gap:18px">
+    <div class="row between">
+      <div class="row">
+        <button id="prev">→ הקודם</button>
+        <input type="month" id="month" style="width:auto" aria-label="חודש">
+        <button id="next">הבא ←</button>
+      </div>
+      <button class="pri need-db" id="gen">להוסיף לקוחות והוצאות קבועות</button>
+    </div>
+    <div class="card" id="summary"></div>
+    <div class="card">
+      <h2>תשלומי לקוחות</h2>
+      <div id="entries"></div>
+    </div>
+    <div class="card">
+      <h2>הוצאות משותפות</h2>
+      <form id="expform">
+        <div class="grid">
+          <label>על מה (אפליקציה, ספק)<input id="x-name" required></label>
+          <label>סכום ₪<input id="x-amount" type="number" min="0" step="0.01" required></label>
+          <label>מי שילמה<select id="x-by"><option value="roni">רוני</option><option value="orin">אורין</option></select></label>
+          <label>החלק של רוני %<input id="x-share" type="number" min="0" max="100" value="50" required></label>
+          <label>תדירות<select id="x-fixed"><option value="0">חד־פעמית</option><option value="1">קבועה כל חודש</option></select></label>
+          <button class="pri need-db">הוספת הוצאה</button>
+        </div>
+        <p class="mut">כותבים את הסכום שירד בפועל בשקלים. אם רוני מזדכה על המע״מ של ההוצאה, כותבים את הסכום בלי המע״מ.</p>
+      </form>
+      <div id="expenses"></div>
+      <div id="fixed"></div>
+    </div>
+    <div class="card" id="final"></div>
+    <details class="card" id="entrybox">
+      <summary id="entrytitle">הוספת הכנסה חד־פעמית</summary>
+      <form id="entryform">
+        <div class="grid">
+                    <label>לקוח / תיאור<input id="e-name" required></label>
+          <label>סכום ₪<input id="e-amount" type="number" min="0" step="0.01" required></label>
+          <label>תאריך תשלום<input id="e-date" type="date"></label>
+          <label>מי קיבלה<select id="e-by"><option value="roni">רוני</option><option value="orin">אורין</option></select></label>
+          <label>החלק של רוני %<input id="e-share" type="number" min="0" max="100" value="50" required></label>
+          <button class="pri need-db">שמירה</button>
+        </div>
+        <p class="mut">הסכום לפני מע״מ.</p>
+      </form>
+    </details>
+    <div class="card" id="ceiling"></div>
+  </section>
+
+  <section id="p-history" hidden style="display:flex;flex-direction:column;gap:18px">
+    <div class="card" id="balance"></div>
+    <div class="card"><h2>כל החודשים</h2><div id="history"></div></div>
+  </section>
+
+  <section id="p-clients" hidden style="display:flex;flex-direction:column;gap:18px">
+    <div class="card">
+      <h2 id="clienttitle">לקוח חדש</h2>
+      <form id="clientform">
+        <div class="grid">
+          <label>שם הלקוח<input id="c-name" required></label>
+          <label>ריטיינר חודשי לפני מע״מ<input id="c-price" type="number" min="0" step="0.01" required></label>
+          <label>משלם ל<select id="c-by"><option value="roni">רוני (+ מע״מ)</option><option value="orin">אורין (פטור)</option></select></label>
+          <label>החלק של רוני %<input id="c-share" type="number" min="0" max="100" value="50" required></label>
+          <label>סטטוס<select id="c-active"><option value="1">פעיל</option><option value="0">לא פעיל</option></select></label>
+          <label>הערה<input id="c-note"></label>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="pri need-db">שמירת לקוח</button>
+          <button type="button" id="c-cancel">ניקוי</button>
+        </div>
+      </form>
+    </div>
+    <div class="card"><h2>הלקוחות שלנו</h2><div id="clients"></div></div>
+    <details class="card">
+      <summary>ייבוא כמה לקוחות מאקסל</summary>
+      <p class="mut">מעתיקים מהאקסל שלוש עמודות: שם, מחיר לפני מע״מ, מי מקבלת (רוני או אורין). שורה לכל לקוח.</p>
+      <textarea id="imp" aria-label="שורות לייבוא" placeholder="סטודיו דוגמה&#9;2500&#9;רוני"></textarea>
+      <div class="row"><button class="need-db" id="impbtn">ייבוא</button><span class="mut" id="impmsg"></span></div>
+    </details>
+  </section>
+
+  <section id="p-settings" hidden>
+    <div class="card">
+      <h2>הגדרות</h2>
+      <form id="setform">
+        <div class="grid">
+          <label>מע״מ %<input id="s-vat" type="number" min="0" step="0.1" required></label>
+          <label>תקרת עוסק פטור ₪ לשנה<input id="s-ceil" type="number" min="0" required></label>
+          <label>כשאורין מעבירה לרוני<select id="s-addvat"><option value="0">בלי תוספת מע״מ</option><option value="1">מוסיפים מע״מ</option></select></label>
+          <button class="pri need-db">שמירה</button>
+        </div>
+      </form>
+      <p class="mut">ברירת המחדל לתקרה היא של 2026 (122,833 ₪). כשמתפרסמת התקרה של 2027 מעדכנים כאן. העברות מאורין לרוני מחושבות בלי תוספת מע״מ. כדאי לוודא מול רואה החשבון איך לתעד אותן.</p>
+    </div>
+  </section>
+</main>
+<script src="office-db.js"></script>
+<script src="office.js"></script>
+</body>
+</html>

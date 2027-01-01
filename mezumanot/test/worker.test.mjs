@@ -1,3 +1,4 @@
+import { Office } from '../src/office.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
@@ -9,7 +10,13 @@ export class KV {
   async delete(k) { this.m.delete(k); }
   async list({ prefix = '' } = {}) { return { keys: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }; }
 }
-const env = () => ({ MZ: new KV(), ADMIN_PASSWORD: 'agency-password', SESSION_SECRET: 'x'.repeat(40), DATA_KEY: 'd'.repeat(64) });
+const officeNs = () => {
+  const m = new Map();
+  const obj = new Office({ storage: { get: async (k) => structuredClone(m.get(k)), put: async (k, v) => void m.set(k, structuredClone(v)), delete: async (k) => m.delete(k),
+    list: async ({ limit, startAfter }) => new Map([...m].sort().filter(([k]) => !startAfter || k > startAfter).slice(0, limit)) } });
+  return { idFromName: () => 1, get: () => ({ fetch: (url, init) => obj.fetch(new Request(url, init)) }) };
+};
+const env = () => ({ OFFICE: officeNs(), MZ: new KV(), ADMIN_PASSWORD: 'agency-password', SESSION_SECRET: 'x'.repeat(40), DATA_KEY: 'd'.repeat(64) });
 const call = (e, method, path, { body, cookie, type } = {}) => worker.fetch(new Request('https://t.test' + path, {
   method, headers: { ...(body !== undefined ? { 'content-type': type || 'application/json' } : {}), ...(cookie ? { cookie } : {}) },
   body: body === undefined ? undefined : type ? body : JSON.stringify(body),
@@ -143,4 +150,18 @@ test('the new fields survive saving, and only an admin changes the yearly figure
   const { rates } = await (await call(e, 'GET', '/api/me', { cookie: noa })).json();
   assert.equal(rates.gemelCap, 90000);
   assert.equal(rates.selfLow, 4.45);
+});
+test('clients and offsets are for the admins only', async () => {
+  const { e, admin, noa } = await ready();
+  const post = (cookie, body) => call(e, 'POST', '/api/admin/office', { cookie, body });
+  assert.equal((await call(e, 'GET', '/api/admin/office', {})).status, 401);
+  assert.equal((await call(e, 'GET', '/api/admin/office', { cookie: noa })).status, 403);
+  assert.equal((await post(noa, { op: 'set', path: 'clients/a', data: {} })).status, 403);
+  await post(admin, { op: 'set', path: 'entries/e1', data: { month: '2027-01', amount: 5, paid: false } });
+  await post(admin, { op: 'update', path: 'entries/e1', data: { paid: true } });
+  assert.deepEqual((await (await call(e, 'GET', '/api/admin/office', { cookie: admin })).json()).entries.e1, { month: '2027-01', amount: 5, paid: true });
+  await post(admin, { op: 'delete', path: 'entries/e1' });
+  assert.deepEqual((await (await call(e, 'GET', '/api/admin/office', { cookie: admin })).json()).entries, {});
+  assert.equal((await post(admin, { op: 'set', path: 'users/x', data: {} })).status, 400);
+  assert.equal((await post(admin, { op: 'set', path: 'clients/a', data: 'text' })).status, 400);
 });
