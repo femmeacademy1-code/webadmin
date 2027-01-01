@@ -3162,5 +3162,15 @@ setInterval(function(){if(!mq.matches||Date.now()<hold||document.hidden)return;v
 #lapshow .lapwrap .ddc{display:block!important}
 #lapshow .lapcap{white-space:nowrap}
 #lapshow .lapctl{bottom:calc(34px*var(--k))}
+</style><style id="lapblobs">
+#lapshow{isolation:isolate}
+#lapshow .lapwrap::before,#lapshow .lapwrap::after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(46px)}
+#lapshow .lapwrap::before{width:62%;height:56%;right:-6%;top:6%;background:radial-gradient(circle at 40% 40%,#ffd6bb 0,#f3b3a0 45%,rgba(184,81,80,.45) 75%,transparent 100%);opacity:.95;animation:lb1 12s ease-in-out infinite alternate}
+#lapshow .lapwrap::after{width:66%;height:58%;left:-8%;top:26%;background:radial-gradient(circle at 55% 45%,#dcf4ee 0,#a9e2d5 50%,rgba(187,151,122,.35) 80%,transparent 100%);opacity:.98;animation:lb2 14s ease-in-out infinite alternate}
+#lapshow .lapimg::before{content:"";position:absolute;z-index:-1;left:22%;top:-6%;width:46%;height:42%;border-radius:50%;background:radial-gradient(circle,rgba(184,81,80,.42),rgba(255,214,187,.4) 55%,transparent 75%);filter:blur(50px);pointer-events:none}
+@keyframes lb1{to{transform:translate(-6%,8%) scale(1.12)}}
+@keyframes lb2{to{transform:translate(7%,-6%) scale(1.1)}}
+@media(max-width:700px){#lapshow .lapwrap::before,#lapshow .lapwrap::after{filter:blur(30px);animation:none}}
+@media(prefers-reduced-motion:reduce){#lapshow .lapwrap::before,#lapshow .lapwrap::after{animation:none}}
 </style></body>
 </html>
