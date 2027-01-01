@@ -16,6 +16,7 @@ import { chat } from './chat.js';
 import { checkDomains, createOrder, listOrders, orderAction } from './domains.js';
 import { Cloudflare, projectName } from './cloudflare.js';
 import { crmState, saveLead, deleteLead, saveCfg, extractFromImages, importMany, migrateLegacy, intakeApproval, getSignature, CATALOG, listExpenses, saveExpense, deleteExpense, listShipments, saveShipment, deleteShipment, listIncoming, saveIncoming, deleteIncoming, importVcf, listInventory, saveInventory, deleteInventory, listProjects, saveProject, deleteProject } from './crm.js';
+import { listSlots, bookSlot } from './booking.js';
 import { createAgencyLead, listAgencyLeads, updateAgencyLead, removeAgencyLead, syncBrevo, brevoConfigured, leadsCsv } from './leads.js';
 import { tgStatus, tgConnect, tgDisconnect, tgWebhook } from './telegram.js';
 import { HttpError, PAGE_KEY, validateEdits, validateImages, validateSite, validateUser, LIMITS } from './validate.js';
@@ -143,6 +144,8 @@ async function route(req, env, url) {
   if (pathname === '/api/logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie(env, req, '', 0) });
   if (pathname === '/api/me' && method === 'GET') return me(req, env);
   if (pathname === '/api/public/lead' && method === 'POST') { const o = req.headers.get('origin'); if (o && new URL(o).host !== url.host) throw new HttpError(403, 'בקשה לא מורשית'); if (+req.headers.get('content-length') > 20_000) throw new HttpError(413, 'הבקשה גדולה מדי'); return json(await createAgencyLead(env, req.headers.get('cf-connecting-ip') || 'local', await body(req))); }
+  if (pathname === '/api/public/slots' && method === 'GET') return json(await listSlots(env), 200, { 'cache-control': 'no-store' });
+  if (pathname === '/api/public/book' && method === 'POST') { const o = req.headers.get('origin'); if (o && new URL(o).host !== url.host) throw new HttpError(403, 'בקשה לא מורשית'); if (+req.headers.get('content-length') > 5_000) throw new HttpError(413, 'הבקשה גדולה מדי'); return json(await bookSlot(env, req.headers.get('cf-connecting-ip') || 'local', await body(req))); }
   if (pathname === '/api/public/domains/order' && method === 'POST') { const o = await createOrder(env, req, await body(req)); return json({ ok: true, id: o.id, ils: o.ils }); }
   if (pathname === '/api/public/domains/check' && method === 'POST') { const input = await body(req); return json(await checkDomains(env, req, input.name)); }
 

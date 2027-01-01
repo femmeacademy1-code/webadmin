@@ -34,6 +34,22 @@ h1 em{font-style:normal;color:#af6563}
 .d{position:absolute;pointer-events:none;background:center/contain no-repeat}
 .d1{width:70px;height:70px;top:70px;right:4px;background-image:url(brand/dd/sparkles.webp);transform:rotate(-10deg)}
 .d2{width:64px;height:64px;top:300px;left:0;background-image:url(brand/dd/butterfly.webp)}
+.bk{display:none;text-align:right;position:relative}
+.bk.on{display:block}
+.bk h3{font:400 24px/1.2 "Ploni Yad","Assistant",sans-serif;color:#52b5a8;margin:18px 0 8px;text-align:center}
+.bk .dy{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.bk .dy button,.bk .hr button{font:inherit;cursor:pointer;border:2px solid #f0dcc3;background:#fff;color:#4a3f36;border-radius:16px;padding:8px 14px;flex:none}
+.bk .dy button.on,.bk .hr button.on{background:#af6563;border-color:#af6563;color:#fff;font-weight:700}
+.bk .hr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bk .hr button{min-width:76px;direction:ltr}
+.bk label{display:block;font-weight:700;font-size:15px;margin:10px 0 0}
+.bk input{width:100%;font:inherit;padding:11px 14px;border:2px solid #f0dcc3;border-radius:14px;margin-top:4px;background:#fffaf4}
+.bk .go{display:block;margin:16px auto 0;border:0;cursor:pointer;font-family:inherit}
+.bk .go[disabled]{opacity:.5;cursor:default}
+.bk .ms{min-height:22px;text-align:center;color:#af6563;font-size:15px;margin-top:8px}
+.bk .ok{text-align:center;font-size:20px;color:#4a3f36}
+.bk .ok b{color:#af6563}
+.hp{position:absolute;width:1px!important;height:1px;opacity:0;padding:0!important;border:0!important;pointer-events:none}
 @media(max-width:640px){.d{opacity:.85}.d1{width:50px;height:50px}.d2{width:46px;height:46px;top:260px}}
 </style>
 </head>
@@ -52,6 +68,16 @@ h1 em{font-style:normal;color:#af6563}
 <p>בוחרת יום ושעה שנוחים לך, ואנחנו נגיע מוכנות עם מפת הדרכים שלך להכפלת ההכנסות.</p>
 <a class="btn" id="cal" href="#" target="_blank" rel="noopener">לקביעת הדייט ביומן</a><br>
 <a class="btn g" id="wa" href="https://wa.me/message/FAZUOK3LGNG4M1" target="_blank" rel="noopener">מעדיפה וואטסאפ? כתבי לנו</a>
+<div class="bk" id="bk" aria-live="polite">
+<h3>באיזה יום נוח לך?</h3><div class="dy" id="bk-d"></div>
+<h3>ובאיזו שעה?</h3><div class="hr" id="bk-h"></div>
+<div id="bk-f" style="display:none">
+<label>שם מלא<input id="bk-n" type="text" autocomplete="name"></label>
+<label>טלפון<input id="bk-p" type="tel" autocomplete="tel" dir="ltr"></label>
+<label>אימייל<input id="bk-e" type="email" autocomplete="email" dir="ltr"></label>
+<input class="hp" id="bk-w" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn go" id="bk-go" type="button">לקבוע את הדייט</button></div>
+<p class="ms" id="bk-m" role="status"></p></div>
 </div>
 
 <ul class="st">
@@ -73,6 +99,27 @@ else{c.href='https://wa.me/972515490099?text='+encodeURIComponent('שלום, מ�
 var v=document.getElementById('vid'),m=VIDEO_URL.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
 if(m){v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&playsinline=1" allow="autoplay;encrypted-media;fullscreen" allowfullscreen title="סרטון מאורין ורוני"></iframe>';v.classList.add('on');document.getElementById('sub').textContent='קיבלנו את הפרטים. עד שנדבר, הנה מילה קטנה מאורין ורוני, ואפשר כבר לקבוע את הדייט ביומן.'}
 else if(VIDEO_URL){fetch(VIDEO_URL,{method:'HEAD'}).then(function(r){if(r.ok&&/video/.test(r.headers.get('content-type')||'')){v.innerHTML='<video src="'+VIDEO_URL+'" controls playsinline preload="metadata"></video>';v.classList.add('on');document.getElementById('sub').textContent='קיבלנו את הפרטים. עד שנדבר, הנה מילה קטנה מאורין ורוני, ואפשר כבר לקבוע את הדייט ביומן.'}}).catch(function(){})}
+})();
+/* ---- יומן קביעה בעיצוב שלנו (מופיע רק כשהיומן מחובר בשרת; אחרת נשאר הכפתור) ---- */
+(function(){
+var bk=document.getElementById('bk'),D=document.getElementById('bk-d'),H=document.getElementById('bk-h'),F=document.getElementById('bk-f'),M=document.getElementById('bk-m'),go=document.getElementById('bk-go'),days=[],sel=null;
+function $(i){return document.getElementById(i)}
+fetch('/api/public/slots',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+ if(!j||!j.configured)return;
+ if(!j.days.length){return}
+ days=j.days;bk.classList.add('on');document.getElementById('cal').style.display='none';
+ try{var l=JSON.parse(sessionStorage.getItem('fd_lead')||'{}');$('bk-n').value=l.name||'';$('bk-p').value=l.phone||'';$('bk-e').value=l.email||''}catch(e){}
+ days.forEach(function(d,i){var b=document.createElement('button');b.type='button';b.textContent=d.label;b.onclick=function(){pickDay(i)};D.appendChild(b)});
+}).catch(function(){});
+function pickDay(i){[].forEach.call(D.children,function(b,k){b.classList.toggle('on',k===i)});sel=null;F.style.display='none';M.textContent='';H.innerHTML='';
+ days[i].slots.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s.label;b.onclick=function(){sel=s.t;[].forEach.call(H.children,function(x){x.classList.toggle('on',x===b)});F.style.display='block';M.textContent=''};H.appendChild(b)})}
+go.onclick=function(){
+ if(!sel){M.textContent='בחרי קודם יום ושעה.';return}
+ var P={t:sel,name:$('bk-n').value,phone:$('bk-p').value,email:$('bk-e').value,website:$('bk-w').value};
+ go.disabled=true;M.textContent='קובעות…';
+ fetch('/api/public/book',{method:'POST',headers:{'content-type':'application/json','x-requested-with':'fd'},body:JSON.stringify(P)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'');return j})}).then(function(j){
+  bk.innerHTML='<p class="ok">נקבע! נפגשות <b>'+(j.when||'')+'</b>.<br>נשלח לך אישור במייל.</p>';
+ }).catch(function(e){go.disabled=false;M.textContent=(e&&e.message)||'לא הצלחנו לקבוע. אפשר לכתוב לנו בוואטסאפ.'})};
 })();
 </script>
 </body>

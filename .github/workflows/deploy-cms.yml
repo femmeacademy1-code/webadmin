@@ -9,6 +9,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+      GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }} # optional: Google service-account JSON for the booking calendar on thanks.html
+      GOOGLE_CALENDAR_ID: ${{ secrets.GOOGLE_CALENDAR_ID }}         # optional: the calendar shared with that service account
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,5 +73,5 @@ jobs:
         run: |
           jq -n --arg a "$CMS_ADMIN_PASSWORD" --arg s "$CMS_SESSION_SECRET" --arg g "$CMS_GITHUB_TOKEN" \
             --arg ct "$CLOUDFLARE_API_TOKEN" --arg ca "$CLOUDFLARE_ACCOUNT_ID" --arg ak "$ANTHROPIC_API_KEY" \
-            --arg bk "$BREVO_API_KEY" --arg bl "$BREVO_LIST_ID" --arg bs "$BREVO_SENDER_EMAIL" --arg ln "$LEAD_NOTIFY_EMAIL" \
-            '{ADMIN_PASSWORD:$a, SESSION_SECRET:$s, GITHUB_TOKEN:$g, CF_API_TOKEN:$ct, CF_ACCOUNT_ID:$ca} + (if $ak != "" then {ANTHROPIC_API_KEY:$ak} else {} end) + (if $bk != "" then {BREVO_API_KEY:$bk} else {} end) + (if $bl != "" then {BREVO_LIST_ID:$bl} else {} end) + (if $bs != "" then {BREVO_SENDER_EMAIL:$bs} else {} end) + (if $ln != "" then {LEAD_NOTIFY_EMAIL:$ln} else {} end)' | npx --yes wrangler@4 secret bulk
+            --arg bk "$BREVO_API_KEY" --arg bl "$BREVO_LIST_ID" --arg bs "$BREVO_SENDER_EMAIL" --arg ln "$LEAD_NOTIFY_EMAIL" --arg gs "$GOOGLE_SERVICE_ACCOUNT" --arg gc "$GOOGLE_CALENDAR_ID" \
+            '{ADMIN_PASSWORD:$a, SESSION_SECRET:$s, GITHUB_TOKEN:$g, CF_API_TOKEN:$ct, CF_ACCOUNT_ID:$ca} + (if $ak != "" then {ANTHROPIC_API_KEY:$ak} else {} end) + (if $bk != "" then {BREVO_API_KEY:$bk} else {} end) + (if $bl != "" then {BREVO_LIST_ID:$bl} else {} end) + (if $bs != "" then {BREVO_SENDER_EMAIL:$bs} else {} end) + (if $ln != "" then {LEAD_NOTIFY_EMAIL:$ln} else {} end) + (if $gs != "" then {GOOGLE_SERVICE_ACCOUNT:$gs} else {} end) + (if $gc != "" then {GOOGLE_CALENDAR_ID:$gc} else {} end)' | npx --yes wrangler@4 secret bulk

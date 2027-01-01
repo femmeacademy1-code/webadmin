@@ -1817,3 +1817,35 @@ test('agency leads: new lead sends a notification mail through Brevo when config
     assert.equal(calls.find((c) => c.url.endsWith('/contacts')).body.listIds, undefined);   // no mailing consent, not on the list
   } finally { globalThis.fetch = prev; }
 });
+
+test('booking: free slots come from Google Calendar, a booking creates an event and marks the lead scheduled', async () => {
+  const kp = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign']);
+  const der = Buffer.from(await crypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+  env.GOOGLE_SERVICE_ACCOUNT = JSON.stringify({ client_email: 'sa@p.iam.gserviceaccount.com', private_key: '-----BEGIN PRIVATE KEY-----\n' + der + '\n-----END PRIVATE KEY-----\n' });
+  env.GOOGLE_CALENDAR_ID = 'cal@x.test'; env.GOOGLE_API = 'https://gcal.test'; delete env.BREVO_API_KEY;
+  const prev = globalThis.fetch; const events = []; let busy = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u === 'https://oauth2.googleapis.com/token') return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }));
+    if (u === 'https://gcal.test/freeBusy') return new Response(JSON.stringify({ calendars: { 'cal@x.test': { busy } } }));
+    if (u.startsWith('https://gcal.test/calendars/')) { events.push(JSON.parse(init.body)); return new Response('{}'); }
+    return prev(url, init);
+  };
+  try {
+    const s1 = await call('GET', '/api/public/slots'); assert.equal(s1.status, 200);
+    assert.equal(s1.data.configured, true); assert.ok(s1.data.days.length > 0);
+    const first = s1.data.days[0].slots[0];
+    busy = [{ start: new Date(first.t).toISOString(), end: new Date(first.t + 1800000).toISOString() }];
+    const s2 = await call('GET', '/api/public/slots');
+    assert.ok(!s2.data.days.flatMap((d) => d.slots).some((x) => x.t === first.t));          // busy time is hidden
+    const bad = await call('POST', '/api/public/book', { body: { t: first.t, name: 'דנה', phone: '0501234567', email: 'd@x.co' } });
+    assert.equal(bad.status, 409);                                                           // taken
+    const ok = s2.data.days[0].slots.find((x) => x.t !== first.t) || s2.data.days[1].slots[0];
+    await call('POST', '/api/public/lead', { body: { name: 'דנה לוי', phone: '0501234567', email: 'd@x.co', consent: true } });
+    const r = await call('POST', '/api/public/book', { body: { t: ok.t, name: 'דנה לוי', phone: '0501234567', email: 'd@x.co' } });
+    assert.equal(r.status, 200); assert.equal(events.length, 1); assert.ok(events[0].summary.includes('דנה'));
+    const off = await call('POST', '/api/public/book', { body: { t: Date.now() + 3600000, name: 'דנה', phone: '0501234567', email: 'd@x.co' } });
+    assert.equal(off.status, 400);                                                           // outside the rules
+  } finally { globalThis.fetch = prev; delete env.GOOGLE_SERVICE_ACCOUNT; delete env.GOOGLE_CALENDAR_ID; delete env.GOOGLE_API; }
+  const s3 = await call('GET', '/api/public/slots'); assert.equal(s3.data.configured, false);
+});
